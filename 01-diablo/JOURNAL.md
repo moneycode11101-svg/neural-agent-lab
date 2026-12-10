@@ -164,9 +164,40 @@
 
 ---
 
-## 2026-12-10 UTC — EXP-009 데이터 가용성 및 Studio v0.2 독립 검사
+## 2026-12-10 UTC — 후속 검수 시간표
 
-- 외장 SSD에서 내장 공유 디렉터리로 필요한 파일만 단건 순차 복사하고 내장 clone에서 구현·검수했다. 원본 녹화 영상 미복사.
-- 실게임 리플레이는 매니페스트 전체를 보존했으나 3D 공통 평가를 만들지 못했다. [EXP-009](experiments/EXP-009-replay-paired-registration.md)와 출처 JSON에 2D 단독 지표와 제외 사유를 남겼다. WIP `e53cc94`의 정합 검증과 직전 입력 처리는 수정 전 연구용으로만 둔다.
-- Studio v0.2는 브라우저 클릭을 엔진 Action으로 전달하고 snapshot/state_hash로 재생한다. 구현 쪽 Chromium 실클릭과 별도 검수의 엔진 상태 대조를 나누어 기록했다. 검수 쪽 별도 Chrome 세션은 로컬 접근 응답 403으로 화면 조작까지 재현하지 못했다.
-- SSD `d4ml/main`에 `git pull --ff-only`를 한 번 수행했다. 이미 `e6638e9`였고 변경 없이 끝났다.
+| UTC | 작업 | 확인한 사건 | 증거 |
+| --- | --- | --- | --- |
+| 13:12:45 | A · EXP-009 | Mac 내장 clone에서 실게임 2초 창 평가 시작 | [실험 기록](experiments/EXP-009-replay-paired-registration.md) |
+| 13:12:59 | B · Studio | Mac에서 Studio 검수 병행 시작 | 아래 별도 항목 |
+| 13:20:50 / 13:20:54 | A · EXP-009 | WIP 커밋 / 실행 종료. 2D 579창, paired 0. 원자료·상세 행 미업로드 | [`d4ml e53cc94`](https://github.com/moneycode11101-svg/d4ml/commit/e53cc942af94369e3b926c18701a052b387cdcec) |
+| 13:21:08 / 13:21:16 | B · Studio | Studio 커밋 / 실행 종료 | [`4266c3b`](https://github.com/moneycode11101-svg/neural-agent-lab/commit/4266c3bce1bcf9d63f54c1e1f983e8aefd760390) |
+| 13:21:25 / 13:22:02–13:25:25 | C · 독립 검수 | 요청 / 검수. 동일 행 해시 재현. 중복 좌표와 창 직전 입력 누락을 확인. 별도 Studio 검수 결과는 아래 참조 | [공통 비교 보류 근거](experiments/EXP-009-replay-paired-registration.md) |
+| 13:27:31 | lab 통합 | Studio와 EXP-009 기록 통합. 평가기는 d4ml/main에 미병합 | [`f2aa7ea`](https://github.com/moneycode11101-svg/neural-agent-lab/commit/f2aa7ea109c280439198b01e28c2d703aed7efad) |
+| 13:31:09 | lab 운영 기록 | 모델·실행 증거 기록 지침 갱신 | [`a7447c9`](https://github.com/moneycode11101-svg/neural-agent-lab/commit/a7447c997a3bd032151d2ae961226df9a9e93983) |
+| 약 13:32:48 / 13:33:24–13:34:09 | 클라우드 VM | 스폰 / 사양 확인 및 비공개 저장소 clone 시도. 두 건 모두 종료 코드 128. 공식 빌드·pytest·벤치 미실행 | [별도 실행 기록](results/2026-12-10-vm-baseline.md) |
+
+SSD의 앞선 단건 `git pull --ff-only` 결과는 이미 `e6638e9`여서 변경 없음(정확한 실행 시각 미기록). 새 VM 실행에서 SSD를 사용하지 않았다.
+
+### Studio v0.2 독립 증거 (EXP-009 지표 아님)
+
+- 검수 브랜치 [`d4-sim-studio-v0.2.0-integration`](https://github.com/moneycode11101-svg/neural-agent-lab/tree/d4-sim-studio-v0.2.0-integration) @ `4266c3b`; 기본 씬은 왕좌 지형이다.
+- 구현 쪽(B)은 Chromium 실클릭 → 엔진 Action 연결을 확인했다. 독립 검수(C)에서는 HTTP 경유와 직접 엔진의 상태 해시, 스냅샷 복원 뒤 재생 결과를 대조했다. C의 별도 Chrome은 로컬 접근 403으로 클릭까지 검증하지 못했다.
+- 사용자 Library 증거: 스크린샷 `libfile_4d2341b17f4c8191af23e0e09766d365`, self-test 전문 `libfile_d9d19da64310819193216c2fbc627ba0`. 원본은 Git에 복제하지 않았다. 화면과 해시 일치는 실게임 3D 오차의 측정값이 아니다.
+
+### 기존 실행 식별 (2026-12-10 UTC)
+
+| 역할 | 지정 모델 / 실행 ID | 위치 | 시작–종료 |
+| --- | --- | --- | --- |
+| A · 평가 | `gpt-6.2-astra` / `/root/exp009_a` | Mac 내장 | 13:12:45–13:20:54 |
+| B · Studio | `gpt-6.2-astra` / `/root/studio_v02_b` | Mac 내장 | 13:12:59–13:21:16 |
+| C · 독립 검수 | `gpt-6.2-astra` / `/root/independent_c` | Mac 내장 | 13:21:25 요청, 검수 13:22:02–13:25:25 |
+
+ID는 실행 시 부여된 canonical 경로이며 별도의 플랫폼 UUID는 확인하지 못했다.
+
+## 2026-12-10 UTC — VM DNS 중단 후 Mac 내장 재현
+
+- VM: 이전 HTTPS clone 실패와 별개로 SSH alias 적용 후 GitHub 이름 조회가 실패했다. SSH 인증 결과나 VM 처리량은 얻지 못했다.
+- Mac: 엔진 기준선의 256환경·8스레드 4프로필을 측정했다. 전체 pytest와 Torch 설치 후 일부 제외 실행은 각각 오류·실패로 남았다. 별도 xfail 작업은 테스트 세 모듈만 수정·검증했다. [실행 시각, 실제 출력과 경로](results/2026-12-10-mac-resume.md).
+- EXP-009: 수정 평가기로 기존 실게임 창을 재처리했다. 2D 단독 579, 3D까지 짝지어진 창 0. Studio v0.2는 위의 독립 검수 이력이며 이번에 재검수한 것이 아니다.
+- 14:11:54 UTC: A의 Mac WIP 종료. [평가 커밋 식별·시험 범위](experiments/EXP-009-replay-paired-registration.md). SSH 공개키 인증 거절로 원격 반영 없음. 후속 C 독립 검수는 진행 중이며 이전 Studio 검수 C의 완료와 구분한다.

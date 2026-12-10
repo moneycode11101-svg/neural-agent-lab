@@ -194,3 +194,10 @@ SSD의 앞선 단건 `git pull --ff-only` 결과는 이미 `e6638e9`여서 변�
 | C · 독립 검수 | `gpt-6.2-astra` / `/root/independent_c` | Mac 내장 | 13:21:25 요청, 검수 13:22:02–13:25:25 |
 
 ID는 실행 시 부여된 canonical 경로이며 별도의 플랫폼 UUID는 확인하지 못했다.
+
+## 2026-12-10 UTC — VM DNS 중단 후 Mac 내장 재현
+
+- VM: 이전 HTTPS clone 실패와 별개로 SSH alias 적용 후 GitHub 이름 조회가 실패했다. SSH 인증 결과나 VM 처리량은 얻지 못했다.
+- Mac: 엔진 기준선의 256환경·8스레드 4프로필을 측정했다. 전체 pytest와 Torch 설치 후 일부 제외 실행은 각각 오류·실패로 남았다. 별도 xfail 작업은 테스트 세 모듈만 수정·검증했다. [실행 시각, 실제 출력과 경로](results/2026-12-10-mac-resume.md).
+- EXP-009: 수정 평가기로 기존 실게임 창을 재처리했다. 2D 단독 579, 3D까지 짝지어진 창 0. Studio v0.2는 위의 독립 검수 이력이며 이번에 재검수한 것이 아니다.
+- 14:11:54 UTC: A의 Mac WIP 종료. [평가 커밋 식별·시험 범위](experiments/EXP-009-replay-paired-registration.md). SSH 공개키 인증 거절로 원격 반영 없음. 후속 C 독립 검수는 진행 중이며 이전 Studio 검수 C의 완료와 구분한다.

@@ -1,0 +1,27 @@
+# EXP-004 — `v6 (212D / 65-action, 4-시나리오 + CASC 게임데이터)` 200M PPO
+
+- **ID / 날짜 / 상태**: `EXP-004` / 2026-12-10 (새벽 02:22 학습 완료, 13:00 CoreML 라이브 교체) / 완료 (**시뮬레이션 검증 완료 · 라이브 실전 미계측**)
+- **질문 / 가설**: CASC 정적 게임 데이터(`3.3.0.74415`)와 4개 시나리오(`nav`, `summit`, `throne`, `chamber`), 212D 관측, 65개 이산 행동(가변 텔레포트 거리 포함)으로 시뮬레이터를 확장한 뒤 200M 스텝 PPO를 학습하면 전 구간 통합 정책을 얻을 수 있는가?
+- **비교 기준 / 변경 변수 / 통제 조건**:
+  - 비교 기준: v5(`160D / 32-act`, 길찾기 중심) 대비 확장된 4-시나리오 평가 (`unseen_clean 8`, `unseen_dr 32`, `baal13_clean 13`, `baal13_dr 26` — 시나리오별 `nav`/`summit`/`throne`/`chamber` 분해).
+  - 변경 변수: `OBS_DIM = 212`, `NUM_ACTIONS = 65`, `casc_game_data.py` 정적 게임 파라미터 반영, 학습 스텝 200M (`763` 업데이트).
+  - 통제 조건: 동일 C++17 벡터 시뮬레이터 기반, 2-stage 커리큘럼 PPO (`train_ppo.py`).
+- **환경 / 데이터 / 시드 / 코드 커밋 / 실행 명령**:
+  - 환경: Google Colab GPU (`/content/d4_out`), 200,015,872 스텝 / 3,568.14초 / 평균 **56,056 SPS (3,753× 실시간)**.
+  - 코드 커밋: `d4ml` `main` `643dfbc` 위 미커밋 작업 (`src/d4ml/world_sim/casc_game_data.py`, `train_ppo.py`, `native/d4_minisim/d4_minisim.cpp`).
+- **지표 / 반복 횟수**:
+  - 평가 스플릿: `unseen_clean` (8 ep), `unseen_dr` (32 ep), `baal13_clean` (13 ep), `baal13_dr` (26 ep) 및 시나리오별 도달률(`nav`, `summit`, `throne`, `chamber`).
+- **실측 결과 / 원본 증거 링크**:
+  - **학습 지표 (@ 200M)**: `train_reach = 97.06%`, `ent = 1.1753`, `kl = 0.00023`.
+  - **최고 종합 체크포인트 (`best_overall @ 133.69M`, `best_score = 0.7957`)**:
+    - `unseen_clean` (8): **87.5%** (7/8, `mean_t 33.01s`, `eff 1.666`) — `nav 100%`, `summit 100%`, **`throne 0.0%`**, `chamber 100%`
+    - `unseen_dr` (32): **78.1%** (25/32, `mean_t 49.34s`, `eff 1.637`) — `nav 81.3%`, `summit 100%`, **`throne 0.0%`**, `chamber 100%`
+    - `baal13_clean` (13): **69.2%** (9/13, `mean_t 70.65s`, `eff 2.766`) — `nav 75.0%`, **`summit 33.3%`**, `throne 66.7%`, `chamber 100%`
+    - `baal13_dr` (26): **84.6%** (22/26, `mean_t 49.76s`, `eff 3.430`) — `nav 75.0%`, `summit 66.7%`, `throne 100%`, `chamber 100%`
+  - **최종 200M 체크포인트 (`score = 0.7646`)**: `unseen_clean 87.5%`, `unseen_dr 81.3%`, `baal13_clean 61.5%`, `baal13_dr 76.9%` (`baal13_clean mean_stalls = 609.38`, `mean_tp_fails = 39.31`).
+  - **배포 상태**: 2026-12-10 13:00 `d4_minisim_rl_v6`를 라이브 CoreML(`d4_minisim_rl.mlpackage`)로 교체 (`v5` 백업 보존). **실게임 주행 결과는 아직 미측정(unknown)**.
+  - **원본 로컬 증거**: `d4ml/runs.noindex/d4_minisim_v6_casc_200m/{summary,status,best_eval_detail}.json`, `d4ml/models/d4_minisim_rl_v6/`.
+- **해석 / 한계 / 다음 질문**:
+  - **해석**: 4-시나리오(보스전·루팅·가변 TP)로 과제가 크게 어려워진 상태에서 `chamber`는 100% 달성하고 `train_reach 97.1%`까지 학습했으나, `unseen`의 `throne`(0%)과 `baal13_clean`의 `summit`(33.3%)에 뚜렷한 병목이 남았다. (v5 `COMP 0.8892`와는 평가 시나리오 구성이 달라 단순 점수 비교 불가.)
+  - **한계**: `throne` 0% 원인이 맵/종료 조건 결함인지 정책 실패인지 미분리. 라이브 실게임 검증 미수행.
+  - **다음 질문**: ① `unseen throne 0%`의 정확한 원인은 무엇인가? ② 수작업 212D 벡터 대신 Ego-Grid + GRU(v7)를 쓰면 일반화가 나아지는가? (→ [EXP-005](EXP-005-minisim-v7-v71-vision-gru.md))

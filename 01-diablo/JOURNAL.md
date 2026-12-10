@@ -1,11 +1,97 @@
 # Journal
 
-시행착오 및 접근 방식의 변화. 날짜와 근거를 함께 기록한다.
+시행착오 및 접근 방식의 변화. 로컬 저장소(`d4ml`, `D4KeyHelperMac`)의 타임스탬프, 커밋, 실험 리포트 및 메트릭 JSON에 근거해 시간순으로 기록한다.
 
-## YYYY-MM-DD — 제목 (템플릿)
-- 문제:
-- 시도:
-- 관찰 / 실패:
-- 배운 점:
-- 방향 전환 및 이유:
-- 관련 커밋 / 실험:
+---
+
+## 2026-12-03 — 파이프라인 기동 및 초기 녹화 시작
+- **문제**: 디아블로 4 바알런 자율주행 AI를 만들기 위한 녹화·학습·추론 기초 파이프라인이 없는 상태.
+- **시도**: 외장 SSD(`/Volumes/Dev/d4ml`)에 Python ML 작업공간을 구성하고 첫 녹화(`d4_20261203_150812`)와 `smoke_test`를 수행.
+- **관찰 / 실패**: 초기 캡처·데이터 파이프라인이 동작함을 확인했으나, 실제 주행 모델 학습에는 녹화 데이터가 절대적으로 부족.
+- **배운 점**: 실시간 게임 제어를 위해서는 15fps 화면·입력 동기화 녹화기와 로컬 추론 배포 경로가 먼저 안정화되어야 함.
+- **방향 전환 및 이유**: 본격적인 바알런 플레이 녹화 수집과 비전+모방학습 모델 구축으로 이동.
+- **관련 커밋 / 실험**: 로컬 아티팩트 `runs.noindex/smoke_test`, `recordings.noindex/d4_20261203_150812`.
+
+---
+
+## 2026-12-06 ~ 2026-12-07 — 모방학습(BC/CursorE2E) + YOLO 비전 + LLM 하네스 병행
+- **문제**: 사전 게임 AI 지식 없이 인간 바알런 플레이를 모방해 이동·포털 클릭·탐색을 자동화해야 함.
+- **시도**:
+  - 바알런 녹화 세션 누적(12-06~12-07 17개 녹화 폴더 생성, 최종 20개 폴더로 누적).
+  - 비전 모델 학습: `baal_mvp_v1` → `baal_mvp_v2` (YOLO11n/11s 960) → `baal_v3_5cls` → `baal_v4_5cls` (CoreML 배포).
+  - 모방학습 정책: `fsd` v1, `cursor_v2` → `cursor_v3` → `cursor_v3c` (`CursorE2ENet` → CoreML `cursor_e2e.mlpackage`).
+  - LLM 하네스 기법 적용: `Map Atlas`(장기기억·증분 병합), Prefix 캐시(`Block 0+1`), `lessons.md` 교훈 주입, 기존 Swift `SkillMatrix` 결정론적 전투 매크로와 결합.
+- **관찰 / 실패**:
+  - 오프라인 비전/커서 지표는 개선되었으나, 실제 게임 내 분기점 탐색과 장애물 끼임에서 안정적인 자율 주행에 도달하지 못함.
+  - LLM 하네스(장기기억·캐시·교훈 주입)를 붙여도 실시간 이동·탐색 제어에서 기대만큼의 개선이 나타나지 않음.
+- **배운 점**:
+  - 오프라인 손실 감소와 실제 온라인(closed-loop) 게임 주행 성공은 전혀 다른 문제(공변량 이동·누적 오차).
+  - LLM 에이전트용 하네스 방법론은 초당 15틱 실시간 공간 탐색·제어 문제에 직접 해답이 되지 못함.
+- **방향 전환 및 이유**: `CursorE2ENet v3c`를 실전 E2E 녹화로 최종 검증해 모방학습 노선의 한계를 계측하기로 함.
+- **관련 커밋 / 실험**: 로컬 아티팩트 `models/baal_v4_5cls`, `models/cursor_v2`, `models/cursor_v3`, `models/cursor_v3c`, `analysis/worldstone_keep_junctions.md`.
+
+---
+
+## 2026-12-08 (오후) — `CursorE2ENet v3c` 실전 E2E 2회차 실패 및 RL/시뮬레이터 전환
+- **문제**: 최신 모방학습 모델(`cursor_e2e.mlpackage` v3c, ANE 91 / CPU 9 / GPU 0)과 `baal_v4_5cls` + 하네스가 실제 바알런을 완주할 수 있는지 검증.
+- **시도**: 2026-12-08 14:27–14:30 KST 실전 E2E 시운전 2회차 수행 및 15fps 디버그 HUD 전 구간 녹화(`test_drive_20261208_run2_v3c.mp4`, 4,960 프레임).
+- **관찰 / 실패**:
+  - 221.3초(약 3분 41초) 동안 사망 0회로 전투·구간 이동은 지속했으나, **고대인의 길에서 아리앗 정상 출구 목표를 한 번도 확정하지 못한 채 시간 상한 종료**.
+  - 탐색과 끼임 회복(`끼임 복구`)을 반복했고 종료 시점에도 초반과 동일한 퀘스트 단계에 머무름. `v2.unc` 평균 0.2857(p90 0.38), 커서 중심 붕괴 3.9%(23/589).
+- **배운 점**: 소수 인간 녹화에 의존한 모방학습(BC)은 복구·탐색·장거리 텔레포트 전략을 스스로 터득하기 어렵고, 실전 1회 검증 비용이 너무 커서 학습-검증 루프가 막힘.
+- **방향 전환 및 이유**: **초고속 시뮬레이터 + PPO 강화학습(Real-to-Sim-to-Real)**으로 전면 전환. 인간 행동을 모방하는 대신, 시뮬레이터에서 수천만~수억 스텝의 시행착오로 탐색·텔레포트 정책을 최적화하기로 결정.
+- **관련 커밋 / 실험**: [EXP-001](experiments/EXP-001-bc-v3c-e2e.md), 로컬 리포트 `analysis/e2e_run2_v3c_report.md`.
+
+---
+
+## 2026-12-08 (저녁) — D4-MiniSim 구축, System ID v3, 첫 100M PPO (`v3`)
+- **문제**: 실제 게임 물리·텔레포트·센서 노이즈를 반영하면서도 수만 SPS로 돌 수 있는 시뮬레이터와 신뢰성 검증 체계가 필요.
+- **시도**:
+  - C++17 벡터 시뮬레이터 `D4-MiniSim` 구축(`smoke3m`: 3M 스텝, 116s, avg 25.9k SPS).
+  - 실제 녹화 리플레이 579개 윈도우 기반 **System ID & Fidelity 검증**(`fidelity_v1` → `v2` → `v3`, Powell 최적화 + Fisher 식별가능성 감사).
+  - 실측 미니맵 노이즈(`floor_iou_median=0.424`, `false_wall_rate_median=0.404`, `minimap_dropout_rate=10.98%`)를 Real Noise Bank로 구축해 Domain Randomization(DR)에 주입.
+  - Colab/로컬 2-stage PPO `d4_minisim_v3_100m` 학습(100M 스텝, 2,024s, avg 49.4k SPS, 실시간 대비 3,299×).
+- **관찰 / 실패**:
+  - SysID v3 적용 후 holdout clean `ADE 1s med` 8.33→5.13 px, `FDE 2s med` 18.24→10.78 px, `heading_cos_med` 0.891→0.962, `tp_outcome_agree` 0.368→0.562로 유의미하게 개선.
+  - `v3_100m`은 `best_score 0.8772`(`best_clean 0.9231`, `best_dr 0.9075`) 달성. 다만 실측 `tp_fizzle_rate=69.0%`와 holdout `F8_rate=0.375` 등 시뮬-현실 간극은 여전히 잔존.
+- **배운 점**: 시뮬레이터를 고속화(3,000×+ 실시간)하니 30분 만에 1억 스텝 실험이 가능해져 학습 반복 속도가 차원이 다르게 빨라짐. 동시에 시뮬레이터 파라미터 캘리브레이션이 전이 품질의 핵심임을 수치로 확인.
+- **방향 전환 및 이유**: `8× rot90` 회전 증강이 던전의 고유 방향성(북쪽/대각 구조)을 망가뜨리고, 입구-출구 오인 및 안개 너머 몹 정보 부재가 병목으로 드러나 `v4`(160D 방향보존)로 개선.
+- **관련 커밋 / 실험**: [EXP-002](experiments/EXP-002-minisim-sysid-v3.md), 로컬 아티팩트 `runs.noindex/d4_minisim_v3_100m`, `analysis/d4_minisim_fidelity_v3.json`.
+
+---
+
+## 2026-12-09 (새벽~밤) — v4(160D) → v5(블리자드 CASC NavMesh) & Swift 실전 래퍼 대개편
+- **문제**: ① 실측 녹화에서 추출한 맵 수만으로는 시뮬레이터 지형 다양성이 부족함. ② 시뮬레이터에서 잘 도는 정책도 실제 Swift 래퍼의 비전 가드·텔레포트 쿨다운·Tab SLAM 로직과 충돌해 실전 성능이 무너짐.
+- **시도**:
+  - **v4 (`160D`)**: `rot90` 제거(좌우 반전으로 방향 보존), 16섹터 안개 투과 몹 레이더 + 입구 나침반 + 존 원-핫 추가 (`d4_minisim_v4_100m`, `COMP 0.8704`).
+  - **v5 (`v5-blizzard-baseline`)**: 로컬 클라이언트를 **오프라인 읽기 전용(`CascLib`, `O_RDONLY`, 라이브 메모리 접근 0)**으로 정적 파싱해 실제 블리자드 `96×96` Scene NavMesh 타일 189개 추출 → `train_v5_blizzard_p160.npz`(254맵, 평가셋 누수 0건) 구성 후 fine-tune (`d4_minisim_v5_blizzard`, 96.67M).
+  - **Swift 실전 래퍼 전면 정비 (`D4KeyHelperMac`)**:
+    - Opus 읽기 전용 크로스검수로 치명 버그 4건 사전 수정(`stepc_opus_audit_report.md`).
+    - `4abdc91`: 10초마다 발생하던 Tab SLAM 기억상실 루프 제거.
+    - `fb373c2`: 라이브 TP 과억제(160틱 가짜벽 등) 해제 및 벽넘기 착지 밴드 완화.
+    - `5968a0d`: 37-map(Blizzard CASC 24 + BAAL13 13) Swift+CoreML 오프라인 E2E 시뮬레이터로 래퍼 자체를 전수 검증.
+    - `4ba5a84`: `LiveControlBridge` + `d4ctl.py` + `LiveTuneConfig` 핫리로드 + `FAST=1` 디버그 빌드로 실전 테스트 반복 속도 개선.
+- **관찰 / 실패**:
+  - `v5_best_overall @ 96.67M`은 357-ep 16-seed Hard DR 평가에서 `COMP 0.8892` (`UNSEEN clean 100%`, `BAAL13 clean 84.6%`, `BAAL13 DR 79.3%`)로 v4(`0.8704`) 대비 전 항목 개선.
+  - 37-map Swift+CoreML E2E 시뮬(`5968a0d`)에서 CASC Clean 22/24(91.7%, 세계석 성채 10/10), Noise 21/24(87.5%), 풀 수 있는 BAAL13 10/11(90.9%), TP 착지 667/667, 입구 오인 0건 달성. `4ba5a84`에서 Swift 135/135 단위 테스트 통과.
+  - 그러나 실제 게임 풀 완주까지는 아직 보스전·웨이브·루팅·가변 거리 텔레포트가 시뮬레이터에 통합되지 않은 한계가 남음.
+- **배운 점**: 정책 모델 개선만큼이나 **오프라인 실제 NavMesh 확보(Real-to-Sim)**, **래퍼 버그를 잡아내는 E2E 시뮬레이션**, 그리고 **핫리로드/원격제어 기반 실험 반복 속도 개선**이 결정적임.
+- **방향 전환 및 이유**: 이동 전용(`nav`) 시뮬레이터에서 벗어나 보스전·루팅·가변 거리 텔레포트까지 포함한 **v6(4-시나리오 + CASC 게임데이터)** 및 수작업 벡터 한계를 넘기 위한 **v7/v7.1(Vision-GRU)**로 확장.
+- **관련 커밋 / 실험**: [EXP-003](experiments/EXP-003-minisim-v4-v5-blizzard.md), `d4ml` `fba82f8`, `D4KeyHelperMac` `f787a51` / `4abdc91` / `fb373c2` / `5968a0d` / `4ba5a84`.
+
+---
+
+## 2026-12-10 — v6 (4-시나리오 200M) 배포 및 v7 / v7.1 (Vision-GRU 100M) 도전과 병목
+- **문제**: ① 이동뿐 아니라 보스전(`summit`/`throne`/`chamber`)·루팅·가변 텔레포트 거리까지 시뮬레이터에 통합해야 함. ② 수작업 160D/212D 벡터 대신 Ego-Grid 시각 입력 + GRU 기억을 쓰는 정책이 더 잘 일반화될 수 있는지 검증 필요.
+- **시도**:
+  - **v6 (`d4_minisim_v6_casc_200m`)**: 빌드 `3.3.0.74415` CASC 정적 게임 데이터(`casc_game_data.py`) 반영, `OBS_DIM=212`, `NUM_ACTIONS=65`, 4개 시나리오(`nav`, `summit`, `throne`, `chamber`)로 200M 스텝(3,568s, avg 56.1k SPS) 학습 후 13:00 CoreML 라이브 교체.
+  - **v7 (`d4_minisim_v7_100m`)**: `ABI 7`, Ego-Grid + 24D 스칼라 → CNN + GRU(256) (`D4VisionGRUPPO`, 1.13M params) 100M 스텝(6,170s, 16.2k SPS) 학습.
+  - **v7.1 (`d4_minisim_v71_100m`)**: 10채널 멀티스케일 Ego-Grid(Ch0-7 로컬 `±47px`, Ch8-9 글로벌 `±141px`) + 쌍봉 안전 Polar-Residual 연속 액터(`D4VisionGRUPPO_v71`, 1.14M params)로 개선해 100M 스텝(8,765s, 11.4k SPS) 재학습.
+- **관찰 / 실패**:
+  - **v6**: `train_reach 97.1%`, `best_score 0.7957` (`@133.69M`, `unseen_clean 87.5%`, `baal13_dr 84.6%`, `chamber 100%`). 단 `unseen throne 0%`, `baal13_clean summit 33.3%`로 특정 시나리오 실패 잔존. 라이브 실전 완주율은 아직 미측정(unknown).
+  - **v7**: `@16.38M`에 `best_score 0.6236` 정점을 찍은 뒤 후반 엔트로피가 `-0.5767`로 붕괴하며 최종 `0.5379`로 하락.
+  - **v7.1**: Polar-Residual 전환으로 엔트로피 붕괴는 막았으나(`ent=1.6772`), `colab_v71_verify`에서 `test_ch8_ch9_global_memory` 1건 실패(`1 failed, 25 passed`)가 남은 채 학습됐고, `train_reach 93.2%` 대비 평가 `best_score 0.6039`(`unseen_dr 62.5%`, `baal13_clean 53.8%`, `baal13_dr 53.8%`, `unseen throne 0%`, `baal13 summit clean 0%`)로 v5/v6에 미달.
+- **배운 점**:
+  - 모델 표현력을 무작정 키운다고(160D MLP → 1.14M CNN+GRU) 시뮬레이터 일반화나 전이 성능이 자동으로 오르지 않음. 오히려 SPS가 56k → 11.4k로 5× 느려지고, 테스트 실패·보상 셰이핑 제거·시나리오 버그와 겹치면 원인을 분리하기 더 어려워짐.
+- **방향 전환 및 이유**: v7.1을 맹목적으로 더 돌리기 전에 ① 배포된 v6 실전 계측, ② `throne 0%` / `summit` 병목 원인 해부, ③ `test_ch8_ch9_global_memory` 결함 수정 여부를 점검하고, 연구실(`neural-agent-lab`)을 열어 ChatGPT와 교차 리뷰하며 다음 실험을 설계하기로 함.
+- **관련 커밋 / 실험**: [EXP-004](experiments/EXP-004-minisim-v6-casc-200m.md), [EXP-005](experiments/EXP-005-minisim-v7-v71-vision-gru.md).

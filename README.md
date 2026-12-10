@@ -8,7 +8,7 @@ AI-assisted learning and experiments in neural agents.
 
 | Project | Theme | Status |
 | --- | --- | --- |
-| [01-diablo](01-diablo/README.md) | From imitation learning to simulation | 진행 중 · 최신 실험 인수인계 대기 |
+| [01-diablo](01-diablo/README.md) | From imitation learning to simulation | 진행 중 · D4-MiniSim v5~v7.1 학습 및 실전 전이 검증 |
 | [02-racing](02-racing/README.md) | Vision-based racing agents | 예정 |
 | [03-world-model](03-world-model/README.md) | Learned world models | 예정 |
 

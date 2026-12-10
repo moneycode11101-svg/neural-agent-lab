@@ -1,6 +1,16 @@
 # Experiments
 
-실험별 Markdown 파일로 기록한다. 예: EXP-001.md.
+실험별 Markdown 파일로 기록한다. 실제 수행 및 계측이 완료된 결과만 채운다.
+
+## 실험 목록
+
+| ID | 날짜 | 대상 | 상태 | 핵심 결과 |
+| --- | --- | --- | --- | --- |
+| [EXP-001](EXP-001-bc-v3c-e2e.md) | 2026-12-08 | `CursorE2ENet v3c` 실전 E2E 2회차 | 완료 (실패) | 고대인의 길 221.3초 주행 후 출구 미확정으로 시간 상한 종료 → RL 전환 계기 |
+| [EXP-002](EXP-002-minisim-sysid-v3.md) | 2026-12-08 | D4-MiniSim System ID v3 & Fidelity + `v3_100m` | 완료 | holdout `ADE 1s` 8.33→5.13 px, `FDE 2s` 18.24→10.78 px, `v3_100m best_score 0.8772` |
+| [EXP-003](EXP-003-minisim-v4-v5-blizzard.md) | 2026-12-09 | `v4 (160D)` vs `v5 (Blizzard CASC NavMesh)` + 37-map Swift E2E | 완료 | `v5 COMP 0.8892` (`UNSEEN 100%`, `BAAL13 84.6%`), Swift 37-map Clean 22/24 (91.7%) |
+| [EXP-004](EXP-004-minisim-v6-casc-200m.md) | 2026-12-10 | `v6 (212D/65-act, 4-시나리오)` 200M PPO | 완료 (배포) | `train_reach 97.1%`, `best_score 0.7957` (`unseen throne 0%`), 라이브 CoreML 교체 (실전 미계측) |
+| [EXP-005](EXP-005-minisim-v7-v71-vision-gru.md) | 2026-12-10 | `v7` & `v7.1 (10×48×48 Ego-Grid + GRU)` 100M PPO | 완료 (기준 미달) | v7 `0.6236`(엔트로피 붕괴 `-0.5767`) → v7.1 `0.6039`(`ent=1.6772`, 일반화 갭·테스트 1건 실패) |
 
 ## 실험 양식
 - ID / 날짜 / 상태:

@@ -1,3 +1,24 @@
 # Results
 
-검증된 그래프, 측정 결과 및 공개 가능한 영상 링크를 기록한다. 실험 ID와 원본 증거를 연결한다.
+검증된 핵심 측정 결과와 원본 로컬 증거 위치를 요약한다. 비공개 게임 영상·대용량 체크포인트·원본 코드는 본 랩에 복사하지 않고 로컬 아티팩트 경로와 실험 ID로 연결한다.
+
+## 1. 주요 버전별 시뮬레이션 / E2E 요약
+
+| 버전 / 실험 | 환경 & 평가 규모 | 핵심 지표 | 비고 |
+| --- | --- | --- | --- |
+| `CursorE2ENet v3c` ([EXP-001](../experiments/EXP-001-bc-v3c-e2e.md)) | 실게임 라이브 E2E (`n=1`, 221.3s) | 출구 미확정 · 시간 상한 종료 (사망 0, `v2.unc` 0.2857, 중심 붕괴 3.9%) | 모방학습+하네스 한계 확인 |
+| `D4-MiniSim SysID v3` ([EXP-002](../experiments/EXP-002-minisim-sysid-v3.md)) | 리플레이 holdout clean (`n=16` / 전체 579 윈도우) | `ADE 1s` 8.33→**5.13 px**, `FDE 2s` 18.24→**10.78 px**, `heading_cos` **0.962**, `tp_agree` **0.562** | 시뮬레이터 물리 보정 |
+| `v3_100m` ([EXP-002](../experiments/EXP-002-minisim-sysid-v3.md)) | 100M PPO (49.4k SPS, 3,299×) | `best_score 0.8772`, `best_clean 0.9231`, `best_dr 0.9075` | 초기 1-시나리오 PPO |
+| `v4_best_overall` ([EXP-003](../experiments/EXP-003-minisim-v4-v5-blizzard.md)) | 81.92M, 160D, 357-ep Hard DR | `UNSEEN clean 100%`, `UNSEEN DR 95.3%`, `BAAL13 clean 76.9%`, `BAAL13 DR 76.4%`, `COMP 0.8704` | 방향 보존 증강 |
+| **`v5_best_overall`** ([EXP-003](../experiments/EXP-003-minisim-v4-v5-blizzard.md)) | **96.67M, 160D + CASC NavMesh, 357-ep Hard DR** | `UNSEEN clean 100%`, `UNSEEN DR 93.0%`, `BAAL13 clean 84.6%`, `BAAL13 DR 79.3%`, **`COMP 0.8892`** | `v5-blizzard-baseline`, CoreML `0.075 ms` |
+| **Swift 37-map E2E** ([EXP-003](../experiments/EXP-003-minisim-v4-v5-blizzard.md)) | 실제 Swift+CoreML, CASC 24 + BAAL13 13 | CASC Clean **22/24 (91.7%)**, Noise **21/24 (87.5%)**, solvable BAAL13 **10/11 (90.9%)**, TP **667/667** | `D4KeyHelperMac` `5968a0d` |
+| `v6_casc_200m` ([EXP-004](../experiments/EXP-004-minisim-v6-casc-200m.md)) | 200M (56.1k SPS), 212D/65-act, 4-시나리오 | `train_reach 97.1%`, `best_score 0.7957` (`@133.69M`, `unseen_clean 87.5%`, `baal13_dr 84.6%`, `unseen throne 0%`) | 12-10 13:00 라이브 CoreML 교체 (실전 미계측) |
+| `v7_100m` ([EXP-005](../experiments/EXP-005-minisim-v7-v71-vision-gru.md)) | 100M (16.2k SPS), Vision-GRU 1.13M | `best_score 0.6236` (`@16.38M`) → 100M `0.5379` (`ent -0.5767` 붕괴) | 미배포 |
+| `v71_100m` ([EXP-005](../experiments/EXP-005-minisim-v7-v71-vision-gru.md)) | 100M (11.4k SPS), 10ch Ego-Grid + GRU 1.14M | `train_reach 93.2%`, `ent 1.6772`, `best_score 0.6039` (`baal13_dr 53.8%`, `unseen throne 0%`) | 미배포, 테스트 1건 실패 잔존 |
+
+## 2. 로컬 원본 아티팩트 인덱스 (비공개 로컬 저장소)
+- **실전 녹화 및 E2E 리포트**: `d4ml/analysis/e2e_run2_v3c_report.md`, `d4ml/recordings.noindex/test_drive_20261208_run2_v3c.mp4`
+- **System ID / Fidelity JSON**: `d4ml/analysis/d4_minisim_sysid.json`, `d4_minisim_sysid_v3.json`, `d4_minisim_fidelity_v3_baseline.json`, `d4_minisim_fidelity_v3.json`
+- **v4/v5 변경 로그 및 감사 리포트**: `d4ml/docs/V4_V5_CHANGELOG.md`, `d4ml/docs/reports/v5_blizzard_navmesh_report.md`, `d4ml/docs/reports/stepc_opus_audit_report.md`
+- **학습 런 아카이브**: `d4ml/runs.noindex/d4_minisim_{smoke3m,v3_100m,v4_100m,v5_blizzard,v6_casc_200m,v7_100m,v71_100m}/`
+- **Colab 검증 로그**: `d4ml/runs.noindex/colab_v{6,7,7_verify2,71}_verify*/report.txt`

@@ -1,0 +1,34 @@
+# EXP-002 — D4-MiniSim System ID v3 & Fidelity 검증 + 첫 100M PPO (`v3`)
+
+- **ID / 날짜 / 상태**: `EXP-002` / 2026-12-08 (저녁) / 완료
+- **질문 / 가설**: ① 실제 녹화 리플레이 기반 System ID로 C++17 2D 시뮬레이터(`D4-MiniSim`)의 이동·충돌·텔레포트 충실도를 유의미하게 높일 수 있는가? ② 보정된 시뮬레이터와 실측 센서 노이즈 DR 환경에서 100M 스텝 PPO 정책이 비학습 맵에 일반화되는가?
+- **비교 기준 / 변경 변수 / 통제 조건**:
+  - 비교 기준: `v3_baseline`(미보정 초기 파라미터) vs `v3`(Powell 3-start 최적화 + Fisher 식별가능성 감사로 보정).
+  - 보정 파라미터(`calibrated_params`): `base_walk_px=1.2517`, `body_radius=1.9963`, `slide_friction=0.0`, `tp_use_jacobian=1`, `tp_gain=1.8978`, `tp_rho_max=460.0`, `tp_lock_ticks=3`, `tp_clamp_px=1`, `tp_landing_radius=0.5`, `fixed_action_delay=0`.
+  - 통제 조건: 985개 후보 중 579개 유효 윈도우(`coverage_ratio=0.5878`), holdout 분리 평가 (`clean_evaluable n=16`, `operational_no_unknown n=53`).
+- **환경 / 데이터 / 시드 / 코드 커밋 / 실행 명령**:
+  - 환경: C++17 `d4_minisim.cpp` + PyTorch 2-stage PPO (`train_ppo.py`).
+  - 데이터: 실측 녹화 리플레이 윈도우(579개), 실측 센서 노이즈 감사 110프레임 (`d4_minisim_sysid.json`), 맵 뱅크(`eval_unseen_real`, `eval_baal13`).
+  - 코드 커밋: git 초기화(`fba82f8`) 직전 v3 시점 (`scripts/optimize_sysid_v3.py`, `scripts/eval_sim_fidelity.py`).
+- **지표 / 반복 횟수**:
+  - Fidelity: `ADE 1s/2s med`, `FDE 1s/2s med`, `heading_cos_med`, `tp_outcome_agree`, `F6_rate`, `F8_rate`.
+  - PPO 학습: `smoke3m` (3.01M 스텝) → `d4_minisim_v3_100m` (100.01M 스텝, 763 업데이트).
+- **실측 결과 / 원본 증거 링크**:
+  - **System ID v3 (Holdout `clean_evaluable`, `n=16` vs Baseline 전체 `n=190`)**:
+    - `ADE 1s med`: `8.33 px` → **`5.13 px`** (`p90`: `12.82 → 9.27 px`)
+    - `FDE 1s med`: `12.01 px` → **`7.00 px`**
+    - `ADE 2s med`: `12.34 px` → **`8.43 px`**
+    - `FDE 2s med`: `18.24 px` → **`10.78 px`** (`p90`: `37.13 → 27.98 px`)
+    - `heading_cos_med`: `0.891` → **`0.962`**
+    - `tp_outcome_agree`: `0.368` → **`0.562`**
+    - 잔여 이상 비율(holdout): `F6_rate = 0.188`, `F8_rate = 0.375`
+  - **실측 센서·텔레포트 계측 (`d4_minisim_sysid.json`)**:
+    - 보행 `walk_px_median = 1.275`, 텔레포트 점프 `tp_jump_median = 15.3 px` (`p75 = 18.03 px`), `tp_fizzle_rate = 69.0%` (`n=87`), `minimap_dropout_rate = 10.98%`, `floor_iou_median = 0.424`, `false_wall_rate_median = 0.404`.
+  - **PPO 처리량 및 성능 (`d4_minisim_v3_100m`)**:
+    - 100,007,936 스텝 / 2,024.3초 / 평균 **49,404 SPS (3,299× 실시간)**.
+    - `best_score = 0.8772`, `best_clean = 0.9231`, `best_dr = 0.9075` (최종 100M 체크포인트 `score = 0.8019`: `unseen_clean 87.5%`, `unseen_dr 87.5%`, `baal13_clean 61.5%`, `baal13_dr 84.6%`).
+  - **원본 로컬 증거**: `d4ml/analysis/d4_minisim_sysid.json`, `d4ml/analysis/d4_minisim_sysid_v3.json`, `d4ml/analysis/d4_minisim_fidelity_v3_baseline.json`, `d4ml/analysis/d4_minisim_fidelity_v3.json`, `d4ml/runs.noindex/d4_minisim_v3_100m/{summary,status}.json`.
+- **해석 / 한계 / 다음 질문**:
+  - **해석**: 시뮬레이터 고속화(3,299× 실시간)와 파라미터 식별(`v_w`, `r_eff`, `g_tp` Fisher 고유값 모두 식별 가능)으로 실용적인 PPO 반복 루프가 열렸다.
+  - **한계**: Baseline(`replay_all n=190`)과 v3(`replay_holdout n=16`)는 표본 크기가 달라 직접 1:1 통계 유의성 검정에는 주의가 필요하다. 또한 `tp_outcome_agree 0.562`와 높은 미니맵 노이즈(`false_wall 40.4%`)가 Sim-to-Real 갭으로 남아 있다.
+  - **다음 질문**: `rot90` 증강 제거로 방향 프라이어를 살리고, 오프라인 실제 블리자드 NavMesh 타일을 넣으면 격리 맵(`BAAL13`) 일반화가 얼마나 올라가는가? (→ [EXP-003](EXP-003-minisim-v4-v5-blizzard.md))

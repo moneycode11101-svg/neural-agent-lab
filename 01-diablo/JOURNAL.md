@@ -162,3 +162,11 @@
 - **배운 점**: "완료" 보고는 저장소 반영 여부와 산출 JSON을 대조해야 한다. 판정 문장은 계산값에서 만들어야 한다.
 - **관련 커밋 / 실험**: `d4ml` `39f11c7`, `d7e6606`, `87ab397`; [EXP-008 §6](experiments/EXP-008-agent-agnostic-sim3d-build-verify.md).
 
+---
+
+## 2026-12-10 UTC — EXP-009 데이터 가용성 및 Studio v0.2 독립 검사
+
+- 외장 SSD에서 내장 공유 디렉터리로 필요한 파일만 단건 순차 복사하고 내장 clone에서 구현·검수했다. 원본 녹화 영상 미복사.
+- 실게임 리플레이는 매니페스트 전체를 보존했으나 3D 공통 평가를 만들지 못했다. [EXP-009](experiments/EXP-009-replay-paired-registration.md)와 출처 JSON에 2D 단독 지표와 제외 사유를 남겼다. WIP `e53cc94`의 정합 검증과 직전 입력 처리는 수정 전 연구용으로만 둔다.
+- Studio v0.2는 브라우저 클릭을 엔진 Action으로 전달하고 snapshot/state_hash로 재생한다. 구현 쪽 Chromium 실클릭과 별도 검수의 엔진 상태 대조를 나누어 기록했다. 검수 쪽 별도 Chrome 세션은 로컬 접근 응답 403으로 화면 조작까지 재현하지 못했다.
+- SSD `d4ml/main`에 `git pull --ff-only`를 한 번 수행했다. 이미 `e6638e9`였고 변경 없이 끝났다.

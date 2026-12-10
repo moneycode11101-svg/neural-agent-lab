@@ -1,4 +1,4 @@
-# Current State — v0.4.0
+# Current State — v0.5.0
 
 상태: **에이전트 비종속 고충실도·고속 3D 시뮬레이터(`d4_sim3d`) 핵심 구축·검증 완료 (`EXP-008`) · 결정론 플래너 동결(`e0d6ddf`) & 신경망 학습 미착수 · `d4ml` 반영·CASC 185타일 직접 로딩·캘리브레이션 보완 완료(2티어 비공개 `moneycode11101-svg/d4ml`) · 579 리플레이 2D↔3D 대조 대기**
 
@@ -68,3 +68,9 @@
 1. **외장 SSD 순차 연동 및 `d4ml` 로컬 커밋**: `/Volumes/Dev` 재연결 후 `d4_sim3d_staging` → `/Volumes/Dev/d4ml` 단건 복사, 캘리브레이션 사후 보완 3건·`test_camera_3d_calibration.py` 완료, 189타일 `blizzard_heightfields_v1.npz` 직접 로딩 테스트 통과 후 `d4ml` 로컬 커밋(3티어, push 금지).
 2. **579 실게임 리플레이 3D 충실도 검증**: `replay_manifest_v3.json`에서 2D `d4_minisim` vs 3D `d4_sim3d` (`ADE`/`FDE`/`tp_outcome_agree`) 직접 실측.
 3. **고전 알고리즘 vs 신경망 분담 진단**: 검증 완료된 `d4_sim3d` 위에서 에이전트 종류별(고전/신경망/하이브리드) 실패 모드와 요구 역량을 정량 분석해 다음 아키텍처를 결정.
+
+## 후속 검수 기록 — 2026-12-10 UTC
+
+- [EXP-009](experiments/EXP-009-replay-paired-registration.md): 2D 단독 579개 재현, 3D 공통 `0`. 독립 앵커와 카메라 관측자를 확인하지 못해 3D 수치는 `null`. 평가 코드는 `d4ml` WIP `e53cc94`에 보존하고 main에는 넣지 않음. 위의 이전 절에 남은 스테이징/SSD 문구는 당시의 기록이며 현재 엔진 기준은 `87ab397`이다.
+- [D4 Sim Studio v0.2](tools/d4-sim-studio/README.md): 독립 self-test에서 실제 왕좌 씬의 HTTP 경유와 직접 엔진 상태 해시, 스냅샷 복원 후 재생 일치. 구현 검수 커밋 `4266c3b`. 엔진·게임 기록은 저장소 간에 복사하지 않음.
+- 다음 판단은 월드 정합 검증점의 독립성 및 창 이전 입력 재생을 해결한 뒤 공통 표본에서 재검사한다. 엔진 충실도나 학습 필요성은 미판정.

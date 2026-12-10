@@ -1,0 +1,4 @@
+/bridge.dylib
+/__pycache__/
+/*.json
+/*.npz

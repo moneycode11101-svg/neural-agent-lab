@@ -201,3 +201,14 @@ ID는 실행 시 부여된 canonical 경로이며 별도의 플랫폼 UUID는 �
 - Mac: 엔진 기준선의 256환경·8스레드 4프로필을 측정했다. 전체 pytest와 Torch 설치 후 일부 제외 실행은 각각 오류·실패로 남았다. 별도 xfail 작업은 테스트 세 모듈만 수정·검증했다. [실행 시각, 실제 출력과 경로](results/2026-12-10-mac-resume.md).
 - EXP-009: 수정 평가기로 기존 실게임 창을 재처리했다. 2D 단독 579, 3D까지 짝지어진 창 0. Studio v0.2는 위의 독립 검수 이력이며 이번에 재검수한 것이 아니다.
 - 14:11:54 UTC: A의 Mac WIP 종료. [평가 커밋 식별·시험 범위](experiments/EXP-009-replay-paired-registration.md). SSH 공개키 인증 거절로 원격 반영 없음. 후속 C 독립 검수는 진행 중이며 이전 Studio 검수 C의 완료와 구분한다.
+
+## 2026-12-10 UTC — 독립 판정 및 GitHub main 반영 게이트
+
+- A: 39개 입력, 고유 579창을 독립 검수하고 행 해시 일치를 확인했다. 2D는 재현됐지만 같은 창의 3D 결과는 0건. 401/579는 이 자료에 한해 맞고, 무요청을 무조건 일치로 계산하는 함수의 한계가 확인됐다. [분모·원본 해시](experiments/EXP-009-replay-paired-registration.md)
+- X: 관련 세 모듈 48개 통과. 몹이 숨은 목표에 따라 달리 배치되면 관측이 바뀌므로 동적 비누출을 확정하지 않음. [검수 원본 해시](results/2026-12-10-mac-resume.md)
+- Studio: 14:19:33 스폰한 별도 Mac 표시 검수에서 왕좌 장면 좌클릭 걷기와 우클릭 착지를 확인했다. [검수한 엔진·lab SHA / 화면·로그 근거](results/2026-12-10-studio-v02.md). EXP-009 재생이나 완주율 측정으로 합산하지 않는다.
+- lab 문서 게이트: `gpt-6.2-astra` / `/root/mac_lab_gate` / `6b1ab5e9-0ee4-83e8-9977-4b967ffe60ef` (스폰 약 14:23:23 UTC), Mac 내장 `~/dev/neural-agent-lab-main-gate`. HTTPS와 macOS 키체인 사용. VM은 GitHub DNS 실패로 게이트를 실행하지 않았다. lab의 두 검수 커밋과 동시 갱신한 AGENTS 규칙은 원래 조상으로 보존했다.
+
+- d4ml 최종: 전체 게이트를 통과한 후보 0, 원격 main `e6638e9f020c799f51746d85f245c7b9e2347531` 유지. ROOT(421개)는 실패했고, A/X 독립 후보는 수집에서 중단됐다. ROOT를 임시 결합한 A(437개)·X(427개)도 실패했다. [실행 시각·SHA·검사별 직접 출력](results/2026-12-10-mac-resume.md), [A 진단](experiments/EXP-009-replay-paired-registration.md). 이번 lab 변경은 위 결과의 **문서 기록**이지 d4ml 코드 병합이 아니다.
+
+- 사용자 결정: 진행 중인 문서 및 main 병합 게이트까지만 마무리하고 3D·EXP-009·결정론 플래너(`e0d6ddf`)는 정지·보존한다. 다음 목표는 **실게임 완주**. EXP-010은 v5·v6의 실게임 재계측 계획이며 새로운 실측은 이 기록에 없다.

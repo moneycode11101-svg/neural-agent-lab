@@ -1,6 +1,6 @@
 # Current State — v0.4.0
 
-상태: **에이전트 비종속 고충실도·고속 3D 시뮬레이터(`d4_sim3d`) 핵심 구축·검증 완료 (`EXP-008`) · 결정론 플래너 동결(`e0d6ddf`) & 신경망 학습 미착수 · `/Volumes/Dev` 재연결 후 실제 189타일/579리플레이 연동 대기**
+상태: **에이전트 비종속 고충실도·고속 3D 시뮬레이터(`d4_sim3d`) 핵심 구축·검증 완료 (`EXP-008`) · 결정론 플래너 동결(`e0d6ddf`) & 신경망 학습 미착수 · `d4ml` 반영·CASC 185타일 직접 로딩·캘리브레이션 보완 완료(2티어 비공개 `moneycode11101-svg/d4ml`) · 579 리플레이 2D↔3D 대조 대기**
 
 - **갱신일 / 작성자**: 2026-12-10 19:02 KST / Antigravity (실게임 캘리브레이션 · Step A CASC 189타일 3D 높이장 · Step B Swift↔C++ 동치성 · Step C `libd4sim3d` + Colab Linux x86_64 크로스 검증 실측 근거 기반)
 - **목표 / 성공 기준**:
@@ -36,7 +36,7 @@
 | [EXP-005](experiments/EXP-005-minisim-v7-v71-vision-gru.md) | `v7_100m` & `v71_100m` (Vision-GRU, 100M) | v7 `0.6236`(엔트로피 붕괴) → v7.1 `0.6039` (일반화 갭, 테스트 1건 실패) | 2D Vision-GRU 한계 확인 |
 | [EXP-006](experiments/EXP-006-3layer-clean-stack.md) | 3-Layer Clean Stack (RL 0%) + 3D 기하 E2ESim | Core/Cam **72/72**, Pro #3 **9/12**, 3D E2E **0/37 TIMEOUT** (`walkClk=0`) | **결정론 기준선 동결 (`e0d6ddf`)** |
 | [EXP-007](experiments/EXP-007-3d-sim-audit-feasibility.md) | 3D 시뮬레이터 코드 감사 · CASC 3D 복셀 · SPS 실측 | Swift `-O` 3D 물리+탐지 **120K SPS** (`floorMask` 79.5% 병목); CASC **189/189타일** 3D 복셀 확인 | 독립 3D 시뮬레이터 전환 근거 |
-| [EXP-008](experiments/EXP-008-agent-agnostic-sim3d-build-verify.md) | **에이전트 비종속 3D 시뮬레이터 (`d4_sim3d`) 구축·검증** | `vertical+tb27` & `mapScale 2.388/2.40` (0.48% 일치); CASC 189타일 MAE `0.205u`; Swift↔C++ `≤ 2.22e-16`; `libd4sim3d` **`25 passed`**, 8T **295K–1.47M SPS**, Zero-Alloc·Zero Observer-Effect·Linux 크로스 검증 통과 | **현재 활성 기준선 (SSD 연동 2건 이월)** |
+| [EXP-008](experiments/EXP-008-agent-agnostic-sim3d-build-verify.md) | **에이전트 비종속 3D 시뮬레이터 (`d4_sim3d`) 구축·검증** | `vertical+tb27` & `mapScale 2.388/2.40` (0.48% 일치); CASC 189타일 MAE `0.205u`; Swift↔C++ `≤ 2.22e-16`; `libd4sim3d` **`25 passed`**, 8T **295K–1.47M SPS**, Zero-Alloc·Zero Observer-Effect·Linux 크로스 검증 통과 | **현재 활성 기준선 (579 리플레이 대조 남음, EXP-008 §6)** |
 
 ---
 

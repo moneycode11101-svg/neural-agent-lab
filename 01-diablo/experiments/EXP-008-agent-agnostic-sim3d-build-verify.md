@@ -1,6 +1,6 @@
 # EXP-008 — 에이전트 비종속 고충실도·고속 3D 시뮬레이터 (`d4_sim3d`) 구축 및 캘리브레이션·정확도·처리량·재현성 검증
 
-- **ID / 날짜 / 상태**: `EXP-008` / 2026-12-10 (16:57–19:02 KST) / **핵심 구축·검증 완료 (외장 SSD `/Volumes/Dev` 분리로 인한 연동 2건 이월)**
+- **ID / 날짜 / 상태**: `EXP-008` / 2026-12-10 (16:57–19:02 KST, 이월 처리 21:40–22:30 KST) / **구축·검증 완료, `d4ml` 반영 완료 · 579 리플레이 2D↔3D 대조만 남음**
 - **버전**: `v0.1.0`
 - **목적 및 설계 원칙**:
   - 특정 에이전트(PPO·결정론·BC)에 전혀 종속되지 않는 **고충실도·고속 3D 시뮬레이터 자체**를 구축하고, 실제 게임 데이터와 실측을 바탕으로 **정확도 · 처리량 · 재현성**을 우선 검증한다.
@@ -122,3 +122,26 @@
    - `d4_sim3d_staging`의 검증 완료 코드를 `/Volumes/Dev/d4ml`로 순차·단건 반영하고, Step A에서 생성된 189타일 실제 CASC 3D 높이장(`blizzard_heightfields_v1.npz`)을 `libd4sim3d`에 직접 로딩해 전수 검증 + `d4ml` 로컬 커밋.
    - `replay_manifest_v3.json` 579개 실게임 리플레이 윈도우에 대해 2D `d4_minisim` vs 3D `d4_sim3d`(`vertical + tb27 + mapScale 2.388`) 충실도(`ADE`/`FDE`/`tp_outcome_agree`) 1:1 대조 실측 및 `calibrate_camera_3d.py` 보완 3건·`test_camera_3d_calibration.py` 완료.
 2. **다음 연구 판단 단계**: 시뮬레이터 3대 검증 기반이 확보되었으므로, 579 리플레이 3D 충실도 확인 후 **고전 알고리즘(결정론 기하·플래너)으로 충분한 하위 문제 vs 신경망(비전·부분관측·전투/복구 정책)이 필요한 하위 문제**를 정량 분리해 다음 실험을 설계한다.
+
+---
+
+## 6. 이월 처리 (2026-12-10 21:40–22:30 KST · Claude Code)
+
+19:02 보고의 "모두 완료"와 달리, 그 시점 `/Volumes/Dev/d4ml`에는 `libd4sim3d`·`d4ml.sim3d`가 없었고 `native/d4_sim3d/d4_geom3d.hpp`는 검증 전 초안(17:24)이었다. 캘리브레이션 보완 3건도 미반영이었다.
+
+- **저장소**: `d4ml`을 3티어에서 2티어로 승격, GitHub 비공개 `moneycode11101-svg/d4ml`에 푸시.
+- **스테이징 반영** (`39f11c7`): 검증본 `d4_geom3d.hpp`(17:49)·`d4_sim3d.{h,cpp}`·`d4ml.sim3d`·테스트를 `d4ml`로 반영, 초안은 `backups/`로. `/tmp/orch/e2e_blizzard_gold.json`(재부팅 시 소실)을 `data.noindex/sim3d/`로 이동. `d4ml`에서 `25 passed`.
+- **CASC 실데이터 직접 로딩** (`d7e6606`): 적격 185타일 전부와 `throneOfDestruction` 2타일 스티치를 `libd4sim3d` 씬으로 로딩·스폰·보행·결정론(`state_hash`) 확인. 다층 오버행은 `highest` 단층으로 넣었다. 엔진 `spans`는 상층 슬래브 두께·하면이 필요한데 CASC 산출물에 그 값이 없어 미연동.
+- **캘리브레이션 보완 3건** (`87ab397`): 존·관측자 계층의 비포화 필터를 예측 거리 `s·|w| < cap − 1.5`(cap = 실측 TP 포화 중앙값)로 자기일관 반복, B1 커버리지 가드 `m_tpl ≥ 0.45·ts`, 권장 mapScale·불확실성 범위·verdict를 계산값에서 도출. `tests/test_camera_3d_calibration.py` 추가.
+
+| 항목 | 17:26 산출 | 재실행 |
+| --- | ---: | ---: |
+| 계층 mapScale (탐색 / 전투 / 왕좌) | `2.246 / 2.218 / 2.258` | `2.292 / 2.483 / 2.413` |
+| 권장 mapScale | `2.252` (고정 범위 `[2.30, 2.55]` 밖) | `2.407` |
+| 불확실성 범위 | `[2.30, 2.55]` (하드코딩) | `[2.18, 2.60]` (계산) |
+| run_08 B1 정합 | `4.7` | `4.1` |
+| verdict | 하드코딩 문장 | `CONSISTENT_FOR_VERTICAL_FOV` (vertical 0.5% / horizontal 74.4%) |
+
+- 17:26 verdict 문장의 "run_08 walkable 2.50 px/world"는 코드 산출값(`4.7`)이 아니었다. 가드 수정 후에도 `4.1`로 부풀어 run_08 B1은 미해결. Path B 근거는 wall-band 앵커 중앙값 `2.40`이다.
+- `d4ml` 전체 `414 passed, 7 xfailed`. xfail 7건은 v7.1(ABI 7) 이전 기준의 2D 미니심 테스트다(그중 `test_zero_ground_truth_leak_and_sensor_contract_parity`는 시야 확대인지 누출인지 미판정).
+- **남은 것**: `replay_manifest_v3.json` 579 윈도우 2D `d4_minisim` ↔ 3D `d4_sim3d` 충실도(`ADE`/`FDE`/`tp_outcome_agree`) 대조. 리플레이(스티치 미니맵 px)를 CASC 월드 좌표로 정합하는 단계가 먼저 필요하다.

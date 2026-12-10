@@ -58,7 +58,16 @@
 
 ---
 
+## INS-007 — 3D 기하 검증 심은 2D 단위 테스트에서 숨겨진 런타임 통합 병목을 즉시 노출한다
+- **상태**: 관찰 (2026-12-10 `EXP-006` 중간 실측 근거; 최종 37-map 3D E2E 통과 전)
+- **내용**: 3-Layer Clean Stack의 개별 수학·계약 테스트(`NavigationCore`+`FastHybridPlanner` 53/53, `D4CameraHomography` 19/19, `D4BayesianGrid`·`D4GeometrySim`·`D4TabPotential` 단위 통과)가 통과한 직후에도, 2D 우회(12px 거리 자동승·선형 텔포·Tab 리셋)를 제거한 3D 기하 E2ESim(`BaalLiveWrapperE2ESimTests`)에 실배관을 연결하자마자 ① 빈 그래프 16,384타일의 틱당 8타일 수리 정체(2,048틱), ② `maximumTotalLabels=120,000`에 의한 163~340틱 대기, ③ 미탐색 안개 속 출구 감지 시 `.exhausted` 폴백 누락, ④ `walkClk == 0` 및 TP 간 80~110틱 `경로 대기`, ⑤ 중앙 화살표 마스크 겹침 변화로 인한 단색 패치 가짜 곡률(`minEig=12.3`)이 연속적으로 포착되었다.
+- **근거 / 실험 링크**: [EXP-006](experiments/EXP-006-3layer-clean-stack.md) (`D4KeyHelperMac` `wip/baal-tp-cooldown-loot-dwell` WIP 실측 트레이스 `clean_baal_run_00.txt`).
+- **한계**: Phase 3B 수정이 아직 진행 중이므로, 3-Layer Clean Stack이 3D E2ESim 37맵 및 실게임 라이브에서 최종 어느 수준의 완주율을 달성하는지는 아직 미검증(unknown).
+- **사용자 판단 또는 AI 제안**: **사용자 결정**(2D 미니맵 PPO RL 폐기 및 3-Layer Clean Stack + 3D 기하 검증 심 확정) + **AI 실측 관찰**(3D E2E 트레이스 및 단위 테스트 디버깅에서 도출).
+
+---
+
 ## Open Questions (미해결 질문)
-1. **라이브 전이율(Sim-to-Real Gap)**: 현재 배포된 v6(`d4_minisim_rl.mlpackage`)가 실제 게임 바알런 전 구간에서 몇 % 완주하며, 가장 먼저 막히는 구간은 어디인가?
-2. **`throne` 0% 원인**: v6(`200M`)와 v7.1(`100M`) 모두 `unseen`의 `throne` 시나리오 도달률이 0.0%인 이유는 시나리오 완료 판정/맵 설정 결함인가, 정책의 웨이브·대기 행동 학습 실패인가?
-3. **향후 주력 아키텍처 선택**: `v5/v6 경량 벡터 PPO + Swift 하이브리드 플래너(Navigation3Layer)`로 실전 완주를 먼저 달성할 것인가, 아니면 `v7.1 Vision-GRU`의 글로벌 메모리 버그를 고쳐 End-to-End 일반화를 돌파할 것인가?
+1. **3D E2E `walkClk == 0` 및 80~110틱 정체의 지배적 원인**: `FastFrontierSweep`의 전체 셀 스캔, 매 틱 `grid.revision` 증가로 인한 `FastPlanFollower` 무효화, `makeWalkCursorRatio`/`EntranceExclusion` 차단 중 어느 요인이 가장 크게 작용하는가?
+2. **RL 0% 3-Layer vs 폐기된 2D RL의 정량 비교**: Phase 3B/3C 완료 후 3D 기하 검증 심(37맵 + 경사면·다중 줌·3D 닫힌 문)에서 RL 0% 3-Layer Clean Stack의 완주율·평균 틱·실시간 레이턴시(ms/tick)는 얼마인가?
+3. **라이브 실전 전이율**: 3D 기하 검증 심 통과 후 실제 게임 바알런 전 구간 연속 완주 시, 3D 호모그래피 온라인 보정과 3D YOLO(`baal_v4_5cls`) Last-mile 클릭이 실제 막힘 구간을 얼마나 해소하는가?

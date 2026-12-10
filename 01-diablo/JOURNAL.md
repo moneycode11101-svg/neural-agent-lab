@@ -95,3 +95,21 @@
   - 모델 표현력을 무작정 키운다고(160D MLP → 1.14M CNN+GRU) 시뮬레이터 일반화나 전이 성능이 자동으로 오르지 않음. 오히려 SPS가 56k → 11.4k로 5× 느려지고, 테스트 실패·보상 셰이핑 제거·시나리오 버그와 겹치면 원인을 분리하기 더 어려워짐.
 - **방향 전환 및 이유**: v7.1을 맹목적으로 더 돌리기 전에 ① 배포된 v6 실전 계측, ② `throne 0%` / `summit` 병목 원인 해부, ③ `test_ch8_ch9_global_memory` 결함 수정 여부를 점검하고, 연구실(`neural-agent-lab`)을 열어 ChatGPT와 교차 리뷰하며 다음 실험을 설계하기로 함.
 - **관련 커밋 / 실험**: [EXP-004](experiments/EXP-004-minisim-v6-casc-200m.md), [EXP-005](experiments/EXP-005-minisim-v7-v71-vision-gru.md).
+
+---
+
+## 2026-12-10 (오후 · 진행 중) — 2D PPO RL 전면 폐기 및 3-Layer Clean Stack(RL 0%) + 3D 기하 E2ESim 이식
+- **문제**: 2D 미니맵 PPO RL(`d4_minisim_rl`)과 2D 노이즈 튜닝 노선에서 Sim-to-Real 간극·일반화 한계·래퍼 충돌(Tab 리셋, 가짜벽, 오도메트리 무효 적분, 2D 12px 자동승 우회)이 반복됨.
+- **시도**:
+  - **2D PPO RL 전면 폐기 및 3-Layer Clean Stack 확정**: Layer 1(Commit Fence + TabMapLease + 입구 역주행 차단 + 무리셋 Tab), Layer 2(결정론 `[보행+텔포]` Pareto 그래프 탐색 + 실행 영수증 Closed-Loop 오도메트리 + 비대칭 Log-Odds SLAM + CASC 3D 원근 3×3 호모그래피), Layer 3(근접/막힘 시 3D YOLO `baal_v4_5cls` + 렌더링 없는 기하학적 3D E2ESim).
+  - GPT-6 Pro 수학/코드 산출물 4종(Pro #1~#4)을 확보하고, `D4KeyHelperMac`(`4ba5a84` 베이스, 어중간한 v6 WIP 백업·정리)에 코어 12개 파일 + `D4Navigation3LayerCoordinator` + `BaalRunAutopilot`/`MacroEngine` 배관 교체(레거시 2D RL 조향 제거)를 이식.
+  - CLT 전용 환경(`import XCTest` 불가)에 맞춰 `D4CameraHomographyTests`를 `import Testing`으로 변환하고, Pro #3 단위 스위트(`D4SensorGeometryTests`)와 3D 기하 검증 심(`BaalLiveWrapperE2ESimTests`)을 구축·실측.
+- **관찰 / 실패 (중간 체크포인트 16:15 KST)**:
+  - `D4KeyHelperApp` 빌드 PASS, `NavigationCore`+`FastHybridPlanner` **53/53 PASS**(초기 `clippedCursorStillMatchesForwardModel` 1건 수정), `D4CameraHomographyTests` **19/19 PASS**.
+  - `D4SensorGeometryTests`는 초기 `marginCells` SIGTRAP 및 중앙 마스크 겹침에 의한 flat patch 가짜 곡률(`minEig=12.3`) 버그를 잡은 뒤 **9/12 PASS**(잔여 3건: 1D 복도 `minEig=0.0081`, 서브픽셀 오차 `0.218~0.336 px`, `textured→flat` 분산 미검사).
+  - 3D 기하 E2ESim(`BaalLiveWrapperE2ESimTests`)은 1차 0/0/0 정지(`gridSize=768` 16,384타일을 틱당 8타일씩 수리) → 2차 TP 2회(`maximumTotalLabels=120,000` 163~340틱 지연) → 3차 TP 8회 100% 착지·출구 감지(`baal_run_00` 142→96px)까지 진전했으나, 여전히 `walkClk = 0`, TP 간 80~110틱 `경로 대기`, `closedDoor` walk-only `doorsOpened = 0`으로 TIMEOUT.
+- **배운 점**:
+  - 2D 단위 테스트·2D E2E에서 가려졌던 실제 통합 버그(빈 그래프 수리 캡, 프론티어 스캔·라벨 틱 예산, 안개 속 출구 폴백 누락, 마스크 경계 오도메트리 바이어스)가 3D 기하 E2ESim을 붙이자마자 정량 트레이스로 즉시 드러남.
+  - AI Studio 장문 동일 세션 누적 시 응답 지연·품질 저하가 관찰되어 Phase별 클린 `new_chat` 새 세션 운용으로 전환.
+- **방향 전환 및 이유**: 현재 Phase 3B(MPO 3건 + 3D E2E `walkClk=0`·80틱 정체 근본 수정)를 클린 세션으로 진행 중이며, 통과 직후 Phase 3C(레거시 회귀 테스트 4~5종 정합화) → 최종 diff 교차검수 → `D4KeyHelperMac` 로컬 커밋 순으로 마감 예정.
+- **관련 커밋 / 실험**: [EXP-006](experiments/EXP-006-3layer-clean-stack.md), `D4KeyHelperMac` `wip/baal-tp-cooldown-loot-dwell` (`4ba5a84` + WIP).

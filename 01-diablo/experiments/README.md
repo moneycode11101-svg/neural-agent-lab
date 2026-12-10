@@ -11,7 +11,7 @@
 | [EXP-003](EXP-003-minisim-v4-v5-blizzard.md) | 2026-12-09 | `v4 (160D)` vs `v5 (Blizzard CASC NavMesh)` + 37-map Swift E2E | 완료 | `v5 COMP 0.8892` (`UNSEEN 100%`, `BAAL13 84.6%`), Swift 37-map Clean 22/24 (91.7%) |
 | [EXP-004](EXP-004-minisim-v6-casc-200m.md) | 2026-12-10 | `v6 (212D/65-act, 4-시나리오)` 200M PPO | 완료 (배포) | `train_reach 97.1%`, `best_score 0.7957` (`unseen throne 0%`), 라이브 CoreML 교체 (실전 미계측) |
 | [EXP-005](EXP-005-minisim-v7-v71-vision-gru.md) | 2026-12-10 | `v7` & `v7.1 (10×48×48 Ego-Grid + GRU)` 100M PPO | 완료 (기준 미달) | v7 `0.6236`(엔트로피 붕괴 `-0.5767`) → v7.1 `0.6039`(`ent=1.6772`, 일반화 갭·테스트 1건 실패) |
-| [EXP-006](EXP-006-3layer-clean-stack.md) | 2026-12-10 | **3-Layer Clean Stack (RL 0%)** + 3D 기하 E2ESim | 진행 중 (Phase 3B) | 앱 빌드 성공, 코어/호모그래피 **72/72 PASS**, Pro #3 **9/12 PASS**, 3D E2E `walkClk=0`·80틱 정체 디버깅 중 |
+| [EXP-006](EXP-006-3layer-clean-stack.md) | 2026-12-10 | **3-Layer Clean Stack (RL 0%)** + 3D 기하 E2ESim | 일시 정지 (`e0d6ddf` WIP) | 앱 빌드 PASS, 코어/호모그래피 **72/72**, Pro #3 **9/12**, 3D E2E `walkClk=0`·`경로 대기` 미해결(방향 재검토 대기) |
 
 ## 실험 양식
 - ID / 날짜 / 상태:

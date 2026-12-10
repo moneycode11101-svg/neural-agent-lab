@@ -1,7 +1,7 @@
 # EXP-006 — 3-Layer Clean Stack 전환 (2D PPO RL 0% · 결정론 플래너 + 3D 호모그래피 + 3D 기하 E2ESim)
 
-- **ID / 날짜 / 상태**: `EXP-006` / 2026-12-10 / **진행 중 (Phase 3B 런타임·3D E2E 디버깅 중, 미커밋 WIP)**
-- **버전**: `v0.1.0` (중간 실측 체크포인트 — 최종 37-map 3D E2E 통과 및 회귀 스위트 정합화 전)
+- **ID / 날짜 / 상태**: `EXP-006` / 2026-12-10 / **일시 정지 · 방향 재검토 대기 (`D4KeyHelperMac` WIP 커밋 `e0d6ddf` 보존)**
+- **버전**: `v0.1.1` (체크포인트 보존 — 1맵 `closedDoor` 트레이스 실측 및 연구 방향 재정렬 시점)
 - **질문 / 가설**:
   1. **주 가설**: 2D 미니맵 PPO RL(`d4_minisim_rl`, v5/v6/v7.1) 및 Sim=Real 2D 노이즈 튜닝을 전면 폐기하고, **Layer 1 수명주기 가드 + Layer 2 결정론적 시간-자원 Pareto 플래너·확률적 Log-Odds SLAM·CASC 3D 원근 호모그래피 + Layer 3 근접/실측 막힘 시 3D YOLO 클릭**의 3-Layer Clean Stack(RL 0%)으로 대체하면, 학습/일반화 갭·래퍼 충돌·Tab 리셋·가짜 벽/오발동 문제를 구조적으로 제거하고 3D 기하 검증 심에서 안정적으로 주행할 수 있는가?
   2. **보조 가설**: 기존 2D E2ESim의 우회 경로(2D 선형 텔포, `goalDist <= 12px` 거리 자동 성공, 파일럿 추정 카메라 공유, Tab 시 `truthAnchor` 리셋)를 제거하고 렌더링 없는 **기하학적 3D 검증 심(`D4GeometrySim`, Vertical FOV 35°, 줌 0.9/1.0/1.35, 연속 높이장, 3D 닫힌 문/출구 `.activated` 판정)**으로 교체하면, 2D 심에서 숨겨졌던 실제 투영·오도메트리·플래너·상호작용 버그가 즉시 노출되는가?
@@ -36,7 +36,7 @@
 
 ## 2. 환경 / 입력 산출물 / 코드 상태
 
-- **원본 저장소 / 베이스 커밋**: `D4KeyHelperMac` (`wip/baal-tp-cooldown-loot-dwell` @ `4ba5a84` + 미커밋 WIP; Tier 3 로컬 전용, push 금지).
+- **원본 저장소 / 커밋**: `D4KeyHelperMac` (`wip/baal-tp-cooldown-loot-dwell` @ `e0d6ddf`, 베이스 `4ba5a84`; 20 files, `+14,654 / -962`; Tier 3 로컬 전용, push 금지).
 - **수학/코드 설계 원천 (GPT-6 Pro 4종 패키지 + AIS Gemini 4 Carbon 이식)**:
   - **Pro #1**: `NavigationCore.swift`, `FrontierEvidence.swift`, `Layer1LifecycleGuards.swift`, `LastMileContract.swift`, `NavigationCoreTests.swift`
   - **Pro #2**: `D4CameraHomography.swift`, `D4CameraHomographyTests.swift` (XCTest → Swift Testing 변환)
@@ -81,7 +81,9 @@
    - **1차 (0/0/0 TP, 0 walk, 650틱 = 13.87s)**: `D4Navigation3LayerCoordinator`가 `gridSize = 768`(16,384 타일)을 생성했으나 `FastHybridPlanner.advance`가 틱당 `maxTiles = 8`로 제한되어 빈 그래프 수리에만 2,048틱 필요 → 전 구간 `.pending` 정지.
    - **2차 (`gridSize = 384` + 빈 그래프 즉시 초기화 → `baal_run_00` TP 2/0/0, 142→117px)**: 탐색은 시작됐으나 `maximumTotalLabels = 120,000` 때문에 1회 탐색마다 163~340틱 대기 후 TP 1방만 발사.
    - **3차 (`maximumTotalLabels = 1,200` + `goal` 안개 폴백 → `baal_run_00` TP 5~8/0/0, 100% 착지, 142→96px, 출구 감지)**: TP 착지율은 100%이나 여전히 **`walkClk = 0`**, TP 간 **80~110틱 `경로 대기`**, `closedDoor`(walk-only) `doorsOpened = 0`, 3D 경사면/다중 줌/노이즈 Tab 모두 TIMEOUT.
-   - **진행 중 조치 (Phase 3B)**: AIS Gemini 4 Carbon 새 세션에서 ① `FastFrontierSweep`의 `graph.cellCount` 전수 스캔 병목 및 `FastPlanFollower` revision 무효화, ② `walkClk == 0` / `closedDoor` 3D 클릭 연결 결함, ③ MPO 잔여 3건을 일괄 수정 중.
+   - **4차 (`closedDoor` walk-only 단일 맵 트레이스, 16:34 KST)**: `useTeleportWhenReady = false` 조건에서 틱 1~650 전 구간 `pos=(28.0, 60.0)` 고정, `plan=goal`, `goal=exit(0.60, -0.53)`, `경로 대기`, `2.930s` 종료(`doorsOpened = 0`).
+   - **중단 기록 (16:33 KST)**: Phase 3B 외부 AIS Gemini 4 Carbon 새 세션이 33분간 `stillGenerating: true` 정체 상태에 빠져 종료(`kill`)하고, 현 상태를 `D4KeyHelperMac` 로컬 WIP 커밋(`e0d6ddf`)으로 보존함.
+   - **방향 재정렬 포인트**: *"3D 기하 시뮬레이터 구축"*과 *"PPO 신경망 폐기"*는 독립된 의사결정이며, 본 랩의 목적이 자율 에이전트 기술 탐구인 만큼 결정론 3-Layer는 최종 정답이 아니라 **비교 기준선(Baseline)**으로 위치시켜야 한다는 검토 의견이 제기됨.
 
 ---
 

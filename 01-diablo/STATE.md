@@ -1,14 +1,14 @@
-# Current State — v0.3.0-wip
+# Current State — v0.3.1-wip
 
-상태: **전환·이식 진행 중** — 2D 미니맵 PPO RL(`d4_minisim_rl`) 전면 폐기 확정 → **3-Layer Clean Stack (RL 0%) + 3D 기하 검증 심** `D4KeyHelperMac` 이식 및 Phase 3B 디버깅 중
+상태: **일시 정지 · 방향 재검토 대기** — 3-Layer Clean Stack(결정론) + 3D 기하 E2ESim WIP를 `D4KeyHelperMac` 로컬 커밋(`e0d6ddf`)으로 보존 완료. 결정론 3-Layer를 최종 아키텍처가 아닌 **비교 기준선(Baseline)**으로 재정립하고 다음 단계(1맵 돌파 기준선 확보 vs 3D 시뮬레이터 위 신경망/하이브리드 연구) 검토 중
 
-- **갱신일 / 작성자**: 2026-12-10 16:15 KST / Antigravity (실제 로컬 저장소·빌드·테스트 로그 근거 기반 작성)
+- **갱신일 / 작성자**: 2026-12-10 16:37 KST / Antigravity (실제 로컬 저장소·빌드·테스트·커밋 로그 근거 기반 작성)
 - **목표 / 성공 기준**:
   - 디아블로 4 바알런 전 구간(고대인의 길 → 아리앗 정상 → 세계석 성채 → 파괴의 왕좌 → 세계석 보관실 → 리셋)을 Apple M1 Pro(16GB 통합 메모리)에서 **RL 0% 결정론 3-Layer Clean Stack + 근접/막힘 시 3D YOLO(`baal_v4_5cls`)**로 안정적 자율 주행·반복 완주하는 것.
   - 정량 성공 기준: ① 3D 기하 검증 심(`BaalLiveWrapperE2ESimTests`, 37맵 + 경사면/다중 줌/3D 닫힌 문/Zero-Reset Tab) 통과, ② `D4KeyHelperMac` 전체 Swift Testing 스위트 통과, ③ 라이브 연속 N판 무개입 완주율(아직 미측정 / unknown).
 - **원본 저장소 / 브랜치 / 커밋** *(모두 로컬 전용 3티어 저장소, 본 랩으로 코드 미이전)*:
   - ML·시뮬레이터 (`d4ml`): `main` @ `643dfbc` (기준 태그 `v5-blizzard-baseline` @ `fba82f8`). **2D 미니맵 PPO RL 트랙(`v5`/`v6`/`v7.1`)은 2026-12-10 오후 전면 폐기 결정(아카이브/비교 기준선으로만 보존)**.
-  - macOS 실행 앱 (`D4KeyHelperMac`): `main` @ `5968a0d`, 활성 브랜치 `wip/baal-tp-cooldown-loot-dwell` @ `4ba5a84` + **미커밋 WIP (3-Layer Clean Stack 코어 12개 파일 + `BaalRunAutopilot`/`MacroEngine` 배관 교체 + 3D 기하 E2ESim + 신규 Swift Testing 스위트 4종)**.
+  - macOS 실행 앱 (`D4KeyHelperMac`): `main` @ `5968a0d`, 활성 브랜치 `wip/baal-tp-cooldown-loot-dwell` @ **`e0d6ddf`** (베이스 `4ba5a84` 위 20 files, `+14,654 / -962` 로컬 WIP 커밋 — 3-Layer Clean Stack 코어 12개 파일 + `BaalRunAutopilot`/`MacroEngine` 배관 교체 + 3D 기하 E2ESim + 신규 Swift Testing 스위트 4종; 워킹트리 clean).
 
 ---
 
@@ -72,8 +72,8 @@
 
 ---
 
-## 6. 다음 작업
+## 6. 다음 작업 (의사결정 후 진행)
 
-1. **Phase 3B 완료 (진행 중)**: MPO 잔여 3건 수정(`D4SensorGeometryTests` 12/12) + 3D E2ESim `walkClk == 0`·80틱 정체 근본 수정 후 37맵(Suite A/B/C) + 경사면/다중 줌/닫힌 문/Zero-Reset Tab 통과 실측.
-2. **Phase 3C**: 기존 회귀 테스트 4~5개 스위트(`TabMapSlamAndResetTests`, `BaalRunAutopilotTests`, `Patch4PlannerRecoveryTests`, `BaalTeleportGateAndResetTests`, `D4MiniSimRLPolicyTests`)를 3-Layer Clean Stack 기준으로 정합화해 전체 `Scripts/test.sh` GREEN 확보.
-3. **최종 교차검수 & 커밋**: AIS Gemini 4 Carbon 새 세션으로 최종 `git diff` 교차검수 → `D4KeyHelperMac` Tier 3 로컬 커밋 → `neural-agent-lab` `EXP-006` v1.0.0 최종 수치 갱신 및 푸시.
+1. **결정론 3-Layer 최소 기준선 확보 (선택 시)**: `closedDoor`·`sloped` 1맵 완주(`walkClk == 0`·경로 대기 병목 해결) + MPO 잔여 3건 수정(`D4SensorGeometryTests` 12/12) → 37맵 3D 기하 벤치마크 **1회 실측**으로 결정론 기준선 숫자 확보. (레거시 회귀 테스트 67건 정비는 연구 ROI 낮아 보류.)
+2. **3D 시뮬레이터 vs 에이전트 정책 분리**: 3D 기하 시뮬레이터(`D4GeometrySim`)를 외부 환경 계약(원시 센서·최종 클릭/키·3D `.activated` 판정)으로 독립시켜, 결정론·모방학습(BC)·강화학습(RL)·하이브리드 에이전트를 동일 3D 환경에서 공정 비교할 수 있는 경량 실험실 구조 설계.
+3. **연구 방향 확정**: "3D 시뮬레이터 업그레이드"와 "PPO 폐기"를 분리 재검토하여, 3D 기하 심 위에서의 신경망/하이브리드 학습 연구와 macOS 앱 결정론 기준선 유지 범위를 확정.

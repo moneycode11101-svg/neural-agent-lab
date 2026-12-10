@@ -111,5 +111,5 @@
 - **배운 점**:
   - 2D 단위 테스트·2D E2E에서 가려졌던 실제 통합 버그(빈 그래프 수리 캡, 프론티어 스캔·라벨 틱 예산, 안개 속 출구 폴백 누락, 마스크 경계 오도메트리 바이어스)가 3D 기하 E2ESim을 붙이자마자 정량 트레이스로 즉시 드러남.
   - AI Studio 장문 동일 세션 누적 시 응답 지연·품질 저하가 관찰되어 Phase별 클린 `new_chat` 새 세션 운용으로 전환.
-- **방향 전환 및 이유**: 현재 Phase 3B(MPO 3건 + 3D E2E `walkClk=0`·80틱 정체 근본 수정)를 클린 세션으로 진행 중이며, 통과 직후 Phase 3C(레거시 회귀 테스트 4~5종 정합화) → 최종 diff 교차검수 → `D4KeyHelperMac` 로컬 커밋 순으로 마감 예정.
-- **관련 커밋 / 실험**: [EXP-006](experiments/EXP-006-3layer-clean-stack.md), `D4KeyHelperMac` `wip/baal-tp-cooldown-loot-dwell` (`4ba5a84` + WIP).
+- **방향 전환 및 이유**: 16:33 KST 기준 Phase 3B 외부 AIS Carbon 세션이 33분간 `stillGenerating` 정체되어 중단(`kill`)하고, `closedDoor` walk-only 단일 맵 트레이스(650틱 전 구간 `plan=goal`/`경로 대기`, `2.930s`)를 실측한 뒤 현 상태를 `D4KeyHelperMac` 로컬 WIP 커밋(`e0d6ddf`)으로 보존함. 이어서 사용자·ChatGPT 검토를 통해 *"3D 시뮬레이터 업그레이드"*와 *"PPO 폐기"*를 분리 판단하고, 결정론 3-Layer는 최종 정답이 아니라 **비교 기준선(Baseline)**으로 위치시키기로 방향을 재정렬함.
+- **관련 커밋 / 실험**: [EXP-006](experiments/EXP-006-3layer-clean-stack.md), `D4KeyHelperMac` `wip/baal-tp-cooldown-loot-dwell` (`e0d6ddf`).

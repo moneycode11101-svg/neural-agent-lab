@@ -1,14 +1,14 @@
-# Current State — v0.5.0
+# Current State — v0.6.0
 
-상태: **에이전트 비종속 고충실도·고속 3D 시뮬레이터(`d4_sim3d`) 핵심 구축·검증 완료 (`EXP-008`) · 결정론 플래너 동결(`e0d6ddf`) & 신경망 학습 미착수 · `d4ml` 반영·CASC 185타일 직접 로딩·캘리브레이션 보완 완료(2티어 비공개 `moneycode11101-svg/d4ml`) · 579 리플레이 2D↔3D 대조 대기**
+상태: **EXP-009: 2D 기준선 579창 재현, 같은 창의 2D↔3D 비교는 0창. 3D 충실도와 신경망 필요성은 미판정.** EXP-008 엔진 기준은 `87ab397`, 결정론 플래너 `e0d6ddf`는 동결 상태다.
 
-- **갱신일 / 작성자**: 2026-12-10 19:02 KST / Antigravity (실게임 캘리브레이션 · Step A CASC 189타일 3D 높이장 · Step B Swift↔C++ 동치성 · Step C `libd4sim3d` + Colab Linux x86_64 크로스 검증 실측 근거 기반)
+- **EXP-009 기록 갱신**: 2026-12-10 UTC / Dot, 커밋과 산출 JSON 대조. 아래 EXP-008 수치는 원 실험 당시 기록.
+- **EXP-008 기록일 / 작성자**: 2026-12-10 19:02 KST / Antigravity (실게임 캘리브레이션 · Step A CASC 189타일 3D 높이장 · Step B Swift↔C++ 동치성 · Step C `libd4sim3d` + Colab Linux x86_64 크로스 검증 실측 근거 기반)
 - **목표 / 성공 기준**:
   - **현재 단계 목표 (에이전트 비종속 3D 시뮬레이터)**: PPO·결정론 등 특정 에이전트를 전제하지 않고, 실제 게임 데이터·실측에 기반한 고충실도·고속 3D 시뮬레이터(`d4_sim3d`) 자체의 **정확도 · 처리량 · 재현성**을 먼저 검증하는 것.
   - **후속 연구 목표**: 검증된 3D 시뮬레이터 위에서 **어떤 하위 문제를 고전 알고리즘으로 풀 수 있고 어떤 문제에 신경망이 필요한지** 정량 분리·판단한 뒤 에이전트 연구로 진입.
-- **원본 저장소 / 스테이징 / 커밋** *(로컬 전용 3티어 저장소, 본 랩으로 코드 미이전)*:
-  - 내장 스테이징 (`/Users/lee/Downloads/d4ml/d4_sim3d_staging/`): **Step B (`d4_geom3d.hpp`) + Step C (`libd4sim3d` C ABI + Python `ctypes` 래퍼 + 25종 테스트 + 벤치마크 JSON)** 구축·검증 완료 (외장 SSD `/Volumes/Dev` 언마운트로 내장 디스크에 안전 스테이징).
-  - ML·시뮬레이터 (`/Volumes/Dev/d4ml`, 현재 외장 SSD 분리 중): `main` @ `643dfbc` + 분리 전 완료된 Step A(`casc_heightfield.py`, `blizzard_heightfields_v1.npz` 189타일, `17 passed`) 및 캘리브레이션 1차 산출물(`calibrate_camera_3d.py`, `d4_sim3d_calibration.json`) 저장 상태. 재연결 시 `d4_sim3d_staging` 순차 반영 및 로컬 커밋 예정.
+- **소스/보관**:
+  - `moneycode11101-svg/d4ml`: 비공개 엔진 `87ab397`, 연구용 평가기 `e53cc94`(WIP, main 미병합). 실게임 자료·상세 행·CASC 타일은 lab 밖에 보관한다.
   - macOS 실행 앱 (`D4KeyHelperMac`): `wip/baal-tp-cooldown-loot-dwell` @ **`e0d6ddf`** (**동결·보존**, 수정 없음).
 
 ---
@@ -36,15 +36,14 @@
 | [EXP-005](experiments/EXP-005-minisim-v7-v71-vision-gru.md) | `v7_100m` & `v71_100m` (Vision-GRU, 100M) | v7 `0.6236`(엔트로피 붕괴) → v7.1 `0.6039` (일반화 갭, 테스트 1건 실패) | 2D Vision-GRU 한계 확인 |
 | [EXP-006](experiments/EXP-006-3layer-clean-stack.md) | 3-Layer Clean Stack (RL 0%) + 3D 기하 E2ESim | Core/Cam **72/72**, Pro #3 **9/12**, 3D E2E **0/37 TIMEOUT** (`walkClk=0`) | **결정론 기준선 동결 (`e0d6ddf`)** |
 | [EXP-007](experiments/EXP-007-3d-sim-audit-feasibility.md) | 3D 시뮬레이터 코드 감사 · CASC 3D 복셀 · SPS 실측 | Swift `-O` 3D 물리+탐지 **120K SPS** (`floorMask` 79.5% 병목); CASC **189/189타일** 3D 복셀 확인 | 독립 3D 시뮬레이터 전환 근거 |
-| [EXP-008](experiments/EXP-008-agent-agnostic-sim3d-build-verify.md) | **에이전트 비종속 3D 시뮬레이터 (`d4_sim3d`) 구축·검증** | `vertical+tb27` & `mapScale 2.388/2.40` (0.48% 일치); CASC 189타일 MAE `0.205u`; Swift↔C++ `≤ 2.22e-16`; `libd4sim3d` **`25 passed`**, 8T **295K–1.47M SPS**, Zero-Alloc·Zero Observer-Effect·Linux 크로스 검증 통과 | **현재 활성 기준선 (579 리플레이 대조 남음, EXP-008 §6)** |
+| [EXP-008](experiments/EXP-008-agent-agnostic-sim3d-build-verify.md) | **에이전트 비종속 3D 시뮬레이터 (`d4_sim3d`) 구축·검증** | `vertical+tb27` & `mapScale 2.388/2.40` (0.48% 일치); CASC 189타일 MAE `0.205u`; Swift↔C++ `≤ 2.22e-16`; `libd4sim3d` **`25 passed`**, 8T **295K–1.47M SPS**, Zero-Alloc·Zero Observer-Effect·Linux 크로스 검증 통과 | 엔진 기준선. CASC 185타일 직접 로딩과 캘리브레이션 후속 보완은 EXP-008 §6 참조 |
+| [EXP-009](experiments/EXP-009-replay-paired-registration.md) | 같은 실게임 2초 창에서 2D·3D 대조 시도 | 2D 단독: ADE 10.67 px, FDE 14.19 px, TP 요청창 76/254. 공통 0/579; 짝지은 양쪽 지표 `null` | 미측정은 오차 0 또는 엔진 실패를 뜻하지 않음 |
 
 ---
 
 ## 3. 미해결 / 이월 문제 (검증된 팩트 기준)
 
-1. **[외장 SSD `/Volumes/Dev` 물리 분리 중 — 이월 2건]**:
-   - `d4_sim3d_staging` 코드를 `/Volumes/Dev/d4ml`로 순차·단건 반영하고, Step A 189타일 `blizzard_heightfields_v1.npz` 직접 로딩 E2E 검증 및 `d4ml` 로컬 커밋 필요.
-   - `replay_manifest_v3.json` 579개 실게임 리플레이 윈도우에서 **2D `d4_minisim` vs 3D `d4_sim3d` 충실도(`ADE`/`FDE`/`tp_outcome_agree`) 1:1 실측 비교** 및 `calibrate_camera_3d.py` 사후 보완 3건·`test_camera_3d_calibration.py` 완료 필요.
+1. **[실게임 정합 자료 부족]**: 독립 지점으로 정합 오차를 잰 창 0; 카메라 관측자도 전부 미기록. 같은 좌표를 다른 ID로 중복 인정하는 검증과 `pre_cmds` 미적용을 고치기 전에는 새 공통 지표를 발행하지 않는다.
 2. **[크로스 플랫폼 `libm` 1-ULP 드리프트]**: 동일 플랫폼(macOS ARM64 내부 및 Linux x86_64 내부) 1T/4T/8T는 **100% Bit-Exact**이나, macOS ARM64 ↔ Linux x86_64 64-env×500틱은 `43/64` 일치(21/64는 `libm` 초월함수 차이로 분기).
 3. **[`PoseConvention` 미세 미분리]**: `eyeOffsetFromLookAt` (`2.357`, `HO_med 0.37px`) vs `eyeOffsetFromPlayer` (`2.388`, `HO_med 0.43px`) 차이는 1.3% 수준으로 설정 가능하게 유지.
 4. **[전투·몹·루팅 및 실게임 완주율 미구현/미측정]**: 현재 `d4_sim3d`는 지형·카메라·충돌·문/출구/제단 상호작용·시간 FSM 코어까지 완성되었으며, 전투·실게임 연속 완주율은 아직 미측정(`unknown`).
@@ -63,14 +62,16 @@
 
 ---
 
-## 5. 다음 작업 (`/Volumes/Dev` 재연결 후 순서)
+## 5. 다음 작업
 
-1. **외장 SSD 순차 연동 및 `d4ml` 로컬 커밋**: `/Volumes/Dev` 재연결 후 `d4_sim3d_staging` → `/Volumes/Dev/d4ml` 단건 복사, 캘리브레이션 사후 보완 3건·`test_camera_3d_calibration.py` 완료, 189타일 `blizzard_heightfields_v1.npz` 직접 로딩 테스트 통과 후 `d4ml` 로컬 커밋(3티어, push 금지).
-2. **579 실게임 리플레이 3D 충실도 검증**: `replay_manifest_v3.json`에서 2D `d4_minisim` vs 3D `d4_sim3d` (`ADE`/`FDE`/`tp_outcome_agree`) 직접 실측.
-3. **고전 알고리즘 vs 신경망 분담 진단**: 검증 완료된 `d4_sim3d` 위에서 에이전트 종류별(고전/신경망/하이브리드) 실패 모드와 요구 역량을 정량 분석해 다음 아키텍처를 결정.
+1. 고정 존·인스턴스와 카메라 관측자, 서로 다른 fit/check 랜드마크, 창 직전 명령과 초기 쿨다운을 같은 실행에서 기록한다.
+2. WIP 평가기의 두 문제를 회귀 테스트로 검증한 뒤, 같은 창·단위·지표로만 2D와 3D를 비교한다. 제외 창과 이유도 남긴다.
+3. 공통 기준선이 생기면 고전 방법 및 신경망 후보를 나누어 시험한다. 현재는 어느 쪽도 선정하지 않았다.
 
-## 후속 검수 기록 — 2026-12-10 UTC
+## 도구 검수 (EXP-009 수치와 별개)
 
-- [EXP-009](experiments/EXP-009-replay-paired-registration.md): 2D 단독 579개 재현, 3D 공통 `0`. 독립 앵커와 카메라 관측자를 확인하지 못해 3D 수치는 `null`. 평가 코드는 `d4ml` WIP `e53cc94`에 보존하고 main에는 넣지 않음. 위의 이전 절에 남은 스테이징/SSD 문구는 당시의 기록이며 현재 엔진 기준은 `87ab397`이다.
-- [D4 Sim Studio v0.2](tools/d4-sim-studio/README.md): 독립 self-test에서 실제 왕좌 씬의 HTTP 경유와 직접 엔진 상태 해시, 스냅샷 복원 후 재생 일치. 구현 검수 커밋 `4266c3b`. 엔진·게임 기록은 저장소 간에 복사하지 않음.
-- 다음 판단은 월드 정합 검증점의 독립성 및 창 이전 입력 재생을 해결한 뒤 공통 표본에서 재검사한다. 엔진 충실도나 학습 필요성은 미판정.
+[Studio v0.2](tools/d4-sim-studio/README.md): `d4-sim-studio-v0.2.0-integration` @ `4266c3b`, lab `f2aa7ea`에 통합. 왕좌 지형의 HTTP/엔진 상태 해시와 스냅샷 재생을 검증했다. 화면이 열린다는 사실은 실게임 궤적 오차 검증이 아니다. 증거 범위는 [실행 기록](JOURNAL.md) 참조.
+
+## 클라우드 VM 재현 상태
+
+[사양·마지막 출력·플랫폼 비교표](results/2026-12-10-vm-baseline.md): 두 비공개 저장소 clone이 인증 오류(exit 128)로 끝나 VM 빌드·테스트·벤치마크는 미실행. 기존 Mac/Colab 수치는 EXP-008의 과거 결과다.

@@ -59,15 +59,38 @@
 ---
 
 ## INS-007 — 3D 기하 검증 심은 2D 단위 테스트에서 숨겨진 런타임 통합 병목을 즉시 노출한다
-- **상태**: 관찰 (2026-12-10 `EXP-006` 중간 실측 근거; 최종 37-map 3D E2E 통과 전)
+- **상태**: 관찰 (2026-12-10 `EXP-006` 중간 실측 근거; 결정론 3-Layer는 `e0d6ddf`로 동결)
 - **내용**: 3-Layer Clean Stack의 개별 수학·계약 테스트(`NavigationCore`+`FastHybridPlanner` 53/53, `D4CameraHomography` 19/19, `D4BayesianGrid`·`D4GeometrySim`·`D4TabPotential` 단위 통과)가 통과한 직후에도, 2D 우회(12px 거리 자동승·선형 텔포·Tab 리셋)를 제거한 3D 기하 E2ESim(`BaalLiveWrapperE2ESimTests`)에 실배관을 연결하자마자 ① 빈 그래프 16,384타일의 틱당 8타일 수리 정체(2,048틱), ② `maximumTotalLabels=120,000`에 의한 163~340틱 대기, ③ 미탐색 안개 속 출구 감지 시 `.exhausted` 폴백 누락, ④ `walkClk == 0` 및 TP 간 80~110틱 `경로 대기`, ⑤ 중앙 화살표 마스크 겹침 변화로 인한 단색 패치 가짜 곡률(`minEig=12.3`)이 연속적으로 포착되었다.
-- **근거 / 실험 링크**: [EXP-006](experiments/EXP-006-3layer-clean-stack.md) (`D4KeyHelperMac` `wip/baal-tp-cooldown-loot-dwell` WIP 실측 트레이스 `clean_baal_run_00.txt`).
-- **한계**: Phase 3B 수정이 아직 진행 중이므로, 3-Layer Clean Stack이 3D E2ESim 37맵 및 실게임 라이브에서 최종 어느 수준의 완주율을 달성하는지는 아직 미검증(unknown).
-- **사용자 판단 또는 AI 제안**: **사용자 결정**(2D 미니맵 PPO RL 폐기 및 3-Layer Clean Stack + 3D 기하 검증 심 확정) + **AI 실측 관찰**(3D E2E 트레이스 및 단위 테스트 디버깅에서 도출).
+- **근거 / 실험 링크**: [EXP-006](experiments/EXP-006-3layer-clean-stack.md) (`D4KeyHelperMac` `wip/baal-tp-cooldown-loot-dwell` `e0d6ddf`).
+- **한계**: 결정론 3-Layer 디버깅이 `e0d6ddf`에서 동결되었으므로, 해당 결정론 스택의 최종 37맵 완주율과 실게임 전이율은 미검증(unknown).
+- **사용자 판단 또는 AI 제안**: **사용자 결정**(3D 기하 검증 도입 및 추후 결정론을 기준선으로 재정립) + **AI 실측 관찰**(3D E2E 트레이스 및 단위 테스트 디버깅에서 도출).
+
+---
+
+## INS-008 — 3D 기하 물리 연산은 고속 RL의 속도 병목이 아니며, CASC 오프라인 캐시에 실제 3D 지형 복셀이 이미 존재한다
+- **상태**: 검증됨 (Apple M1 Pro 실측 벤치마크 및 CASC 189타일 전수 디코딩 근거)
+- **내용**:
+  1. `D4CameraHomography.swift`(950줄, 의존성 0)와 `D4GeometrySim.swift`(L1–1679, 순수 3D 물리)를 독립 컴파일(`swiftc -O`)해 M1 Pro에서 실측한 결과, 3D 보행(`3.00 µs`), 3D 클릭 레이캐스트(`3.43 µs`), 3D 텔포(`5.81 µs`), 4-액터 7-ray 가시성(`14.55 µs`)은 매우 가벼워 8스레드 Physics+Detection **119,948 SPS**, `renderRawFloorMask(84×84)` 포함 Full Step **56,830 SPS**를 기록했다(`floorMask` 7,056셀 스캔이 전체 시간의 79.5% 차지). `EXP-006`의 `222 SPS` 정체는 3D 물리 때문이 아니라 Debug 빌드 + 결정론 플래너 오버헤드였다.
+  2. 기존 `EXP-006` 3D E2ESim은 2D 맵에 합성 경사 평면과 사인파를 얹어 테스트했지만, 로컬 CASC `AIPathData` 189/189타일 전수 분석 결과 실제 3D 높이 복셀(`y`, `cy = ((cid >> 24) & 0xFF) - 128`)이 모두 보존되어 있으며(중앙값 고도차 `2.50u`, 아리앗 정상 `27.25~32.00u`, 파괴의 왕좌 `13.75~14.00u`, 고도차 ≥ 4u 타일 35.4%), 다층/오버행 컬럼은 **1.506%**에 불과해 98.5%를 단일 연속 높이장으로 표현할 수 있다.
+- **근거 / 실험 링크**: [EXP-007](experiments/EXP-007-3d-sim-audit-feasibility.md), `d4ml/cache.noindex/d4_minisim/blizzard_navmesh_tiles/raw/` 189타일 전수 실측.
+- **한계**: C++17 포팅 후 최종 3D RL 환경의 실제 학습 SPS(Colab GPU + `d4_minisim_3d`)는 아직 미구현·미측정(unknown). 또한 1.506% 오버행 컬럼(절벽·다리 경계)의 단일 높이장 투영 정책을 구현 시 검증해야 한다.
+- **사용자 판단 또는 AI 제안**: **ChatGPT(6 Pro) 리뷰 권고**(3D 시뮬레이터 재활용 범위와 RL 전환 가능성 우선 조사) + **AI 실측 검증**(원본 코드 감사·SPS 벤치마크·CASC 3D 복셀 전수 분석).
+
+---
+
+## INS-009 — 3D 검증 심(`D4GeometrySim`)과 3D RL 학습 환경의 분리, 그리고 미보정 스케일(`mapScale`) 리스크
+- **상태**: 검증됨 (코드 갭 분석 및 `blizzard_game_data_v1.json` 캘리브레이션 감사 근거)
+- **내용**:
+  1. `D4GeometrySim.swift`는 macOS `CoreGraphics`에 의존하고 몹/보스/웨이브/루팅·TP 쿨다운/차지·상태머신·보상·`reset()`·Real Noise Bank DR이 없어 그대로 Colab GPU RL 학습에 쓸 수 없다. 반면 `d4_minisim.cpp`(3,704줄)에는 해당 게임 루프와 제로카피 `ctypes` 파이프라인(M1 Pro v6 **152k SPS**, v7 **85k SPS**)이 이미 구현되어 있으므로, 3D 기하를 C++17 헤더(`d4_geom3d.hpp`)로 이식해 통합하고 Swift 원본을 수치 동치(Dual-Parity) 골든 오라클로 두는 편이 재활용성과 학습 효율을 동시에 확보한다.
+  2. `blizzard_game_data_v1.json`의 `calibration.native_minimap_px_per_world_unit`은 `null`이며, `D4CameraHomography.swift`도 `mapScale`, `FOVConvention`, `PoseConvention`, 텔포 월드 거리 상한이 CASC 메타만으로 미확정임을 명시하고 있다. 현재 `E2E.mapScale = 3.0` 등은 가정값이므로 3D Sim-to-Real 캘리브레이션 전에는 실게임 투영 오차가 남을 수 있다.
+- **근거 / 실험 링크**: [EXP-007](experiments/EXP-007-3d-sim-audit-feasibility.md), `d4ml/cache.noindex/d4_minisim/blizzard_game_data_v1.json`, `D4CameraHomography.swift` L4·L252.
+- **한계**: 실제 C++17 이식 시 `d4_minisim.cpp` 4-시나리오(특히 보스전 `summit`/`throne`/`chamber`)에 3D 높이장·3D 클릭 판정을 결합할 때의 추가 복잡도와 회귀 범위는 구현 단계에서 확인 필요.
+- **사용자 판단 또는 AI 제안**: **AI 코드 감사 및 아키텍처 제안** (최종 채택 여부는 사용자 판단 대기).
 
 ---
 
 ## Open Questions (미해결 질문)
-1. **3D E2E `walkClk == 0` 및 80~110틱 정체의 지배적 원인**: `FastFrontierSweep`의 전체 셀 스캔, 매 틱 `grid.revision` 증가로 인한 `FastPlanFollower` 무효화, `makeWalkCursorRatio`/`EntranceExclusion` 차단 중 어느 요인이 가장 크게 작용하는가?
-2. **RL 0% 3-Layer vs 폐기된 2D RL의 정량 비교**: Phase 3B/3C 완료 후 3D 기하 검증 심(37맵 + 경사면·다중 줌·3D 닫힌 문)에서 RL 0% 3-Layer Clean Stack의 완주율·평균 틱·실시간 레이턴시(ms/tick)는 얼마인가?
-3. **라이브 실전 전이율**: 3D 기하 검증 심 통과 후 실제 게임 바알런 전 구간 연속 완주 시, 3D 호모그래피 온라인 보정과 3D YOLO(`baal_v4_5cls`) Last-mile 클릭이 실제 막힘 구간을 얼마나 해소하는가?
+1. **실게임 3D 카메라·스케일 확정**: `native_minimap_px_per_world_unit` (`mapScale`), `FOVConvention` (`.vertical` vs `.horizontal`), `PoseConvention` (`.eyeOffsetFromPlayer` vs `.eyeOffsetFromLookAt`), 텔포 최소/최대 월드 거리의 실제 게임 정답값은 무엇인가?
+2. **C++17 3D 통합 환경의 실측 SPS**: `D4CameraHomography` + `D4GeometrySim` 3D 기하와 실제 CASC 3D 높이장을 `d4_minisim.cpp`에 통합했을 때 M1 Pro 및 Colab GPU에서 실제 몇 SPS가 나오는가?
+3. **동일 3D 환경에서의 공정 비교 (결정론 vs PPO vs 하이브리드)**: 실제 CASC 3D 높이장 + 3D 닫힌 문/출구 `.activated` 환경에서 ① 동결된 결정론 3-Layer 기준선, ② 3D 환경 학습 PPO, ③ 하이브리드(신경망 + 3D 호모그래피/가드) 중 어느 조합이 3D 완주율과 실게임 전이율에서 가장 높은 성능을 내는가?
+4. **과거 2D RL 미분리 결함**: `v6`/`v7.1`의 `unseen throne 0%`와 `v7.1` `test_ch8_ch9_global_memory` 실패 원인이 3D 환경 이식 시에도 재현되는 구조적 시나리오 결함인지 여부.

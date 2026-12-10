@@ -113,3 +113,21 @@
   - AI Studio 장문 동일 세션 누적 시 응답 지연·품질 저하가 관찰되어 Phase별 클린 `new_chat` 새 세션 운용으로 전환.
 - **방향 전환 및 이유**: 16:33 KST 기준 Phase 3B 외부 AIS Carbon 세션이 33분간 `stillGenerating` 정체되어 중단(`kill`)하고, `closedDoor` walk-only 단일 맵 트레이스(650틱 전 구간 `plan=goal`/`경로 대기`, `2.930s`)를 실측한 뒤 현 상태를 `D4KeyHelperMac` 로컬 WIP 커밋(`e0d6ddf`)으로 보존함. 이어서 사용자·ChatGPT 검토를 통해 *"3D 시뮬레이터 업그레이드"*와 *"PPO 폐기"*를 분리 판단하고, 결정론 3-Layer는 최종 정답이 아니라 **비교 기준선(Baseline)**으로 위치시키기로 방향을 재정렬함.
 - **관련 커밋 / 실험**: [EXP-006](experiments/EXP-006-3layer-clean-stack.md), `D4KeyHelperMac` `wip/baal-tp-cooldown-loot-dwell` (`e0d6ddf`).
+
+---
+
+## 2026-12-10 (16:40–16:50 KST) — ChatGPT(6 Pro) 리뷰 반영 및 3D 시뮬레이터 독립·RL 전환 타당성 원본 코드 감사 (`EXP-007`)
+- **문제**: ChatGPT(6 Pro) 리뷰(`https://chatgpt.com/s/t_6b1a57a8df908191a9319ca144eb1826`)는 결정론 플래너 디버깅을 동결·보존하고, `e0d6ddf`(+14,654줄) 중 3D 시뮬레이터·물리·기하 코드의 재활용 가능 범위와 독립 고속 3D RL 학습 환경 전환 가능성을 원본 코드에서 직접 조사할 것을 권고함.
+- **시도**:
+  - `D4KeyHelperMac`(`e0d6ddf`) `Navigation3Layer/` 12개 파일의 정적 의존성 전수 분석.
+  - Apple M1 Pro 동일 머신에서 Swift `-O` 독립 컴파일 `D4GeometrySim` 마이크로·8스레드 벤치마크와 C++17 `D4-MiniSim`(`d4_minisim.cpp`, `train_v5_blizzard_p160.npz` 254맵) SPS 벤치마크를 직접 실측 비교.
+  - `d4ml/cache.noindex/d4_minisim/blizzard_navmesh_tiles/raw/` 189개 CASC 타일의 3D 복셀(`64³`) 높이와 `blizzard_game_data_v1.json`의 3D 마커·Observer·캘리브레이션 상태를 전수 검사.
+- **관찰 / 발견**:
+  - **분리 가능성**: `D4CameraHomography.swift`(950줄)는 외부·내부 의존성 0, `D4GeometrySim.swift`(1,909줄)의 L1–1679(1,679줄)는 3줄(`NavVector`·`floorMaskSide`)만 떼면 순수 3D 기하 물리 코어로 즉시 분리 가능.
+  - **속도 실측**: Swift `-O` `D4GeometrySim`은 8스레드 Physics+3D Detection **119,948 SPS**, Full Step(`floorMask` 포함) **56,830 SPS**(`renderRawFloorMask(84×84)`가 49.05 µs로 79.5% 차지). 동일 머신 C++17 `D4-MiniSim`은 v6 `212D` **152,512 SPS**, v7 `10×48×48` **85,396 SPS**(`num_envs=64`). 즉 3D 기하 연산 자체는 병목이 아니었으며 `EXP-006`의 222 SPS 정체는 Debug 빌드+결정론 플래너 오버헤드였음.
+  - **RL 환경 갭**: `D4GeometrySim.swift`는 macOS `CoreGraphics` 의존이며 몹/보스/루팅/상태머신/보상/`reset()`/DR/Colab Linux 연동이 전혀 없는 반면, `d4_minisim.cpp`(3,704줄)에는 해당 게임 루프·RL 인프라 전체가 이미 구축되어 있음.
+  - **CASC 3D 지형 & 미보정 상수**: `EXP-006` 3D E2ESim은 합성 경사 평면+사인파를 썼으나, 로컬 CASC 캐시 189/189타일 전부에 실제 3D 높이 복셀(`med 2.50u, max 32.00u`, 아리앗 정상 `27.25~32.00u`, 왕좌 `13.75~14.00u`, 오버행 `1.506%`)이 이미 보존되어 있음. 반면 `native_minimap_px_per_world_unit`(`mapScale`) 및 카메라 `FOVConvention`/`PoseConvention`은 `blizzard_game_data_v1.json`에서 `null`(실게임 미보정 가정값)임을 확인.
+- **배운 점**:
+  - Swift `D4GeometrySim` 위에 Python RL을 억지로 붙이는 것보다, `D4CameraHomography`+`D4GeometrySim`의 3D 기하를 스택 전용 C++17(`d4_geom3d.hpp`)로 이식해 `d4_minisim.cpp`와 결합하고 Swift 원본을 수치 동치성(Dual-Parity) 골든 오라클 및 macOS 검증기로 재활용하는 편이 Colab GPU 학습·기존 게임 루프 재활용·공정 비교 모두에서 압도적으로 유리함.
+- **방향 전환 및 이유**: 결정론 플래너 추가 디버깅은 동결 유지하고, CASC 실제 3D 높이장 추출 → C++17 3D 기하 이식 및 Swift 동치 검증 → 독립 고속 3D RL/비교 환경 구축(+ 실게임 `mapScale`/카메라 컨벤션 1회 캘리브레이션) 로드맵을 제안·기록함.
+- **관련 커밋 / 실험**: [EXP-007](experiments/EXP-007-3d-sim-audit-feasibility.md), `D4KeyHelperMac` `e0d6ddf` (읽기 전용 감사), `d4ml` `643dfbc` (읽기 전용 감사).

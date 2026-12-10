@@ -21,7 +21,7 @@ def get(path, headers=None, method="GET"):
 
 class StudioTest(unittest.TestCase):
     def test_origin_and_routing(self):
-        for page in ("/", "/physics", "/visual", "/2d"):
+        for page in ("/", "/physics", "/physics-exits", "/visual", "/2d"):
             code, headers, body = get(page)
             self.assertEqual(code, 200)
             self.assertIn("frame-ancestors 'none'", headers["Content-Security-Policy"])
@@ -71,6 +71,21 @@ class StudioTest(unittest.TestCase):
             code, headers, body = get(path)
             self.assertEqual(code, 200)
             self.assertEqual(headers["X-Scene-SHA256"],hashlib.sha256(body).hexdigest())
+
+    def test_exit_evidence(self):
+        code, _, body = get("/api/physics-exits")
+        self.assertEqual(code, 200)
+        evidence = json.loads(body)
+        self.assertEqual(len(evidence["tiles"]), 185)
+        self.assertEqual(sum(evidence["tier_counts"].values()), 185)
+        self.assertEqual(evidence["tier_counts"]["preserved_source"], 14)
+        code, headers, body = get("/api/physics-exits/232342")
+        self.assertEqual(code, 200)
+        self.assertEqual(headers["X-Scene-SHA256"],hashlib.sha256(body).hexdigest())
+        candidate = json.loads(body)["exits"][0]
+        self.assertEqual(candidate["provenance"], "estimated")
+        self.assertEqual(candidate["activation"], "unknown")
+        self.assertEqual(candidate["runtime_transfer"], "unknown")
 
     def test_material_and_2d(self):
         code, _, pack = get("/api/materials")

@@ -10,6 +10,7 @@ from scene_grid2d import payload as grid2d
 ROOT = Path(__file__).resolve().parent
 MATERIAL_ROOT = Path.home() / "dev/exp011-throne-visual/cache.noindex"
 ROUTE = Path.home() / "dev/exp011-throne-zone-review/final.native-walk.json"
+PHYSICS_EXITS = Path.home() / "dev/exp011-tiles-185/runs.noindex/tiles185-physics-exits"
 PHYSICS = Path.home() / "dev/exp011-tiles-185/runs.noindex/tiles185-physics"
 TILES = Path.home() / "dev/exp011-tiles-185/runs.noindex/tiles185"
 DEFAULT = Path.home() / "dev/exp011-throne-export/out/throne.scene.json"
@@ -93,10 +94,10 @@ class SceneHandler(BaseHTTPRequestHandler):
             except (FileNotFoundError, OSError, KeyError, ValueError, TypeError):
                 return self.error(404, "native trace unavailable")
             return self.reply(200, body, "application/json")
-        catalog = re.fullmatch(r"/api/(tiles|physics)(?:/([0-9]+))?", self.path)
+        catalog = re.fullmatch(r"/api/(tiles|physics|physics-exits)(?:/([0-9]+))?", self.path)
         if catalog:
-            physics = catalog[1] == "physics"
-            folder = self.server.physics if physics else self.server.tiles
+            physics = catalog[1] != "tiles"
+            folder = self.server.physics_exits if catalog[1] == "physics-exits" else self.server.physics if physics else self.server.tiles
             complete = (folder/"index.json").is_file()
             try:
                 index = json.loads((folder/("index.json" if complete else "partial.json")).read_bytes())
@@ -116,7 +117,8 @@ class SceneHandler(BaseHTTPRequestHandler):
                         item = records[str(row["id"])]
                         row["probe"] = {k:item["native"].get(k) for k in ("spawn_xyz","after_walk_xyz","walk_ticks","walk_distance","tp_probe")}
                         row["exit"] = item.get("exit")
-                stats = {k:index.get(k) for k in ("native_counts","tp_probe_counts","exit_provenance_counts")} if physics and records else {}
+                        row["exit_candidate_tier"] = item.get("exit_candidate_tier")
+                stats = {k:index.get(k) for k in ("native_counts","tp_probe_counts","exit_provenance_counts","tier_counts")} if physics and records else {}
                 if not physics:
                     try:
                         provenance = self.visual_provenance(folder)
@@ -166,7 +168,7 @@ class SceneHandler(BaseHTTPRequestHandler):
             if expected and expected != digest:
                 return self.error(409, "tile index digest mismatch")
             return self.reply(200, data, "application/json", digest)
-        files = {"/":("scene.html","text/html"),"/2d":("grid2d.html","text/html"),"/grid2d.css":("grid2d.css","text/css"),"/grid2d.js":("grid2d.js","text/javascript"),"/physics":("scene.html","text/html"),"/visual":("scene.html","text/html"),"/scene.css":("scene.css","text/css"),
+        files = {"/":("scene.html","text/html"),"/2d":("grid2d.html","text/html"),"/grid2d.css":("grid2d.css","text/css"),"/grid2d.js":("grid2d.js","text/javascript"),"/physics":("scene.html","text/html"),"/physics-exits":("scene.html","text/html"),"/visual":("scene.html","text/html"),"/scene.css":("scene.css","text/css"),
                  "/scene.js":("scene.js","text/javascript"),"/scene-mesh.js":("scene-mesh.js","text/javascript")}
         if self.path not in files:
             return self.error(404, "not found")
@@ -188,6 +190,7 @@ def main():
         server.scene = args.scene
         server.tiles = TILES
         server.physics = PHYSICS
+        server.physics_exits = PHYSICS_EXITS
         server.route = ROUTE
         server.materials = MATERIAL_ROOT
         print(f"Studio / Scene Inspector  http://127.0.0.1:{server.server_port}  {args.scene}",flush=True)

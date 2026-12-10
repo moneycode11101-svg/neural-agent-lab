@@ -1,5 +1,5 @@
 "use strict";
-const physics=location.pathname==="/physics",tileVisual=location.pathname==="/visual";
+const exitStudy=location.pathname==="/physics-exits",physics=exitStudy||location.pathname==="/physics",tileVisual=location.pathname==="/visual";
 const $=id=>document.getElementById(id), fmt=n=>Number(n).toLocaleString("en-US");
 const specs={
  terrain:["보행 지형","#77ac99"],floor:["추정 바닥재 · 원본 보행 높이","#716454"],base:["비보행 지형","#425461"],estimate:["추정 경계 · 물리 적용 안 함","#c19edf"],
@@ -8,7 +8,7 @@ const specs={
 const vis={texture:true,terrain:false,floor:true,base:false,estimate:true,collision:false,wire:false,mesh:true,marker:false,feature:false};
 const field=(a,...keys)=>keys.map(k=>a?.[k]).find(v=>v!==undefined&&v!==null);
 const rgb=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)/255), vec=(v,n=3)=>Array.isArray(v)&&v.length===n&&v.every(Number.isFinite);
-let materialPack=null,materialFrame=0,loadId=0,walk=null,stepIndex=0,anim=0,tileId=physics?"2590756":tileVisual?"242072":"",catalogStats={},tileList=[],support=[],shared,data,sha,groups={},names=[],counts={},current=null, topview=false, pan=[0,0], zoom=1, yaw=-.73, pitch=.76, bounds, frame,gl,program, locations, src, rendered=false;
+let materialPack=null,materialFrame=0,loadId=0,walk=null,stepIndex=0,anim=0,tileId=exitStudy?"232342":physics?"2590756":tileVisual?"242072":"",catalogStats={},tileList=[],support=[],shared,data,sha,groups={},names=[],counts={},current=null, topview=false, pan=[0,0], zoom=1, yaw=-.73, pitch=.76, bounds, frame,gl,program, locations, src, rendered=false;
 const world=$("world"), overlay=$("overlay"), ctx=overlay.getContext("2d");
 const isArr=Array.isArray;
 const msg=(id,s)=>{$(id).textContent=s};
@@ -113,7 +113,7 @@ function drawProbe(){
  if(!physics)return;const row=tileList.find(t=>String(t.id)===tileId),p=row?.probe; if(!p)return;
  if(vec(p.spawn_xyz))label(p.spawn_xyz,data.spawn_provenance==="estimated"?"추정 시작":"원본 시작","#a9efcb");
  if(p.tp_probe?.outcome==="landed"&&vec(p.tp_probe.after_xyz))label(p.tp_probe.after_xyz,"고정 클릭 텔포 착지","#a4c8f5");
- const e=data.exits?.find(x=>vec(x.position));if(e)label(e.position,e.provenance==="source"?"원본 출구 참조":"추정 출구","#d6b0e7")
+ const e=data.exits?.find(x=>vec(x.position));if(e)label(e.position,e.provenance==="source"?"원본 출구 참조":e.target_tile_id?"추정 출구 → "+e.target_tile_id:"추정 출구","#d6b0e7")
 }
 function render(){
  if(!rendered)return; frame=setupFrame();const {W,H,px,ax,ay,az,sc,off}=frame;gl.viewport(0,0,W,H);gl.clearColor(.058,.089,.116,1);gl.clearDepth(1);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
@@ -128,20 +128,25 @@ function display(){
  const issues=Object.fromEntries([...new Set(data.unresolved.map(x=>x.kind??"unknown"))].map(k=>[k,data.unresolved.filter(x=>(x.kind??"unknown")===k).length]));
  const n=r=>fmt(r||0),c=counts.catcounts,ti=tileList.find(t=>String(t.id)===tileId);
  const instanceCount=Math.max(layers.reduce((k,l)=>k+(l.instances||0),0),data.markers.filter(m=>m.record_type==="Instance"||m.record_type==="InstanceGroupInstance").length);
- msg("title",physics?"185타일 물리 검사":tileVisual?"185타일 시각 검사":tileId?(ti?.name||scenes[0]?.name||tileId):"파괴의 왕좌");
+ msg("title",exitStudy?"185타일 출구 후보":physics?"185타일 물리 검사":tileVisual?"185타일 시각 검사":tileId?(ti?.name||scenes[0]?.name||tileId):"파괴의 왕좌");
  msg("sub",scenes.map(x=>x.name?.match(/N\d+_E\d+/)?.[0]||x.name||x.id).join("  +  ")+"   ·   CASC "+(data.sources?.build||"미상")+"   ·   원본 좌표 기반");
  if(physics)msg("sub",ti?.name+"  ·  "+tileId+"  ·  원본 충돌 / 저장된 네이티브 실행");
  msg("state",(data.unresolved.length?"부분 복원":"장면 로드")+"  /  "+sha.slice(0,8));
  rows("metrics",[["Scene / 배치 레이어",scenes.length+" / "+layers.length],["표시 가능 배치 / 소스 배치",n(names.length)+" / "+n(declared)],["기둥 / 벽 / 문틀 / 문¹",[c["기둥"],c["벽"],c["문틀"],c["문"]].map(n).join(" / ")],["충돌 형상 (상자 / 삼각망)",n(counts.boxes)+" / "+n(counts.tri)],["외형 배치 / 전체 인스턴스",n(shared.instances+counts.appearance)+" / "+n(instanceCount)],["미해결 항목",n(data.unresolved.length)]]);
  if(tileVisual){const v=catalogStats.visual_summary||{};msg("sub",ti?.name+" · "+tileId+" · "+(ti?.visual_label||"표시 범위 미확인"));
  rows("metrics",[["전체 타일",n(tileList.length)],["원본 메시·색상 일부",n(v.source_color_preview_tiles)+" 타일"],["표면·재질 추정",n(v.estimated_only_tiles)+" 타일"],["선택 타일 원본 외형",n(shared.instances)+" / "+n(instanceCount)],["선택 타일 미해결",n(data.unresolved.length)]]);}
- if(physics){const p=ti?.probe,t=p?.tp_probe,c=catalogStats.native_counts||{},tp=catalogStats.tp_probe_counts||{},ex=catalogStats.exit_provenance_counts||{};
+ if(exitStudy){const v=catalogStats.tier_counts||{},e=data.exits?.[0],tier=ti?.exit_candidate_tier;
+ const tiers={source_nav_seam_candidate:"추정 · 반대쪽 경계 맞춤",open_edge_candidate:"추정 · 열린 경계만",preserved_source:"원본 참조",preserved_estimated:"기존 추정"};
+ msg("sub",ti?.name+" · "+tileId+" · "+(tiers[tier]||"분류 미확인"));
+ rows("metrics",[["기존 원본 출구 참조",n(v.preserved_source)],["기존 추정 출구",n(v.preserved_estimated)],["반대편 보행 경계 매칭 · 추정",n(v.source_nav_seam_candidate)],["상대 타일 없는 열린 경계 · 추정",n(v.open_edge_candidate)],["선택 타일 후보",tiers[tier]||"—"],["후보 타일 번호",e?.target_tile_id??"—"],["원게임 World 전환","미검증"]]);}
+ else if(physics){const p=ti?.probe,t=p?.tp_probe,c=catalogStats.native_counts||{},tp=catalogStats.tp_probe_counts||{},ex=catalogStats.exit_provenance_counts||{};
  rows("metrics",[["로드 / 시작 / 리셋 / 도보",Object.values(c).length&&new Set([c.load,c.spawn,c.reset,c.walk]).size===1?n(c.load)+"개씩 통과":[c.load,c.spawn,c.reset,c.walk].map(n).join(" / ")],["텔레포트 착지 / 차단",n(tp.landed)+" / "+n(tp.blocked)],["출구 원본 / 추정 / 미확인",[ex.source,ex.estimated,ex.unknown].map(n).join(" / ")],["현재 타일 보행 · 짧은 시험",p?String(p.walk_ticks)+"틱":"—"],["현재 타일 고정 텔포",t?.outcome==="landed"?"착지":t?.outcome==="blocked"?"차단":"미확인"],["충돌 상자 / 삼각망",n(counts.boxes)+" / "+n(counts.tri)]]);}
  const dom=$("layers");dom.replaceChildren();for(const [k,[title,color]] of Object.entries(specs)){if(k==="estimate"&&!data.estimated_layers?.walls||physics&&k==="floor")continue;const label=document.createElement("label"),toggle=document.createElement("input"),sw=document.createElement("i"),amount=document.createElement("span");toggle.type="checkbox";toggle.checked=vis[k];toggle.disabled=!groups[k].n&&!(k==="mesh"&&shared.instances);toggle.onchange=()=>{vis[k]=toggle.checked;render()};sw.className="swatch";sw.dataset.layer=k;label.className="layer";amount.textContent=k==="estimate"?n(groups[k].n/6)+" edges":k==="collision"?n(counts.hit):k==="mesh"?n(shared.instances+counts.appearance):k==="floor"?n(counts.walk)+" cells":k==="terrain"?n(counts.walk)+" cells":k==="base"?n(counts.cells-counts.walk)+" cells":k==="wire"?n(groups[k].n/2)+" edges":n(groups[k].n);label.append(toggle,sw,document.createTextNode(title),amount);dom.append(label)}
  msg("placement",data.placement?.confidence==="seam_aligned_not_World_proven"?"두 타일은 보행 경계를 맞춰 연결했습니다. World 원본이 정한 배치는 확인되지 않았습니다.":"배치 신뢰도: "+text(data.placement?.confidence||"미확인"));
  if(tileId)msg("placement","타일 하나의 로컬 좌표입니다. 다른 타일과의 World 연결은 복원하지 않았습니다. 네이티브 짧은 보행 시험: "+(ti?.native_walk===true?"통과":"미확인"));
  if(tileVisual)msg("placement",ti?.visual_label+" · 타일 로컬, 연결된 World 아님");
- if(physics)msg("placement","타일 로컬 좌표 · 출구 "+({source:"원본 마커",estimated:"추정",unknown:"미확인"}[ti?.exit?.provenance]||"미확인")+" · 작동·타일 전환 미검증");
+ if(exitStudy)msg("placement","보행 경계가 맞는 곳은 연결 후보입니다. 원게임 타일 인접·포털 작동·층 전환을 확인한 것은 아닙니다.");
+ else if(physics)msg("placement","타일 로컬 좌표 · 출구 "+({source:"원본 마커",estimated:"추정",unknown:"미확인"}[ti?.exit?.provenance]||"미확인")+" · 작동·타일 전환 미검증");
  msg("identity",physics?"표시한 시험은 출구 도달이나 작동 시험이 아닙니다.":"¹ 이름 기준 배치 수. 문틀은 통과 가능한 문이나 출구를 뜻하지 않습니다. 충돌과 외형은 별도입니다.");
  const summary={scene_sha256:sha,source_build:data.sources?.build,placement:data.placement,source_scene:scenes.map(x=>({id:x.id,name:x.name,layers:x.layers?.map(l=>({sno:l.sno,name:l.name,markers:l.markers,instances:l.instances})),raw_nav:x.raw_nav?{rows:x.raw_nav.rows,cols:x.raw_nav.cols}:null})),derived_terrain:data.terrain.source,collision:{shown:counts.hit,exported:data.collision.length,player_blocking:"렌더링만으로 판정하지 않음"},visual_meshes:{verified_shown:counts.appearance,exported:counts.visuals,shared_segments:shared.segments,shared_placed:shared.instances,source_triangles:shared.triangles,texture:"not reconstructed"},unresolved:issues,examples:data.unresolved.slice(0,5)};
  msg("details",JSON.stringify(summary,null,2));list();materialStatus();
@@ -151,7 +156,7 @@ function list(){const q=$("search").value.trim().toLowerCase(),target=$("list");
 function reset(){pan=[0,0];zoom=1;yaw=.52;pitch=.72;topview=false;msg("view","위에서 보기");render()}
 function errorMessage(s){rendered=false;$("empty").hidden=false;msg("empty",s);msg("state","표시 대기");ctx.clearRect(0,0,overlay.width,overlay.height);if(gl){gl.clearColor(.058,.089,.116,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)}}
 async function load(){
- const token=++loadId;cancelAnimationFrame(anim);anim=0;walk=null;stepIndex=0;$("routebar").hidden=true;$("reload").disabled=true;try{const r=await fetch(tileId?(physics?"/api/physics/":"/api/tiles/")+tileId:"/api/scene",{cache:"no-store"});if(!r.ok)throw Error(r.status===503?"아직 실제 장면 파일이 없습니다.":"장면을 열 수 없습니다: "+r.status);
+ const token=++loadId;cancelAnimationFrame(anim);anim=0;walk=null;stepIndex=0;$("routebar").hidden=true;$("reload").disabled=true;try{const r=await fetch(tileId?(exitStudy?"/api/physics-exits/":physics?"/api/physics/":"/api/tiles/")+tileId:"/api/scene",{cache:"no-store"});if(!r.ok)throw Error(r.status===503?"아직 실제 장면 파일이 없습니다.":"장면을 열 수 없습니다: "+r.status);
  const d=await r.json();if(token!==loadId)return;if(physics){d.markers=[];d.placement={confidence:"tile-local only"};vis.collision=true;}
  const mr=physics?null:await fetch(tileId?"/api/materials-tiles":"/api/materials",{cache:"no-store"});materialPack=mr?.ok?await mr.json():null;if(token!==loadId)return;
  vis.terrain=physics;vis.estimate=!(d.mesh_assets||[]).some(x=>x.segments.some(y=>y.verified&&y.role==="draw"));if(d.schema!=="exp011.throne.scene.v1")throw Error("지원하지 않는 schema: "+d.schema);
@@ -187,7 +192,7 @@ function renderPicker(){
  select.value=tileId;select.disabled=!selection.length&&(physics||tileVisual);
 }
 async function populate(){
- try{const r=await fetch(physics?"/api/physics":"/api/tiles");const j=await r.json();catalogStats=j;tileList=j.tiles||[];const select=$("tiles");renderPicker();
+ try{const r=await fetch(exitStudy?"/api/physics-exits":physics?"/api/physics":"/api/tiles");const j=await r.json();catalogStats=j;tileList=j.tiles||[];const select=$("tiles");renderPicker();
  select.onchange=async()=>{tileId=select.value;select.disabled=true;try{await load()}finally{select.disabled=false}};
  if(tileVisual){$("coverage-filter").hidden=false;$("coverage").onchange=async()=>{const before=tileId;renderPicker();if(tileId&&before!==tileId)await load()}};
  }catch(e){console.warn("tile index unavailable")}

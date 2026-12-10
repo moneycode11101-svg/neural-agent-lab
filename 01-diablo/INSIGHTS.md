@@ -89,8 +89,38 @@
 
 ---
 
+## INS-010 — 실게임 카메라 투영은 2D 선형이 아니라 3D 원근(`vertical + tb27`, `mapScale ≈ 2.36–2.40`)이다
+- **상태**: 검증됨 (실게임 50개 스티치 궤적 TP 피팅 + CASC NavMesh 기하 정합 이중 독립 검증 근거)
+- **내용**:
+  1. 비포화 실게임 TP 점프에서 상/하 원근 비대칭 비율이 **`1.3072`** (95% CI `[1.1424, 1.3827]`, `p = 0.0002`)로 나타나 2D 선형/직교 야코비안 모델을 통계적으로 기각했다.
+  2. 18/18 녹화의 macOS 타이틀바(`27 px @ 1280×754`)를 반영한 `FOVConvention = .vertical` 모델이 `HO_med = 0.37–0.43 px`로 `tb0`(`0.76–1.03 px`)·`horizontal`(`1.34–1.37 px`)·2D 선형(`1.30 px`)을 압도했다.
+  3. 경로 A(TP 원근 피팅 `2.357–2.388 px/world`)와 경로 B(CASC NavMesh 정합 `2.40 px/world`, `angle = 315°`, `reflected = False`)가 **`0.48%`** 오차로 수렴해, 기존 `EXP-006` 가정값 `mapScale = 3.0`이 약 25% 과대였음을 입증했다. 단거리 TP도 `2.24 px`까지 실측되어 `4.5 px` 최소 하한 가정이 반박되었다.
+- **근거 / 실험 링크**: [EXP-008](experiments/EXP-008-agent-agnostic-sim3d-build-verify.md), `/Volumes/Dev/d4ml/analysis/d4_sim3d_calibration.json` (1차 생성).
+- **한계**: `eyeOffsetFromLookAt`(`2.357`) vs `eyeOffsetFromPlayer`(`2.388`)는 1.3% 차이로 미세 미분리이며, `/Volumes/Dev` 재연결 후 사후 감사 보완 3건 및 579-window 3D 리플레이 재검증이 필요하다.
+- **사용자 판단 또는 AI 제안**: **사용자 지시**(실게임 캘리브레이션 초기 병행) + **AI 실측 검증**.
+
+---
+
+## INS-011 — CASC 3D 복셀은 `+2.0u` 수직 오프셋 보정 시 실제 지면 마커와 반복셀(`0.205u`) 오차로 일치한다
+- **상태**: 검증됨 (189/189 타일 전수 디코딩 + `AICellData` 251/251 + `(Game)` 마커 194개 대조 근거)
+- **내용**: CASC `m_detailGridWalkable`은 바닥 솔리드 슬랩(중앙 두께 `2.0u`)이며 `AICellData.aabbWalkableBounds` 대비 정확히 `+2.0u` 상향 오프셋되어 있다. `floor_y = y_hi_idx * 0.5 - 2.0`으로 보정하자 251/251 셀 스택 100% 일치, 지면 마커 194개 `MAE 0.205u`(`med 0.000u`), 3대 고정 존 스티치 경계 오차 중앙값 `0.000u`를 달성했고, 진성 복층 오버행(`>= 1.5u`)은 전체의 **`0.816%`**로 정량 확인되었다.
+- **근거 / 실험 링크**: [EXP-008](experiments/EXP-008-agent-agnostic-sim3d-build-verify.md), `/Volumes/Dev/d4ml/src/d4ml/world_sim/casc_heightfield.py` (`17 passed`).
+- **한계**: 189타일 NPZ를 `libd4sim3d` C++ 풀에 직접 로딩해 전수 주행하는 테스트는 외장 SSD `/Volumes/Dev` 재연결 후 수행 예정.
+- **사용자 판단 또는 AI 제안**: **AI 실측 검증**.
+
+---
+
+## INS-012 — Binary64 Zero-Alloc C++17 3D 시뮬레이터는 정확도(`≤ 2.22e-16`)와 고속(수십만~147만 SPS)을 동시에 달성하며, 동일 플랫폼 결정론은 100% 보장된다
+- **상태**: 검증됨 (Swift↔C++ 12,500+ 케이스 패리티 + M1 Pro & Colab Linux x86_64 실측 근거)
+- **내용**: `float`로 정밀도를 깎지 않고도 Binary64 `double` + `-ffp-contract=off` + 스택 전용(`operator new = 0`) + on-demand 아핀 스캔 `floorMask`만으로 Swift 골든 오라클과 `≤ 2.22e-16` 동치, `floorMask` 7,056,000비트 100% 일치, M1 Pro Cold-Working-Set 8T **295K–1.47M SPS**(무부하)를 달성했다. 동일 플랫폼 내 `1T/4T/8T` 및 Zero Observer-Effect(5,000틱)는 0비트 차이를 달성했으나, macOS ARM64 ↔ Linux x86_64 64-env×500틱은 `libm` 초월함수 1 ULP 차이로 `43/64`만 비트 일치했다.
+- **근거 / 실험 링크**: [EXP-008](experiments/EXP-008-agent-agnostic-sim3d-build-verify.md), `d4_sim3d_staging/analysis/{d4_sim3d_benchmark,d4_sim3d_linux_x86_check}.json` (`25 passed` macOS, `9/9 passed` Linux).
+- **한계**: 현재 `d4_sim3d`는 지형·카메라·충돌·문/출구 상호작용·시간 FSM 코어이며 전투/몹/루팅 동역학은 미포함. 또한 579 실게임 리플레이 윈도우에서의 3D vs 2D 충실도 비교는 `/Volumes/Dev` 재연결 후 실측 필요.
+- **사용자 판단 또는 AI 제안**: **사용자 원칙**(PPO 비전제 에이전트 비종속 시뮬레이터 우선 검증) + **GPT-6/AIS 교차 설계 + AI 구현·실측 검증**.
+
+---
+
 ## Open Questions (미해결 질문)
-1. **실게임 3D 카메라·스케일 확정**: `native_minimap_px_per_world_unit` (`mapScale`), `FOVConvention` (`.vertical` vs `.horizontal`), `PoseConvention` (`.eyeOffsetFromPlayer` vs `.eyeOffsetFromLookAt`), 텔포 최소/최대 월드 거리의 실제 게임 정답값은 무엇인가?
-2. **C++17 3D 통합 환경의 실측 SPS**: `D4CameraHomography` + `D4GeometrySim` 3D 기하와 실제 CASC 3D 높이장을 `d4_minisim.cpp`에 통합했을 때 M1 Pro 및 Colab GPU에서 실제 몇 SPS가 나오는가?
-3. **동일 3D 환경에서의 공정 비교 (결정론 vs PPO vs 하이브리드)**: 실제 CASC 3D 높이장 + 3D 닫힌 문/출구 `.activated` 환경에서 ① 동결된 결정론 3-Layer 기준선, ② 3D 환경 학습 PPO, ③ 하이브리드(신경망 + 3D 호모그래피/가드) 중 어느 조합이 3D 완주율과 실게임 전이율에서 가장 높은 성능을 내는가?
-4. **과거 2D RL 미분리 결함**: `v6`/`v7.1`의 `unseen throne 0%`와 `v7.1` `test_ch8_ch9_global_memory` 실패 원인이 3D 환경 이식 시에도 재현되는 구조적 시나리오 결함인지 여부.
+1. **579 실게임 리플레이 3D vs 2D 충실도**: `/Volumes/Dev` 재연결 후 `replay_manifest_v3.json`에서 3D `d4_sim3d`(`vertical + tb27 + mapScale 2.388`)가 2D `d4_minisim`(`ADE 1s 5.13px`, `tp_agree 0.562`) 대비 어느 정도의 충실도 향상을 보이는가?
+2. **고전 알고리즘 vs 신경망 역할 분담**: 검증된 `d4_sim3d` 위에서 어떤 하위 문제(길찾기·3D 투영·문/출구 클릭·가드)는 고전 알고리즘으로 충분하고, 어떤 하위 문제(부분관측 탐색·노이즈 강인성·전투/복구)에 신경망이 실질적 이득을 주는가?
+3. **크로스 플랫폼 완전 비트 동치 필요 여부**: macOS ARM64 ↔ Linux x86_64 간 21/64 `libm` 초월함수 드리프트를 허용할지, 아니면 `crlibm`/결정론 삼각함수로 64/64 완전 일치를 맞출지 여부.
+4. **전투·실게임 전이 범위**: 3D 시뮬레이터에 몬스터·보스·전투 동역학을 어디까지 넣을지와 실게임 연속 완주율 계측 계획.

@@ -131,3 +131,24 @@
   - Swift `D4GeometrySim` 위에 Python RL을 억지로 붙이는 것보다, `D4CameraHomography`+`D4GeometrySim`의 3D 기하를 스택 전용 C++17(`d4_geom3d.hpp`)로 이식해 `d4_minisim.cpp`와 결합하고 Swift 원본을 수치 동치성(Dual-Parity) 골든 오라클 및 macOS 검증기로 재활용하는 편이 Colab GPU 학습·기존 게임 루프 재활용·공정 비교 모두에서 압도적으로 유리함.
 - **방향 전환 및 이유**: 결정론 플래너 추가 디버깅은 동결 유지하고, CASC 실제 3D 높이장 추출 → C++17 3D 기하 이식 및 Swift 동치 검증 → 독립 고속 3D RL/비교 환경 구축(+ 실게임 `mapScale`/카메라 컨벤션 1회 캘리브레이션) 로드맵을 제안·기록함.
 - **관련 커밋 / 실험**: [EXP-007](experiments/EXP-007-3d-sim-audit-feasibility.md), `D4KeyHelperMac` `e0d6ddf` (읽기 전용 감사), `d4ml` `643dfbc` (읽기 전용 감사).
+
+---
+
+## 2026-12-10 (16:57–19:02 KST) — 에이전트 비종속 3D 시뮬레이터(`d4_sim3d`) 구축 및 실게임 캘리브레이션·정확도·처리량·재현성 검증 (`EXP-008`)
+- **문제**: PPO나 결정론 등 특정 에이전트를 전제하지 않고, 실제 게임 데이터와 실측에 기반한 고충실도·고속 3D 시뮬레이터 자체의 정확도·처리량·재현성을 먼저 검증해야 함.
+- **시도**:
+  - **설계 교차 자문**: GPT-6 웹챗(`extra-high`, 2,538줄 C++17 명세)과 AIS(`Gemini 4 Carbon`, Thinking High)로 Binary64 유지, `-ffp-contract=off`, `O(1)` 3-way 단조 병합, 전경 컷어웨이 게이트, Zero Observer-Effect, `SwiftCompat`/`Casc3D` 분리 설계 확정.
+  - **실게임 캘리브레이션 병행**: 18/18 바알런 녹화 타이틀바(`27px`)·미니맵(`188×135`) 확정, 50개 스티치 궤적 + `replay_manifest_v3` 원근 피팅(경로 A)과 CASC NavMesh 기하 정합(경로 B) 교차 실행.
+  - **Step A (`casc_heightfield.py`)**: 189타일 CASC 3D 복셀 바닥 높이장·오버행 추출 및 `AICellData`·지면 마커 194개·3대 존 경계 연속성 검증.
+  - **Step B (`d4_geom3d.hpp`) & Step C (`libd4sim3d` + Python `ctypes` + 3대 검증)**: 17:28 KST 외장 SSD(`/Volumes/Dev`) 과부하 언마운트 발생 후 내장 스테이징(`/Users/lee/Downloads/d4ml/d4_sim3d_staging/`)으로 전환해 무중단 구현·검증. 추가로 Google Colab CPU(Linux x86_64, `g++ 13.3.0`)에서 크로스 빌드·결정론 해시·SPS 실측.
+- **관찰 / 실패 및 수정**:
+  - **실게임 캘리브레이션 돌파**: 상/하 원근 비대칭 `1.3072` (`p=0.0002`)로 2D 선형 모델 기각; `vertical + tb27` 최적(`HO_med 0.37–0.43px`); 경로 A(`2.388 px/world`)와 경로 B CASC(`2.40 px/world`)가 **`0.48%`** 일치해 기존 `mapScale=3.0` 가정(25% 과대)과 단거리 TP `4.5px` 하한(실측 `2.24px`)을 모두 교정.
+  - **CASC 3D 높이장**: `+2.0u` 수직 오프셋 규명 후 `AICellData` 251/251 100%, 지면 마커 194개 `MAE 0.205u`, walkable 189/189 bit-exact, 진성 오버행 `0.816%`, 3대 존 seam med `0.000u` (`17 passed`).
+  - **Swift↔C++ 동치 및 처리량**: 12,500+ 케이스 `max_err ≤ 2.22e-16`, `floorMask` 7,056,000비트 100% Bit-Exact, `operator new = 0`, 8T Cold-Working-Set `libd4sim3d` **295K–1.47M SPS** (무부하) / **141K–1.07M SPS** (부하중), `25 passed`.
+  - **크로스 검증 적발**: `d4_sim3d.cpp:260`의 `s = {};`가 Linux `g++ 13.3.0`에서 컴파일 실패 → `s = State{};` 수정으로 경고 0 빌드·Linux `9/9 passed` 및 Linux 1T/4T/8T 64/64 Bit-Exact 확인. 단 macOS ARM64 ↔ Linux x86_64 64-env×500틱은 `libm` 초월함수 차이로 `43/64` 일치.
+  - **실패/중단 기록**: `claude` CLI 인증 만료, `gpt6 ask` Pro 1건이 브라우저 디버깅 대기(`submittedPromptHash: null`)로 35분 정체 후 취소, `r1_audit` (`astra`) 900초 타임아웃, 외장 SSD `/Volumes/Dev` 병렬 I/O 중 분리.
+- **배운 점**:
+  - 실측 캘리브레이션(`tb27`, `mapScale ≈ 2.39`)과 크로스 컴파일러 검증(Clang vs GCC)을 초기부터 병행하니 25% 스케일 오차와 플랫폼 컴파일 버그를 즉시 잡을 수 있었음.
+  - 외장 SSD `/Volumes/Dev`에 다중 병렬 I/O를 넣으면 macOS 언마운트가 발생하므로 대량 컴파일/임시 산출물은 내장 디스크 처리 후 순차·단건 반영이 필수임(전역 지침 반영 완료).
+- **방향 전환 및 이유**: 에이전트 비종속 3D 시뮬레이터 코어 3대 검증이 완료되었으므로, `/Volumes/Dev` 재연결 시 189타일 실제 높이장·579 리플레이 3D 충실도 연동 후 고전 알고리즘 vs 신경망 역할 분담을 정량 판단할 단계로 진입.
+- **관련 커밋 / 실험**: [EXP-008](experiments/EXP-008-agent-agnostic-sim3d-build-verify.md), 내장 스테이징 `d4_sim3d_staging` (`25 passed`), `D4KeyHelperMac` `e0d6ddf` (동결).

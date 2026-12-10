@@ -1,83 +1,70 @@
-# Current State — v0.3.2
+# Current State — v0.4.0
 
-상태: **결정론 3-Layer 동결(`e0d6ddf`) · 3D 시뮬레이터 독립 구축 및 고속 RL 환경 전환 타당성 실측 감사 완료 (`EXP-007`) · 구현 방향 승인 대기**
+상태: **에이전트 비종속 고충실도·고속 3D 시뮬레이터(`d4_sim3d`) 핵심 구축·검증 완료 (`EXP-008`) · 결정론 플래너 동결(`e0d6ddf`) & 신경망 학습 미착수 · `/Volumes/Dev` 재연결 후 실제 189타일/579리플레이 연동 대기**
 
-- **갱신일 / 작성자**: 2026-12-10 16:50 KST / Antigravity (ChatGPT 6 Pro 공유 리뷰 반영 + `D4KeyHelperMac`·`d4ml` 원본 코드 감사, M1 Pro SPS 벤치마크, CASC 189타일 3D 복셀 전수 실측 근거 기반)
+- **갱신일 / 작성자**: 2026-12-10 19:02 KST / Antigravity (실게임 캘리브레이션 · Step A CASC 189타일 3D 높이장 · Step B Swift↔C++ 동치성 · Step C `libd4sim3d` + Colab Linux x86_64 크로스 검증 실측 근거 기반)
 - **목표 / 성공 기준**:
-  - **1차 연구 목표 (공정 비교용 독립 고속 3D 환경)**: 실제 블리자드 CASC 3D 지형·카메라를 반영한 **독립 고속 3D 시뮬레이터(물리·관측·행동·보상·초기화)**를 구축하고, 동일 3D 환경에서 **결정론(기준선) / PPO(신경망) / 하이브리드** 에이전트를 교체·비교해 바알런 자율 주행·상호작용 성능을 정량 검증하는 것.
-  - **최종 실전 성공 기준**: Apple M1 Pro(16GB)에서 디아블로 4 바알런 전 구간(고대인의 길 → 아리앗 정상 → 세계석 성채 → 파괴의 왕좌 → 세계석 보관실 → 리셋) 무개입 연속 N판 완주율 실측(현재 미측정 / unknown).
-- **원본 저장소 / 브랜치 / 커밋** *(모두 로컬 전용 3티어 저장소, 본 랩으로 코드 미이전)*:
-  - ML·시뮬레이터 (`d4ml`): `main` @ `643dfbc` (기준 태그 `v5-blizzard-baseline` @ `fba82f8`; 위 v6/v7 미커밋 작업트리 유지: `native/d4_minisim/d4_minisim.cpp` 3,704줄, `casc_game_data.py`, `train_ppo_v7.py` 등).
-  - macOS 실행 앱 (`D4KeyHelperMac`): `main` @ `5968a0d`, 브랜치 `wip/baal-tp-cooldown-loot-dwell` @ **`e0d6ddf`** (**동결·보존** — 3-Layer 결정론 코어 + `D4CameraHomography` + `D4GeometrySim` + 3D E2ESim 20 files, `+14,654 / -962`; 워킹트리 clean).
+  - **현재 단계 목표 (에이전트 비종속 3D 시뮬레이터)**: PPO·결정론 등 특정 에이전트를 전제하지 않고, 실제 게임 데이터·실측에 기반한 고충실도·고속 3D 시뮬레이터(`d4_sim3d`) 자체의 **정확도 · 처리량 · 재현성**을 먼저 검증하는 것.
+  - **후속 연구 목표**: 검증된 3D 시뮬레이터 위에서 **어떤 하위 문제를 고전 알고리즘으로 풀 수 있고 어떤 문제에 신경망이 필요한지** 정량 분리·판단한 뒤 에이전트 연구로 진입.
+- **원본 저장소 / 스테이징 / 커밋** *(로컬 전용 3티어 저장소, 본 랩으로 코드 미이전)*:
+  - 내장 스테이징 (`/Users/lee/Downloads/d4ml/d4_sim3d_staging/`): **Step B (`d4_geom3d.hpp`) + Step C (`libd4sim3d` C ABI + Python `ctypes` 래퍼 + 25종 테스트 + 벤치마크 JSON)** 구축·검증 완료 (외장 SSD `/Volumes/Dev` 언마운트로 내장 디스크에 안전 스테이징).
+  - ML·시뮬레이터 (`/Volumes/Dev/d4ml`, 현재 외장 SSD 분리 중): `main` @ `643dfbc` + 분리 전 완료된 Step A(`casc_heightfield.py`, `blizzard_heightfields_v1.npz` 189타일, `17 passed`) 및 캘리브레이션 1차 산출물(`calibrate_camera_3d.py`, `d4_sim3d_calibration.json`) 저장 상태. 재연결 시 `d4_sim3d_staging` 순차 반영 및 로컬 커밋 예정.
+  - macOS 실행 앱 (`D4KeyHelperMac`): `wip/baal-tp-cooldown-loot-dwell` @ **`e0d6ddf`** (**동결·보존**, 수정 없음).
 
 ---
 
-## 1. 자산 분리 현황 (원본 코드 감사 완료 · `EXP-007`)
+## 1. 구축 완료된 에이전트 비종속 3D 시뮬레이터 아키텍처 (`EXP-008`)
 
-ChatGPT(6 Pro) 공유 리뷰(`https://chatgpt.com/s/t_6b1a57a8df908191a9319ca144eb1826`)의 권고에 따라 `e0d6ddf`(+14,654줄)와 `d4ml` 원본 코드를 전수 감사한 결과, 아래와 같이 명확히 분리된다([EXP-007](experiments/EXP-007-3d-sim-audit-feasibility.md)).
-
-| 자산 그룹 | 위치 / 규모 | 결합도 (실측) | 향후 역할 |
-| --- | --- | --- | --- |
-| **3D 카메라·투영 코어** | `D4KeyHelperMac` `D4CameraHomography.swift` (950줄) | **앱·내부 의존성 0** (`import Foundation`만) | **즉시 독립·재활용** (C++ 3D 이식 골든 스펙 + macOS 배포 공용) |
-| **3D 기하 물리 코어** | `D4KeyHelperMac` `D4GeometrySim.swift` (L1–1679: 1,679줄 + L1680–1909 브릿지) | L1–1679는 3줄(`NavVector`·`floorMaskSide`)만 제거하면 `D4CameraHomography`만 의존 | **즉시 독립·재활용** (Swift `-O` 8스레드 Physics+Det **119,948 SPS**, Full 3D Step **56,830 SPS** 실측; C++17 `d4_geom3d.hpp` 이식 골든 오라클) |
-| **고속 RL 게임 루프·인프라** | `d4ml` `native/d4_minisim/d4_minisim.cpp` (3,704줄) + `fast_sim.py` | Linux Colab GPU / macOS `ctypes` 제로카피 완성 | **독립 3D RL 학습 환경의 모체** (M1 Pro 8스레드 v6 `212D` **152,512 SPS**, v7 `10×48×48` **85,396 SPS** 실측; 4-시나리오·몹/보스·루팅·Real Noise Bank·상태머신·FIFO 지연 큐 보유) |
-| **CASC 실제 3D 지형·데이터** | `d4ml/cache.noindex/d4_minisim/blizzard_navmesh_tiles/raw/` (189타일) + `blizzard_game_data_v1.json` (400레코드) | 오프라인 로컬 캐시 완비 | **실제 3D 높이장 공급원** (189/189타일 3D `y` 복셀 확인: `med 2.50u`, `max 32.00u`, 아리앗 정상 `27.25~32.00u`, 왕좌 `13.75~14.00u`, 오버행 `1.506%`; 3개 Observer + 2,595개 3D 구조물 AABB 보유) |
-| **결정론 3-Layer 플래너·래퍼** | `D4KeyHelperMac` `e0d6ddf` (`FastHybridPlanner`, `NavigationCore`, `D4Navigation3LayerCoordinator`, `BaalRunAutopilot` 등) | 앱 계약 결합 | **비교 기준선으로 동결·보존** (디버깅 일시 중단; `Layer1LifecycleGuards`는 추후 공용 가드로 재사용 가능) |
+| 계층 / 모듈 | 위치 | 검증 상태 (2026-12-10 19:02) |
+| --- | --- | --- |
+| **실게임 3D 캘리브레이션** | `/Volumes/Dev/d4ml/scripts/calibrate_camera_3d.py` + `d4_sim3d_staging/src/d4ml/sim3d/calibration.py` | 원근 비대칭 `1.3072` (`p=0.0002`), `vertical + tb27` 최적(`HO_med 0.37–0.43px`), **경로 A(`2.388`) vs 경로 B CASC(`2.40`) `0.48%` 일치** (기존 `3.0` 가정 반박; 단거리 TP `2.24px` 실측) |
+| **Step A: CASC 189타일 3D 높이장** | `/Volumes/Dev/d4ml/src/d4ml/world_sim/casc_heightfield.py` + `blizzard_heightfields_v1.npz` | **`17 passed`**, `+2.0u` 오프셋 보정 후 `AICellData` **251/251 100%**, `(Game)` 마커 194개 **MAE `0.205u`** (`med 0.000u`), walkable bit-exact **189/189**, 진성 오버행 **`0.816%`**, 3대 존 seam med **`0.000u`** |
+| **Step B: C++17 3D 기하 코어** | `d4_sim3d_staging/native/d4_sim3d/d4_geom3d.hpp` | **`14 passed`**, Binary64 + `-ffp-contract=off`, Swift `-O` 대비 12,500+ 케이스 **`max_err ≤ 2.22e-16`**, `floorMask(84×84)` **7,056,000비트 100% Bit-Exact**, `operator new = 0`, 8T **635K–12.2M SPS** |
+| **Step C: 독립 3D 시뮬레이터 + C ABI + Python** | `d4_sim3d_staging/native/d4_sim3d/{d4_sim3d.h,d4_sim3d.cpp,libd4sim3d.dylib}` + `src/d4ml/sim3d/*.py` | **`11 passed` (합계 `25 passed`)**, PPO/RL 종속 0줄, Zero Observer-Effect `0비트`, Snapshot Replay `0바이트`, 1T/4T/8T `0비트`, 37실맵 역방향 피킹 `0건`·출구 `.activated 111/111`, 8T Cold-Working-Set **295K–1.47M SPS** (무부하) / **141K–1.07M SPS** (부하중) |
+| **Linux x86_64 크로스 검증** | Google Colab CPU (`g++ 13.3.0`) → `d4_sim3d_linux_x86_check.json` | GCC `s = State{};` 버그 적발·수정, 경고 0 빌드, **`9/9 passed`**, Linux 1T/4T/8T **64/64 (100%) Bit-Exact**, ARM64↔x86_64 `observer_effect 3/3`·`replay 1/1`·64-env×500틱 `43/64 (67.2%)` |
 
 ---
 
-## 2. 최근 변경 (2026-12-10 16:40–16:50 KST)
-
-1. **방향 전환 검토 동기화**: ChatGPT(6 Pro) 공유 리뷰 반영 — 결정론 플래너 추가 디버깅을 중단·동결하고, 3D 시뮬레이터 독립 구축 및 고속 RL 학습 환경 전환 타당성을 원본 코드 기반으로 실측 감사함.
-2. **원본 코드 결합도 및 M1 Pro SPS 직접 실측 (`EXP-007`)**:
-   - `D4CameraHomography.swift`(0 의존)와 `D4GeometrySim.swift`(L1–1679 순수 3D 물리)가 깔끔하게 분리 가능함을 확인.
-   - Swift `-O` 릴리즈 독립 벤치마크 실측: `stepWalk` `3.00 µs`, `click` `3.43 µs`, `teleport` `5.81 µs`, `detectVisibleObjects(4 actors)` `14.55 µs`, `renderRawFloorMask(84×84)` **`49.05 µs`(전체의 79.5%)** → 8스레드 Physics+Det **119,948 SPS**, Full Step **56,830 SPS**.
-   - 동일 머신 C++17 `D4-MiniSim` 실측: v6 `212D` **152,512 SPS** (`num_envs=64`), v7 `10×48×48` **85,396 SPS** (`num_envs=64`).
-3. **CASC 3D 복셀 높이 및 미보정 상수 전수 확인**:
-   - `EXP-006` 3D E2ESim이 실제 CASC 높이가 아닌 합성 경사 평면 + 사인파를 썼음을 확인한 반면, 로컬 CASC 캐시 189/189타일 전부에 실제 3D 복셀 높이(`y`)가 보존되어 있고 98.5%가 단일 높이장으로 표현 가능함을 실측 확인.
-   - 동시에 `blizzard_game_data_v1.json`에서 `native_minimap_px_per_world_unit = null`이며 `mapScale`/`FOVConvention`/`PoseConvention`/텔포 월드 거리 상한이 아직 실게임 미보정 상태임을 검증.
-
----
-
-## 3. 검증된 결과 요약 (실측 근거)
+## 2. 검증된 결과 요약 (실측 근거)
 
 | 실험 ID | 대상 / 스텝 | 핵심 실측 지표 | 비고 / 근거 |
 | --- | --- | --- | --- |
 | [EXP-001](experiments/EXP-001-bc-v3c-e2e.md) | `CursorE2ENet v3c` 라이브 E2E 2회차 | 고대인의 길 221.3초 주행 후 시간 상한 종료 (사망 0, 출구 미확정) | 모방학습+하네스 한계 확인 |
-| [EXP-002](experiments/EXP-002-minisim-sysid-v3.md) | D4-MiniSim SysID v3 (579 윈도우, 16 holdout clean) | `ADE 1s med` 8.33→**5.13 px**, `FDE 2s med` 18.24→**10.78 px**, `heading_cos` 0.891→**0.962**, `tp_agree` 0.368→**0.562** | `d4_minisim_fidelity_v3.json` |
+| [EXP-002](experiments/EXP-002-minisim-sysid-v3.md) | D4-MiniSim SysID v3 (579 윈도우, 16 holdout clean) | `ADE 1s med` 8.33→**5.13 px**, `FDE 2s med` 18.24→**10.78 px**, `heading_cos` 0.891→**0.962**, `tp_agree` 0.368→**0.562** | 2D SysID 기준선 |
 | [EXP-003](experiments/EXP-003-minisim-v4-v5-blizzard.md) | `v5_best_overall` (96.67M) + 2D Swift E2E (`5968a0d`) | 357-ep DR `COMP` **0.8892**; 2D E2E CASC Clean **22/24 (91.7%)**, Noise **21/24 (87.5%)** | 2D RL 기준선 (아카이브) |
 | [EXP-004](experiments/EXP-004-minisim-v6-casc-200m.md) | `v6_casc_200m` (200M, 4-시나리오) | `train_reach` **97.1%**, `best_score` **0.7957** (`unseen throne 0%`) | 2D 4-시나리오 RL (실전 미계측) |
-| [EXP-005](experiments/EXP-005-minisim-v7-v71-vision-gru.md) | `v7_100m` & `v71_100m` (Vision-GRU, 100M) | v7 `0.6236`(엔트로피 붕괴) → v7.1 `0.6039` (일반화 갭, `test_ch8_ch9_global_memory` 실패) | 2D Vision-GRU 한계 확인 |
-| [EXP-006](experiments/EXP-006-3layer-clean-stack.md) | 3-Layer Clean Stack (RL 0%) + 3D 기하 E2ESim | 앱 빌드 PASS; Core/Planner **53/53**, 3D Homography **19/19**, Pro #3 **9/12**; 3D E2E **0/37 TIMEOUT** (`walkClk=0`) | **결정론 기준선으로 동결 (`e0d6ddf`)** |
-| [EXP-007](experiments/EXP-007-3d-sim-audit-feasibility.md) | **3D 시뮬레이터 코드 감사 · CASC 3D 복셀 · SPS 실측** | Swift `-O` 3D 물리+탐지 **120k SPS**(8스레드, `floorMask` 79.5% 병목), C++ 2D **152k SPS**; CASC **189/189타일** 실제 3D 높이(`med 2.5u, max 32u`, 오버행 1.5%) 확인 | **독립 고속 3D RL 환경 전환 타당성 확인** |
+| [EXP-005](experiments/EXP-005-minisim-v7-v71-vision-gru.md) | `v7_100m` & `v71_100m` (Vision-GRU, 100M) | v7 `0.6236`(엔트로피 붕괴) → v7.1 `0.6039` (일반화 갭, 테스트 1건 실패) | 2D Vision-GRU 한계 확인 |
+| [EXP-006](experiments/EXP-006-3layer-clean-stack.md) | 3-Layer Clean Stack (RL 0%) + 3D 기하 E2ESim | Core/Cam **72/72**, Pro #3 **9/12**, 3D E2E **0/37 TIMEOUT** (`walkClk=0`) | **결정론 기준선 동결 (`e0d6ddf`)** |
+| [EXP-007](experiments/EXP-007-3d-sim-audit-feasibility.md) | 3D 시뮬레이터 코드 감사 · CASC 3D 복셀 · SPS 실측 | Swift `-O` 3D 물리+탐지 **120K SPS** (`floorMask` 79.5% 병목); CASC **189/189타일** 3D 복셀 확인 | 독립 3D 시뮬레이터 전환 근거 |
+| [EXP-008](experiments/EXP-008-agent-agnostic-sim3d-build-verify.md) | **에이전트 비종속 3D 시뮬레이터 (`d4_sim3d`) 구축·검증** | `vertical+tb27` & `mapScale 2.388/2.40` (0.48% 일치); CASC 189타일 MAE `0.205u`; Swift↔C++ `≤ 2.22e-16`; `libd4sim3d` **`25 passed`**, 8T **295K–1.47M SPS**, Zero-Alloc·Zero Observer-Effect·Linux 크로스 검증 통과 | **현재 활성 기준선 (SSD 연동 2건 이월)** |
 
 ---
 
-## 4. 실패 및 미해결 문제 (검증된 팩트 vs 미확정 항목)
+## 3. 미해결 / 이월 문제 (검증된 팩트 기준)
 
-1. **[미보정 상수 · Sim-to-Real 병목]** `native_minimap_px_per_world_unit` (`mapScale`), `FOVConvention`, `PoseConvention`, 텔포 최소/최대 월드 거리가 CASC 및 기존 58/201 이벤트만으로 유일 식별되지 않음(`blizzard_game_data_v1.json` `calibration = null`). 현재 `E2E.mapScale = 3.0` 등은 가정값.
-2. **[3D RL 환경 미구축]** `D4GeometrySim.swift`에는 몹/보스/웨이브/루팅, TP 쿨다운·차지·실행 상태머신, 보상, `reset()`, 노이즈 뱅크 DR, Colab Linux 호환성이 없어 그대로 RL 학습 불가. C++17(`d4_minisim.cpp`) 통합 구현 필요.
-3. **[동결된 결정론 기준선 미완료]** `e0d6ddf`의 3D E2ESim `walkClk == 0`·TP 간 80~110틱 정체, MPO 잔여 3건, 레거시 회귀 스위트 67건은 동결 상태(별도 결정 전까지 추가 디버깅 보류).
-4. **[2D RL 미해결 병목 이월]** `v6`/`v7.1`의 `unseen throne 0%`, `v7.1` `test_ch8_ch9_global_memory` 실패, 그리고 전 버전의 실게임 연속 완주율은 여전히 미해결/미계측(unknown).
-
----
-
-## 5. 검증된 사실 vs 현재 가설 (엄격 분리)
-
-- **[검증된 사실 · AI 실측]**
-  - `D4CameraHomography`(950줄) + `D4GeometrySim`(1,679줄)은 앱 의존성 거의 없이 순수 3D 기하 코어로 분리 가능하다.
-  - 3D 기하 물리 연산 자체는 빠르며(`Swift -O` 8스레드 120k SPS), `EXP-006`의 222 SPS 정체는 Debug 빌드 + 결정론 플래너 오버헤드 때문이었다.
-  - 로컬 CASC 189타일 전부에 실제 3D 높이 복셀(`med 2.5u, max 32u`)이 있으며 98.5%는 단일 높이장으로 표현 가능하다.
-- **[AI 설계 제안 · 가설]**
-  - Swift 위에 직접 Python 학습 루프를 얹기보다, **`D4CameraHomography` + `D4GeometrySim`의 3D 기하를 C++17 헤더(`d4_geom3d.hpp`)로 이식해 `d4_minisim.cpp`의 4-시나리오·몹/보스·Real Noise Bank·Colab GPU 인프라와 결합(이중 동치 Dual-Parity)**하면 **~50k–100k+ SPS**의 독립 고속 3D RL 학습·비교 환경을 구축할 수 있을 것이다. *(최종 C++ 3D SPS는 미측정/추정)*
-- **[미검증 연구 가설]**
-  - 실제 CASC 3D 높이장 + 3D 카메라 투영 + 3D `.activated` 상호작용 환경에서 학습한 RL 또는 하이브리드(신경망 + 3D 호모그래피/가드) 정책이 동결된 결정론 기준선이나 기존 2D RL보다 3D E2E 및 실게임 전이에서 우수할 것이다. *(아직 미검증)*
+1. **[외장 SSD `/Volumes/Dev` 물리 분리 중 — 이월 2건]**:
+   - `d4_sim3d_staging` 코드를 `/Volumes/Dev/d4ml`로 순차·단건 반영하고, Step A 189타일 `blizzard_heightfields_v1.npz` 직접 로딩 E2E 검증 및 `d4ml` 로컬 커밋 필요.
+   - `replay_manifest_v3.json` 579개 실게임 리플레이 윈도우에서 **2D `d4_minisim` vs 3D `d4_sim3d` 충실도(`ADE`/`FDE`/`tp_outcome_agree`) 1:1 실측 비교** 및 `calibrate_camera_3d.py` 사후 보완 3건·`test_camera_3d_calibration.py` 완료 필요.
+2. **[크로스 플랫폼 `libm` 1-ULP 드리프트]**: 동일 플랫폼(macOS ARM64 내부 및 Linux x86_64 내부) 1T/4T/8T는 **100% Bit-Exact**이나, macOS ARM64 ↔ Linux x86_64 64-env×500틱은 `43/64` 일치(21/64는 `libm` 초월함수 차이로 분기).
+3. **[`PoseConvention` 미세 미분리]**: `eyeOffsetFromLookAt` (`2.357`, `HO_med 0.37px`) vs `eyeOffsetFromPlayer` (`2.388`, `HO_med 0.43px`) 차이는 1.3% 수준으로 설정 가능하게 유지.
+4. **[전투·몹·루팅 및 실게임 완주율 미구현/미측정]**: 현재 `d4_sim3d`는 지형·카메라·충돌·문/출구/제단 상호작용·시간 FSM 코어까지 완성되었으며, 전투·실게임 연속 완주율은 아직 미측정(`unknown`).
 
 ---
 
-## 6. 다음 작업 (우선순위 제안 · 사용자 의사결정 후 착수)
+## 4. 검증된 사실 vs 현재 가설
 
-1. **Step A — CASC 실제 3D 높이장 추출 (`d4ml`)**: `casc_navmesh.py` 확장으로 189타일 실제 3D 바닥 높이장(`y_min` + 오버행 플래그) 추출 및 `AICellData` 경계 단위 테스트 검증.
-2. **Step B — 독립 3D 기하 C++17 코어(`d4_geom3d.hpp`) 이식 및 Swift 동치성 검증**: `D4CameraHomography` + `D4GeometrySim` 수학을 스택 전용 C++17로 이식하고, Swift `D4GeometrySim`과 랜덤 1,000 케이스 수치 동치(`err < 1e-5`) 자동 검증.
-3. **Step C — 고속 3D RL/비교 환경(`d4_minisim_3d`) 통합 및 SPS 실측**: `d4_minisim.cpp`의 게임 루프(4-시나리오·몹/보스·DR·보상·`SimPool`)에 3D 기하를 결합하고 공통 환경 계약(원시 3D 센서 / 화면 클릭·키 / `.activated` 종료)으로 결정론·PPO·하이브리드 교체 비교 기반 완성.
-4. **Step D — 실게임 1:1 캘리브레이션 병행**: 미보정 상수(`mapScale`, `FOVConvention`, `PoseConvention`, 텔포 월드 거리 상한)를 소수 실게임 프레임으로 1회 실측 확정해 3D Sim-to-Real 갭 차단.
+- **[검증된 사실 · 실측]**
+  - 디아블로 4 실게임 카메라 투영은 2D 선형이 아닌 **3D 원근 투영(`FOVConvention = .vertical`, `titleBar = 27px @ 1280×754`, `mapScale ≈ 2.36–2.40 px/world`)**이다.
+  - CASC 189타일 3D 복셀은 `+2.0u` 오프셋 보정 시 지면 마커와 `MAE 0.205u`로 일치하며, 진성 복층 오버행은 `0.816%`뿐이다.
+  - Binary64 `double` + `-ffp-contract=off` + zero-allocation C++17 `d4_sim3d`는 Swift 골든 오라클과 `≤ 2.22e-16` 동치를 유지하면서도 Cold-Working-Set 8T에서 **수십만~147만 SPS**를 달성한다.
+- **[다음 단계 핵심 질문 — 가설]**
+  - 579 실게임 리플레이 윈도우에서 `d4_sim3d`의 3D 캘리브레이션 충실도가 2D `d4_minisim` 대비 얼마나 향상되는가?
+  - 검증된 `d4_sim3d` 위에서 어떤 하위 문제(길찾기·3D 투영·문/출구 클릭·상태머신 가드)는 **고전 알고리즘**으로 충분하고, 어떤 하위 문제(부분관측 탐색·센서 노이즈 강인성·전투/복구 판단)에 **신경망**이 실질적 이득을 주는가?
+
+---
+
+## 5. 다음 작업 (`/Volumes/Dev` 재연결 후 순서)
+
+1. **외장 SSD 순차 연동 및 `d4ml` 로컬 커밋**: `/Volumes/Dev` 재연결 후 `d4_sim3d_staging` → `/Volumes/Dev/d4ml` 단건 복사, 캘리브레이션 사후 보완 3건·`test_camera_3d_calibration.py` 완료, 189타일 `blizzard_heightfields_v1.npz` 직접 로딩 테스트 통과 후 `d4ml` 로컬 커밋(3티어, push 금지).
+2. **579 실게임 리플레이 3D 충실도 검증**: `replay_manifest_v3.json`에서 2D `d4_minisim` vs 3D `d4_sim3d` (`ADE`/`FDE`/`tp_outcome_agree`) 직접 실측.
+3. **고전 알고리즘 vs 신경망 분담 진단**: 검증 완료된 `d4_sim3d` 위에서 에이전트 종류별(고전/신경망/하이브리드) 실패 모드와 요구 역량을 정량 분석해 다음 아키텍처를 결정.

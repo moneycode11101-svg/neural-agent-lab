@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D4 Sim Studio v0.2.0</title>
+<style>
+:root{color-scheme:dark;--bg:#080e15;--panel:#101923;--line:#2b3c4c;--ink:#e9f3fb;--muted:#a6b9cc;--accent:#67e1c4;--amber:#ffcd77;--red:#ff8892}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,sans-serif}header{padding:15px 24px;background:#0e1620;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header strong{font-size:19px}small,.muted{color:var(--muted)}main{max-width:1800px;margin:auto;padding:16px;display:grid;gap:12px}.bar,section,details{background:var(--panel);border:1px solid var(--line);border-radius:9px;min-width:0}.bar{padding:9px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}button,select{font:inherit;background:#1a2938;border:1px solid #3c5369;color:var(--ink);padding:6px 10px;border-radius:5px;cursor:pointer;white-space:nowrap}button:hover,select:hover{border-color:var(--accent)}button:disabled,select:disabled{opacity:.45;cursor:not-allowed}button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}#status{margin-left:auto}.mono{font:12px/1.55 ui-monospace,monospace;overflow-wrap:anywhere}.views{display:grid;grid-template-columns:1fr 1fr;gap:12px}.heading{min-height:53px;padding:10px 13px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line)}h2{font-size:14px;margin:0}.viewport{position:relative;overflow:hidden;background:#0a1119;aspect-ratio:1280/754}.viewport canvas{display:block;width:100%;height:100%;position:absolute;inset:0}.viewport .overlay{pointer-events:none}#world{cursor:grab;touch-action:none}#world:active{cursor:grabbing}#engine{cursor:crosshair;touch-action:none}.sensor-strip{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;border-top:1px solid var(--line);min-height:43px;color:var(--muted)}.sensor-strip strong{color:var(--ink);font-weight:550}.box{border:1px solid var(--line);border-radius:4px;padding:2px 6px}.events{padding:10px 12px;display:grid;gap:7px;grid-template-columns:Auto 1fr;align-items:baseline}.events output{color:var(--accent)}.events ul{grid-column:1/-1;margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px 16px}.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}summary{cursor:pointer;padding:9px 11px;color:var(--muted)}pre{margin:0;padding:9px 11px;max-height:30vh;overflow:auto;border-top:1px solid var(--line);tab-size:2}.bad{color:var(--red)!important}#help{color:var(--muted)}kbd{font:inherit;color:var(--ink)}@media(max-width:870px){.views{grid-template-columns:1fr}.fields{grid-template-columns:1fr}header{padding:12px}}
+</style>
+</head>
+<body>
+<header><strong>D4 Sim Studio <small>v0.2.0</small></strong><span class="mono muted" id="source">엔진 연결 중</span></header>
+<main>
+<div class="bar">
+<button id="play" aria-pressed="false" disabled>연속 진행</button><button id="tick" disabled>+100 ms</button><button id="interact" disabled>상호작용 (F)</button><button id="toggle" disabled>맵 전환 (M)</button>
+<select id="observer" aria-label="엔진 관찰자" disabled><option value="0">탐색 카메라</option><option value="1">전투 카메라</option><option value="2">왕좌 카메라</option></select>
+<button id="reset" disabled>엔진 초기화</button><button id="snapshot" disabled>스냅샷 저장</button><button id="restore" disabled>스냅샷 복원</button><button id="replay" disabled>스냅샷부터 재실행</button>
+<span id="status" class="mono" role="status">연결 중</span>
+</div>
+<div class="views">
+<section>
+<div class="heading"><h2>자유 3D</h2><button id="home">카메라 초기화</button></div>
+<div class="viewport"><canvas id="world" aria-label="자유 시점 3D 지형"></canvas><canvas id="world-overlay" class="overlay" aria-hidden="true"></canvas></div>
+<div class="sensor-strip mono"><span id="position"></span><span id="help">드래그 · 회전 / Shift+드래그 · 이동 / 스크롤 · 줌</span></div>
+</section>
+<section>
+<div class="heading"><h2>엔진 카메라 · 센서</h2><span class="mono" id="uv">UV —</span><span class="muted">좌클릭 이동 · 우클릭 텔레포트</span></div>
+<div class="viewport" id="frame"><canvas id="engine" aria-label="보정된 엔진 프레임"></canvas><canvas id="engine-overlay" class="overlay" aria-hidden="true"></canvas></div>
+<div class="sensor-strip mono"><span id="hud"></span><span id="sensor" class="box"></span><span id="calibration"></span></div>
+</section>
+</div>
+<section class="events mono"><h2>StepReport</h2><output id="event"></output><ul id="log"></ul></section>
+<div class="fields"><details><summary>Action</summary><pre id="action" class="mono"></pre></details><details><summary>TruthState</summary><pre id="truth" class="mono"></pre></details><details><summary>StepReport</summary><pre id="report" class="mono"></pre></details><details><summary>Observation</summary><pre id="observation" class="mono"></pre></details></div>
+</main>
+<script src="studio.js"></script>
+</body>
+</html>

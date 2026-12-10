@@ -122,3 +122,10 @@
    - `d4_sim3d_staging`의 검증 완료 코드를 `/Volumes/Dev/d4ml`로 순차·단건 반영하고, Step A에서 생성된 189타일 실제 CASC 3D 높이장(`blizzard_heightfields_v1.npz`)을 `libd4sim3d`에 직접 로딩해 전수 검증 + `d4ml` 로컬 커밋.
    - `replay_manifest_v3.json` 579개 실게임 리플레이 윈도우에 대해 2D `d4_minisim` vs 3D `d4_sim3d`(`vertical + tb27 + mapScale 2.388`) 충실도(`ADE`/`FDE`/`tp_outcome_agree`) 1:1 대조 실측 및 `calibrate_camera_3d.py` 보완 3건·`test_camera_3d_calibration.py` 완료.
 2. **다음 연구 판단 단계**: 시뮬레이터 3대 검증 기반이 확보되었으므로, 579 리플레이 3D 충실도 확인 후 **고전 알고리즘(결정론 기하·플래너)으로 충분한 하위 문제 vs 신경망(비전·부분관측·전투/복구 정책)이 필요한 하위 문제**를 정량 분리해 다음 실험을 설계한다.
+
+## Studio v0.2.0 · 2026-12-10 UTC
+
+- 분기: `d4-sim-studio-v0.1.0@a9b90b2`. 엔진: 비공개 `moneycode11101-svg/d4ml@87ab397`, `d4_sim3d_calibration_real_v1`.
+- 내장 Mac의 CASC 왕좌 존, 412×412. `--self-test`: 20단계 HTTP/직접 엔진 동일, 전체 ABI 프레임 24회, 8단계 재실행, 532바이트 스냅샷 0비트 차이.
+- Chromium 151.0.7922.34: 프레임 좌클릭 WALK_TARGET 및 우클릭 TP LANDED, 두 단계 해시 일치. 스냅샷 복원·연속 진행 확인.
+- 증거: Mac `~/dev/studio-v02-evidence/{self-test.log,browser.log,studio-v0.2-throne.png}`. 단층 highest 지형; 실게임 성능 또는 모든 존 검증을 뜻하지 않는다.

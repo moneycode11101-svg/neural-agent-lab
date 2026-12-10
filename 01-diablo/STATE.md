@@ -1,5 +1,8 @@
 # Current State — v0.4.0
 
+**Studio v0.2.0 (별도 브랜치, 2026-12-10 UTC)** · [실행·검증](tools/d4-sim-studio/README.md). 실제 왕좌 존을 사용하는 엔진 UI. HTTP와 직접 엔진 20단계 해시 일치, 스냅샷 이후 8단계 재현. 아래 연구 기준선은 이 브랜치의 분기 당시 기록이다.
+
+
 상태: **에이전트 비종속 고충실도·고속 3D 시뮬레이터(`d4_sim3d`) 핵심 구축·검증 완료 (`EXP-008`) · 결정론 플래너 동결(`e0d6ddf`) & 신경망 학습 미착수 · `/Volumes/Dev` 재연결 후 실제 189타일/579리플레이 연동 대기**
 
 - **갱신일 / 작성자**: 2026-12-10 19:02 KST / Antigravity (실게임 캘리브레이션 · Step A CASC 189타일 3D 높이장 · Step B Swift↔C++ 동치성 · Step C `libd4sim3d` + Colab Linux x86_64 크로스 검증 실측 근거 기반)

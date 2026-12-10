@@ -1,18 +1,15 @@
-# D4 Sim Studio · v0.1.1
-Mac의 터미널에서 이 폴더에서 `sh start-studio.sh`를 실행한 뒤 브라우저에서 http://127.0.0.1:48641/ 을 연다. 서버는 터미널에서 Ctrl-C로 종료한다. 접속할 수 있는 주소는 Mac 자체뿐이다.
-- 요구 사항: Xcode Command Line Tools, `/Volumes/Dev/d4ml`의 로컬 C++ 엔진과 CASC heightfield 캐시 및 기존 Python 가상환경. 경로가 다르면 `D4ML_ROOT=/다른/경로 sh start-studio.sh`.
-- 검증: `sh start-studio.sh --self-test`. 엔진 출력 JSON을 Mac에만 저장: `sh start-studio.sh --export ./throne-replay.json`.
-- 기본 맵은 실제 CASC 왕좌 타일이며, 다른 호환 타일은 `--tile 이름`으로 선택한다. 현재 어댑터는 다층(overhang) 타일을 거부하며 NPC, 오브젝트, 문, 나머지 레벨 연결은 다루지 않는다. 갈 수 없는 셀은 별도 색으로 표시한다. 보행 충돌 표시는 엔진 적용 후 위치가 움직이지 않은 경우다.
-- 시작시 제공되는 궤적은 실제 d4_sim3d 엔진이 고정 입력을 실행한 결과다. 게임의 실측 녹화가 아니다. 브라우저의 자유 카메라와 엔진의 텔레포트 카메라는 별개다.
-- 엔진 소스, 빌드 바이너리, 게임 데이터 및 출력 JSON은 이 디렉터리에 포함하지 않는다. 로컬 엔진은 수정하지 않는다.
+# D4 Sim Studio v0.2.0
 
-Space 또는 텔레포트 버튼은 현재 누른 이동키 방향으로 조준한다. 누른 키가 없으면 마지막 이동 방향, 처음에는 +X 방향을 쓴다.
+[http://127.0.0.1:48643](http://127.0.0.1:48643) · Mac 로컬 전용 · 기본 존 `throneOfDestruction`
 
-## 구성
+```sh
+sh start-studio.sh
+sh start-studio.sh --self-test
+```
 
-- `ui/`: 브라우저 3D 뷰어와 조작·재생 UI.
-- `studio.py`: 로컬 HTTP 서버, 지형 메시 변환, 리플레이 생성.
-- `bridge.cpp`: 로컬 C++ 헤드리스 엔진을 호출하는 어댑터.
-- `start-studio.sh`: 맥에서 어댑터를 빌드하고 서버를 실행.
-
-원본 엔진과 게임 데이터는 별도의 로컬 `d4ml` 체크아웃에 남는다. 이 도구는 헤드리스 엔진과 독립이며, [EXP-008](../../experiments/EXP-008-agent-agnostic-sim3d-build-verify.md)의 왕좌 타일 한 곳을 디버깅하는 데 사용한다. 맥에서 이 타일의 실제 엔진으로 보행, 텔레포트 성공·거부, 리셋, HTML/JS 및 API 응답을 확인했다. 여러 타일 연동이나 실게임 녹화 재현 정확도를 검증한 것은 아니다.
+- 엔진: 비공개 `moneycode11101-svg/d4ml`의 `87ab397`. `D4ML_ROOT` 기본값은 `~/dev/d4ml-B`, 파이썬은 `$D4ML_ROOT/.venv/bin/python` 또는 `D4ML_PYTHON`. Python 3.11, NumPy, OpenCV, Pillow와 C++17 컴파일러가 필요하다. 시작 스크립트는 공식 C ABI가 없을 때만 빌드한다.
+- 데이터: `D4ML_DATA` 또는 `--data-root`로 지정. 기본 `~/dev/d4ml-data` 아래의 `cache.noindex/d4_minisim/blizzard_heightfields_v1.npz`, 같은 폴더의 `blizzard_heightfields_v1_manifest.json`, `analysis/d4_sim3d_calibration.json`을 사용한다. 타일·엔진 바이너리·스냅샷은 Git에 넣지 않는다.
+- 좌측: 실제 CASC 왕좌 존의 단층 지형, 플레이어와 카메라 시야. 드래그로 회전, Shift+드래그로 이동, 스크롤로 확대한다. 복층은 데이터의 highest 정책을 따른다. 게임 그래픽이나 몬스터를 재현하지 않는다.
+- 우측: `d4_sim3d_calibration_real_v1` 엔진 프레임. 좌클릭은 보행, 우클릭은 텔레포트이며 좌표를 프레임 UV로 그대로 전달한다. WASD/방향키, F, M, 관찰자 변경, 한 틱, 연속 진행을 지원한다. 표시되는 보행 마스크·탐지·목표·이동량은 Observation에서, 이벤트는 StepReport에서만 온다. 타일에 없는 배우·탐지·목표를 채워 넣지 않는다.
+- 리플레이: 스냅샷을 저장한 뒤 조작하고 **스냅샷부터 재실행**을 누르면 같은 Action을 엔진에 다시 넣어 모든 단계의 64비트 해시를 비교한다. **스냅샷 복원**은 이후 조작 기록을 비운다. 스냅샷과 기록은 서버 메모리에만 있다.
+- 추가 선택: `--zone arreatSummit`, `--zone worldstoneChamber`, `--tile <eligible-name>`, `--seed 7`. 기본 카메라·맵 스케일은 위 네이티브 프리셋 그대로다. 실측 보고서의 추천값은 프리셋을 덮어쓰지 않는다.

@@ -13,3 +13,5 @@
 .material-toggle[hidden],#material-status[hidden]{display:none}
 
 .swatch[data-layer=floor]{background:#716454}#stage{min-height:clamp(360px,57vh,820px)}aside section{padding:10px 13px}.layer{min-height:21px} .picker select{max-width:min(25vw,310px)}
+
+#coverage-filter[hidden]{display:none}@media(min-width:801px){.intro .kicker,.intro h1{white-space:nowrap}}

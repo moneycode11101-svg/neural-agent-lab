@@ -178,9 +178,19 @@ function drawWalk(){
  msg("walkstat",p[stepIndex].tick+" / "+p[p.length-1].tick+"틱 · 추정 포털 접근점"+(walk.reached?" 도착":" 미도달")+" · 포털 작동 "+(walk.exit_activated?"확인":"미확인"))}
 $("walktick").oninput=e=>{cancelAnimationFrame(anim);anim=0;msg("walkplay","경로 재생");stepIndex=Number(e.target.value);render()};
 $("showwalk").onchange=render;$("walkplay").onclick=()=>{if(!walk)return;if(anim){cancelAnimationFrame(anim);anim=0;msg("walkplay","경로 재생");return}if(stepIndex>=walk.positions.length-1)stepIndex=0;const start=performance.now(),base=stepIndex;msg("walkplay","일시정지");const advance=time=>{if(!walk)return;stepIndex=Math.min(walk.positions.length-1,base+Math.floor((time-start)*.12));$("walktick").value=stepIndex;render();if(stepIndex<walk.positions.length-1)anim=requestAnimationFrame(advance);else{anim=0;msg("walkplay","경로 재생")}};anim=requestAnimationFrame(advance)};
+function renderPicker(){
+ const select=$("tiles"), filter=tileVisual?$("coverage").value:"",selection=tileList.filter(t=>!filter||t.visual_status?.startsWith(filter));
+ if(physics||tileVisual)select.replaceChildren();else select.querySelector("optgroup")?.remove();
+ const group=document.createElement("optgroup");group.label="개별 타일 "+fmt(selection.length)+"개 · "+(catalogStats.complete?"검증 목록":"생성 중");
+ for(const t of selection){const o=document.createElement("option");o.value=String(t.id);o.textContent=(physics?"":t.visual_status?.startsWith("source")?"원본 일부 · ":t.visual_status?"추정 · ":t.visual?"외형 · ":"지형 · ")+t.name+" · "+t.id;group.append(o)}
+ select.append(group);if(!selection.some(x=>String(x.id)===tileId)&&(physics||tileVisual))tileId=String(selection[0]?.id??"");
+ select.value=tileId;select.disabled=!selection.length&&(physics||tileVisual);
+}
 async function populate(){
- try{const r=await fetch(physics?"/api/physics":"/api/tiles");const j=await r.json();catalogStats=j;tileList=j.tiles||[];const select=$("tiles"),group=document.createElement("optgroup");if(physics||tileVisual)select.replaceChildren();group.label="개별 타일 "+fmt(tileList.length)+"개 · "+(j.complete?"검증 목록":"생성 중");
- for(const t of tileList){const o=document.createElement("option");o.value=String(t.id);o.textContent=(physics?"":t.visual_status?.startsWith("source")?"원본 일부 · ":t.visual_status?"추정 · ":t.visual?"외형 · ":"지형 · ")+t.name+" · "+t.id;group.append(o)}select.append(group);select.value=tileId;select.onchange=async()=>{tileId=select.value;select.disabled=true;try{await load()}finally{select.disabled=false}}}catch(e){console.warn("tile index unavailable")}
+ try{const r=await fetch(physics?"/api/physics":"/api/tiles");const j=await r.json();catalogStats=j;tileList=j.tiles||[];const select=$("tiles");renderPicker();
+ select.onchange=async()=>{tileId=select.value;select.disabled=true;try{await load()}finally{select.disabled=false}};
+ if(tileVisual){$("coverage-filter").hidden=false;$("coverage").onchange=async()=>{const before=tileId;renderPicker();if(tileId&&before!==tileId)await load()}};
+ }catch(e){console.warn("tile index unavailable")}
 }
 new ResizeObserver(render).observe($("stage"));
 if(physics){$("switchview").href="/";msg("switchview","왕좌 시각 Studio");$("material").closest("label").hidden=true;$("material-status").hidden=true;msg("title","185타일 물리 검사");populate().then(load)}else if(tileVisual){$("switchvisual").href="/";msg("switchvisual","왕좌 Studio");populate().then(load)}else{load();populate()}

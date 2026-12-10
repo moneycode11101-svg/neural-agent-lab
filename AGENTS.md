@@ -7,3 +7,4 @@
 - Use explicit evidence; mark missing information as unknown. Preserve failed runs. Do not claim success without measurements.
 - Keep private credentials, raw personal data, proprietary game assets and unreviewed code out of the lab. Review licensing and publication scope before adding code or making the repository public.
 - This lab is a learning record, not a claim of novel research. Record the version of major decisions and artifacts (v0.1.0 draft; v1.0.0 first accepted version).
+- 연산 자리: 외장 SSD `/Volumes/Dev`는 보관만 한다(집중·병렬 I/O 때 macOS가 강제로 떼어 낸다, 2026-12-10 두 번). 빌드·학습·대량 재생·병렬 워커는 자체 클라우드 VM이나 Colab에서 GitHub `main`을 받아 돌리고, 맥에서 해야 하면 내장 디스크에 clone해서 한다. 결과만 `/Volumes/Dev`에 한 건씩 순서대로 반영한다.

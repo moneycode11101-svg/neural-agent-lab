@@ -4,6 +4,7 @@ const colors={collision:'#ffd272',teleport_ok:'#b89afa',teleport_blocked:'#ff7d8
 const names={collision:'이동 제한',teleport_ok:'텔레포트 성공',teleport_blocked:'텔레포트 실패'};
 let scene=null, live=false, pose=null, path=[], cursor=0, clock=0, speed=1, playing=false, prev=0, dirty=true, busy=false, epoch=0;
 let orbit={yaw:-.8,pitch:.67,zoom:1}, drag=null, keys=new Set(), lastStep=0;
+let lastAim=[1,0];
 const terrainWorld=document.createElement('canvas'),terrainMap=document.createElement('canvas');let terrainKey='',mapKey='';
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const validPoint=p=>p&&['x','y','z','t'].every(k=>Number.isFinite(p[k]));
@@ -30,6 +31,7 @@ function install(d,mode){
     const col=blocked?[49,38,50]:[24+27*k,54+47*k,69+44*k];
     return {a,fill:'rgb('+col.map(x=>Math.round(x*(.7+.46*light))).join(',')+')',blocked};
   });
+  lastAim=[1,0];keys.clear();
   epoch++;scene={v,surface,frames,lo,hi,center,span,s,camera:d.camera}; live=mode==='live'&&d.controls===true;
   pose=frames[0]??d.pose??null;path=pose?[pose]:[];cursor=0;clock=frames[0]?.t??pose?.t??0;
   playing=false;orbit={yaw:-.8,pitch:.67,zoom:1};el('empty').hidden=true;
@@ -78,6 +80,18 @@ function paint(){
   el('eventLog').replaceChildren(...path.filter(p=>names[p.event]).slice(-6).reverse().map(p=>{const li=document.createElement('li');li.textContent=p.t.toFixed(2)+'s · '+names[p.event];li.style.color=colors[p.event];return li;}));
 }
 function seek(i){cursor=i;pose=scene.frames[i];path=scene.frames.slice(Math.max(0,i-1999),i+1);el('seek').value=i;dirty=true;}
+function movementDirection(){
+  return [
+    Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),
+    Number(keys.has('w')||keys.has('arrowup'))-Number(keys.has('s')||keys.has('arrowdown'))
+  ];
+}
+function teleport(){
+  const current=movementDirection();
+  if(current[0]||current[1])lastAim=current;
+  const [x,y]=lastAim,k=.5/Math.hypot(x,y);
+  return step(x*k,y*k,true);
+}
 function advance(ms){
   if(playing&&scene){const f=scene.frames;clock+=Math.min(.25,(ms-prev)/1000)*speed;
     let a=cursor,b=f.length-1;
@@ -86,9 +100,8 @@ function advance(ms){
   }
   prev=ms;
   if(live&&!playing&&ms-lastStep>85){
-    const dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
-    const dy=Number(keys.has('w')||keys.has('arrowup'))-Number(keys.has('s')||keys.has('arrowdown'));
-    if(dx||dy){lastStep=ms;step(dx,dy,false);}
+    const [dx,dy]=movementDirection();
+    if(dx||dy){lastAim=[dx,dy];lastStep=ms;step(dx,dy,false);}
   }
   if(dirty){paint();dirty=false;}requestAnimationFrame(advance);
 }
@@ -102,8 +115,8 @@ async function step(x,y,teleport){
     el('status').textContent='실제 엔진으로 직접 조작';dirty=true;
   }catch(err){if(epoch===e)el('status').textContent=err.message;}finally{busy=false;}
 }
-el('reset').onclick=async()=>{if(!live||busy)return;busy=true;const e=epoch;try{const ans=await rpc('/api/reset',{});if(e!==epoch)return;if(!validPoint(ans.pose))throw Error('리셋 포즈 응답 오류');playing=false;el('play').textContent='재생';pose=ans.pose;path=[pose];dirty=true;}catch(err){if(e===epoch)el('status').textContent=err.message;}finally{busy=false;}};
-el('tele').onclick=()=>step(0,0,true);
+el('reset').onclick=async()=>{if(!live||busy)return;busy=true;const e=epoch;try{const ans=await rpc('/api/reset',{});if(e!==epoch)return;if(!validPoint(ans.pose))throw Error('리셋 포즈 응답 오류');playing=false;el('play').textContent='재생';pose=ans.pose;path=[pose];lastAim=[1,0];keys.clear();dirty=true;}catch(err){if(e===epoch)el('status').textContent=err.message;}finally{busy=false;}};
+el('tele').onclick=teleport;
 el('play').onclick=()=>{if(!scene||scene.frames.length<2)return;if(!playing){if(cursor===scene.frames.length-1)seek(0);clock=scene.frames[cursor].t;}playing=!playing;el('play').textContent=playing?'일시정지':'재생';};
 el('seek').oninput=e=>{if(!scene)return;seek(Number(e.target.value));clock=pose.t;};
 document.querySelectorAll('[data-speed]').forEach(b=>b.onclick=()=>{speed=Number(b.dataset.speed);document.querySelectorAll('[data-speed]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
@@ -113,7 +126,7 @@ world.onpointerdown=e=>{drag=[e.clientX,e.clientY];world.setPointerCapture(e.poi
 world.onpointermove=e=>{if(!drag)return;orbit.yaw+=(e.clientX-drag[0])*.008;orbit.pitch=clamp(orbit.pitch+(e.clientY-drag[1])*.008,.14,1.48);drag=[e.clientX,e.clientY];dirty=true;};
 world.onpointerup=world.onpointercancel=()=>{drag=null;};
 world.addEventListener('wheel',e=>{e.preventDefault();orbit.zoom=clamp(orbit.zoom*Math.exp(-e.deltaY*.001),.45,3.2);dirty=true;},{passive:false});
-window.addEventListener('keydown',e=>{if(!live||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k===' '){if(e.target.tagName==='BUTTON')return;e.preventDefault();if(!e.repeat)step(0,0,true);}else if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){e.preventDefault();keys.add(k);}});
+window.addEventListener('keydown',e=>{if(!live||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k===' '){if(e.target.tagName==='BUTTON')return;e.preventDefault();if(!e.repeat)teleport();}else if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){e.preventDefault();keys.add(k);}});
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>keys.clear());window.addEventListener('resize',()=>{dirty=true;});
 if(location.protocol!=='file:') rpc('/api/bootstrap').then(d=>{if(!scene)install(d,'live');}).catch(e=>{if(!scene)el('status').textContent='엔진 미연결 · '+e.message;});
 requestAnimationFrame(advance);

@@ -1,0 +1,8 @@
+# Localization interface, not SLAM
+
+Use existing 579 manifest windows (3 train and 2 holdout capture sessions). Keep screen pixel observations, input timestamps, camera metadata, verified tile IDs, and independent world position distinct. The schema lacks trusted live placement, calibrated per-frame camera state and independent XYZ, so existing paired 3D count remains zero.
+
+1. Record `capture_id`, frame and video PTS, linked input timestamp, viewport/video crop, known camera/observer/zoom changes; absent values are null. Treat transformed screenshot coordinates as pixels, not WU.
+2. Load one local template with `localization_template.py`: tile SNO, build, canonical extent and axes, walk mask, floor, overhang, capped square clearance. Position convention: cell centres at x+0.5,y+0.5; clockwise turn in a continuous rectangle and then translation; inverse first subtract placement, then reverse rotation. Run exported template smoke check before constructing hypotheses. Real-world asset affinity still needs independent evidence.
+3. Future validation: fit candidate SNO, 90° hypotheses, and local pose only using named 2D↔3D landmarks or a calibrated screen mask from existing fit frames. Compare alternatives and score separate held-out footage; refuse casts through unobserved cells rather than labeling them walls. Render template into the same observer model (existing native camera projection / D4CameraHomography) and compare the generated mask to visible/chosen support, not output to itself. Record exact observer model, offset and units.
+4. Treat source eligibility/occlusion/overlay holes as separate masks. No new pose labels, no map stitching or SLAM. Public tree includes code + format, not source-grid or recordings.

@@ -1,0 +1,3 @@
+holdout,first,last,floors,excluded_from_tuning
+phase1,3400,3599,1+3,true
+phase2,5000,5199,1+3,true

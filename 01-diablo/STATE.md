@@ -1,5 +1,7 @@
 # Current State — v0.10.4 (EXP-012 등록 전 감사)
 
+**EXP-014 실험 브랜치:** [같은 맵 WALK 원인 진단](experiments/EXP-014-native-walk-diagnostics.md). 모든 14개 이전 실패 재현, 새 200시드씩 개선 WALK 186/200·193/200으로 목표 미달. 이전 생성기·정합 상태는 그대로다.
+
 **EXP-013 실험 브랜치:** [가변 크기 타일과 Studio](experiments/EXP-013-baal-multisize-studio.md). 층별 1,000개 생성과 네이티브 진입·1틱 확인. 별도 100개씩의 WALK는 91/100 및 99/100; 실게임 정합과 충돌은 미검증.
 
 **실험 브랜치 후속:** [1·3층 CASC 랜덤맵 프로토타입](experiments/EXP-012-baal-random-floor1-floor3-prototype.md). 층별 시드 1,000개에서 연결 및 네이티브 초기화·1틱을 확인했다. 실게임 고충실도는 미검증이며 기존 왕좌 정합 감사의 판단을 바꾸지 않는다.

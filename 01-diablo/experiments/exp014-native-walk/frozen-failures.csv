@@ -1,0 +1,15 @@
+version,floor,seed,scene_hash,baseline_pass,modified_pass,tp_pass,contact_type,cell_x,cell_y,tile_internal,native_surface,attempted_seams,walked_seams,stuck_s,original_contacts,modified_contacts,rejected_candidate_contacts,mode
+12,1,14,dcc2d67e76ede76d,0,0,0,overhang_support,55,137,1,0,1,1,1.08,25,25,146,0
+12,1,16,ecd9477d93b3249,0,0,0,slope_gradient,40,143,1,0,1,1,1.215,28,28,154,0
+12,1,1014,71ed7ea4437830b4,0,0,0,overhang_support,72,22,1,0,6,6,1.08,25,25,146,0
+12,1,1015,7954dc2dee7d6585,0,0,0,overhang_support,9,72,1,0,6,6,1.08,25,25,146,0
+13,1,2002,eb3bae143a4ff628,0,0,0,slope_gradient,120,77,1,0,6,6,1.08,25,25,73,0
+13,1,2004,76369d41ec43baa4,0,0,0,slope_gradient,25,24,1,0,5,5,0,28,28,154,0
+13,1,2005,a3b05d87f0effa36,0,0,0,slope_gradient,18,13,1,0,6,6,1.08,25,25,73,0
+13,1,2021,3653ff9ac8bc2f2b,0,0,0,slope_gradient,49,22,1,0,6,6,1.08,25,25,255,0
+13,1,2028,4db7354e39690d36,0,0,0,slope_gradient,137,53,1,0,5,5,1.215,28,28,154,0
+13,1,2061,93fe2ed770d63af4,0,0,0,slope_gradient,114,84,1,0,6,6,1.08,25,25,73,0
+13,1,2081,31a9a615f1abe756,0,0,0,slope_gradient,109,23,1,0,6,6,1.08,25,28,149,0
+13,1,2090,dc8c71adf7692266,0,0,0,slope_gradient,54,114,1,0,7,7,1.08,25,25,73,0
+13,1,2098,d74e46049a2a4d64,0,0,0,overhang_support,104,57,1,0,2,2,1.08,25,25,146,0
+13,3,2082,ee0ece2064bc123,0,0,0,overhang_support,17,45,1,0,7,7,1.08,25,25,200,0

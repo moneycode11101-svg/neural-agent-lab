@@ -1,0 +1,75 @@
+--- a/01-diablo/tools/d4-sim-studio/studio.py
++++ b/01-diablo/tools/d4-sim-studio/studio.py
+@@ -1,4 +1,4 @@
+-import argparse, ctypes as c, functools, json, math
++import argparse, ctypes as c, functools, json, math, subprocess
+ from http.server import SimpleHTTPRequestHandler, HTTPServer
+ from pathlib import Path
+ import numpy as np
+@@ -10,6 +10,8 @@
+ p.add_argument('--tile',default='Triad_B_ThroneRoom_N02_E03_DGN')
+ p.add_argument('--ui-dir',type=Path)
+ p.add_argument('--self-test',action='store_true')
++p.add_argument('--walk-debug-bin',type=Path)
++p.add_argument('--walk-debug-exp012-pack',type=Path)
+ p.add_argument('--exp013-lib',type=Path)
+ p.add_argument('--exp013-pack',type=Path)
+ p.add_argument('--export',type=Path,help='write actual simulated replay JSON locally, then exit')
+@@ -20,6 +22,8 @@
+     from exp013_adapter import Exp013
+     random_engine=Exp013(a.exp013_lib,a.exp013_pack)
+ random_live=False
++walk_debug_enabled=bool(a.walk_debug_bin and a.walk_debug_exp012_pack and a.exp013_pack)
++walk_debug_cases={(12,1,k) for k in (14,16,1014,1015)}|{(13,1,k) for k in (2002,2004,2005,2021,2028,2061,2081,2090,2098)}|{(13,3,2082)}
+ if a.ui_dir and not (a.ui_dir/'index.html').is_file(): p.error('--ui-dir must contain index.html')
+ manifest,tiles=load_heightfield_dataset()
+ tile=tiles.get(a.tile)
+@@ -94,11 +98,12 @@
+             if not (self.path in ('/','/index.html') and self.headers.get('Sec-Fetch-Dest')=='document'
+                     and self.headers.get('Origin') is None and host in (f'127.0.0.1:{port}',f'localhost:{port}')):
+                 return self.send_json(403,{'error':'local requests only'})
++        if self.path=='/api/walk-debug-ready':return self.send_json(200,{'available':walk_debug_enabled})
+         if self.path=='/api/bootstrap':
+             if random_live:
+                 return self.send_json(200,dict(random_engine.snapshot,pose=random_engine.pose(),exp013=True))
+             return self.send_json(200,self.fixed())
+-        if a.ui_dir and self.path in ('/','/index.html','/studio.js'):
++        if a.ui_dir and self.path in ('/','/index.html','/studio.js','/walk-debug.js'):
+             if self.path=='/': self.path='/index.html'
+             return super().do_GET()
+         return self.send_json(404,{'error':'not found'})
+@@ -106,7 +111,7 @@
+     def do_POST(self):
+         global random_live
+         if not self.allowed(True): return self.send_json(403,{'error':'local requests only'})
+-        if self.path not in ('/api/step','/api/reset','/api/generate','/api/fixed'): return self.send_json(404,{'error':'not found'})
++        if self.path not in ('/api/step','/api/reset','/api/generate','/api/fixed','/api/walk-debug'): return self.send_json(404,{'error':'not found'})
+         if self.headers.get_content_type()!='application/json':
+             return self.send_json(415,{'error':'JSON required'})
+         try:
+@@ -114,6 +119,15 @@
+             if not 1<=length<=1024: raise ValueError()
+             obj=json.loads(self.rfile.read(length))
+             if not isinstance(obj,dict): raise ValueError()
++            if self.path=='/api/walk-debug':
++                if not walk_debug_enabled:return self.send_json(409,{'error':'diagnostic not configured'})
++                case=(obj.get('version'),obj.get('floor'),obj.get('seed'))
++                if not all(type(x)==int for x in case) or case not in walk_debug_cases:raise ValueError()
++                try:
++                    result=subprocess.run([str(a.walk_debug_bin),str(a.walk_debug_exp012_pack),str(a.exp013_pack),'dump',*map(str,case)],capture_output=True,timeout=30,check=True)
++                    if len(result.stdout)>2_000_000:raise ValueError()
++                    return self.send_json(200,json.loads(result.stdout))
++                except (subprocess.SubprocessError,OSError):return self.send_json(422,{'error':'native diagnostic failed'})
+             if self.path=='/api/generate':
+                 if not random_engine:return self.send_json(409,{'error':'EXP-013 not configured'})
+                 floor=obj.get('floor'); seed=obj.get('seed')
+--- a/01-diablo/tools/d4-sim-studio/ui/index.html
++++ b/01-diablo/tools/d4-sim-studio/ui/index.html
+@@ -9,5 +9,5 @@
+ <div class="bar"><button id="play" disabled>재생</button><button data-speed="1" aria-pressed="true">1×</button><button data-speed="10" aria-pressed="false">10×</button><button data-speed="100" aria-pressed="false">100×</button><input id="seek" aria-label="리플레이 시점" type="range" min="0" max="0" value="0" disabled><span class="mono" id="time">0.00 s</span><button id="home">카메라 초기화</button><label class="file">JSON 열기<input id="open" type="file" accept=".json,application/json"></label></div></section>
+ <aside><div class="panel" id="exp013" hidden><h2>EXP-013 · 랜덤맵</h2><label>층 <select id="floor"><option value="1">1층 · 고대인의 길</option><option value="3">3층 · 세계석 성채</option></select></label><p><label>시드 <input id="seed" inputmode="numeric" maxlength="20" size="12" value="7"></label></p><button id="regen">랜덤맵 생성</button> <button id="fixed">고정맵 복귀</button><p id="topology"></p><label><input id="overlay" type="checkbox" checked> 타일 경계 / 연결 소켓</label><p>밝은 초록: 입구 · 주황: 출구 · 하늘색 선: 연결 성공</p></div><div class="panel"><h2>2D NavMesh · XY</h2><canvas id="map" aria-label="지형 미니맵"></canvas></div>
+ <div class="panel"><h2>엔진 이벤트</h2><div class="line"><i class="dot" style="background:#56e1bf"></i>이동 궤적</div><div class="line"><i class="dot" style="background:#ffd272"></i>이동 제한 감지</div><div class="line"><i class="dot" style="background:#b89afa"></i>텔레포트 성공</div><div class="line"><i class="dot" style="background:#ff7d87"></i>텔레포트 실패</div><ul id="eventLog" class="mono"></ul></div>
+-<div class="panel"><h2>조작</h2><p>드래그: 회전 · 스크롤: 줌</p><p>WASD / 방향키: 이동 · Space: 텔레포트</p><p id="status" role="status">엔진 미연결</p><div class="liveActions"><button id="walk" disabled>걷기 →</button><button id="tele" disabled>텔레포트</button><button id="reset" disabled>엔진 리셋</button></div></div></aside></main>
+-<script src="studio.js"></script></html>
++<div class="panel"><h2>조작</h2><p>드래그: 회전 · 스크롤: 줌</p><p>WASD / 방향키: 이동 · Space: 텔레포트</p><p id="status" role="status">엔진 미연결</p><div class="liveActions"><button id="walk" disabled>걷기 →</button><button id="tele" disabled>텔레포트</button><button id="reset" disabled>엔진 리셋</button></div></div></aside><section class="panel" style="grid-column:1/-1" id="walkDebug" hidden><h2>EXP-014 · 같은 맵 보행 진단</h2><div class="liveActions"><label>실패 시드 <select id="walkDebugSeed"><option value="12-1-14">EXP-012 · 1층 · 14</option><option value="12-1-16">EXP-012 · 1층 · 16</option><option value="12-1-1014">EXP-012 · 1층 · 1014</option><option value="12-1-1015">EXP-012 · 1층 · 1015</option><option value="13-1-2002">EXP-013 · 1층 · 2002</option><option value="13-1-2004">EXP-013 · 1층 · 2004</option><option value="13-1-2005">EXP-013 · 1층 · 2005</option><option value="13-1-2021">EXP-013 · 1층 · 2021</option><option value="13-1-2028">EXP-013 · 1층 · 2028</option><option value="13-1-2061">EXP-013 · 1층 · 2061</option><option value="13-1-2081">EXP-013 · 1층 · 2081</option><option value="13-1-2090">EXP-013 · 1층 · 2090</option><option value="13-1-2098">EXP-013 · 1층 · 2098</option><option value="13-3-2082">EXP-013 · 3층 · 2082</option></select></label><button id="walkDebugLoad">실패 재생</button><label>경로 <select id="walkDebugMode"><option value="base">기준 WALK</option><option value="modified">개선 WALK</option><option value="teleport">텔레포트만</option></select></label><label>지형 <select id="walkDebugLayer"><option value="clearance">C-space 거리</option><option value="height">높이</option><option value="slope">경사</option><option value="overhang">오버행</option></select></label><label><input id="walkDebugSeams" type="checkbox" checked> 발판 경계 교차</label></div><p id="walkDebugStatus" role="status">동일 맵의 기준·개선 후보를 비교합니다.</p><p id="walkDebugResult">점선: 계획 경로 · 초록: 실제 궤적 · 빨강: 정지 · 보라: 첫 접촉 중심</p><canvas id="walkDebugCanvas" aria-label="실제 궤적·접촉·여유거리 지도" style="width:100%;height:510px"></canvas></section></main>
++<script src="studio.js"></script><script src="walk-debug.js"></script></html>

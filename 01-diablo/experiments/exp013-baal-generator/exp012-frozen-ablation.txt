@@ -1,0 +1,49 @@
+MODE baseline
+FAIL floor=1 seed=14 last=21974 next=21975 targetx=55.5 targety=137.5 seenx=55 seeny=137.5 surface=0 seam=0 collided=1
+FAIL floor=1 seed=16 last=22920 next=22760 targetx=40.5 targety=142.5 seenx=40.4663 seeny=143.466 surface=0 seam=0 collided=1
+first_seed=0 floor=1 weighted_path_tracking=18/20 collision_stops=2 other_deviation_or_error=0 reset_failed=0 seams_reached=146/146
+FAIL floor=1 seed=1014 last=3593 next=3592 targetx=72.5 targety=22.5 seenx=73 seeny=22.5 surface=0 seam=0 collided=1
+FAIL floor=1 seed=1015 last=11689 next=11529 targetx=9.5 targety=72.5 seenx=9.5 seeny=73 surface=0 seam=0 collided=1
+first_seed=1000 floor=1 weighted_path_tracking=18/20 collision_stops=2 other_deviation_or_error=0 reset_failed=0 seams_reached=156/156
+MODE radius
+FAIL floor=1 seed=14 last=21974 next=21975 targetx=55.5 targety=137.5 seenx=55 seeny=137.5 surface=0 seam=0 collided=1
+FAIL floor=1 seed=16 last=22920 next=22760 targetx=40.5 targety=142.5 seenx=40.4663 seeny=143.466 surface=0 seam=0 collided=1
+first_seed=0 floor=1 weighted_path_tracking=18/20 collision_stops=2 other_deviation_or_error=0 reset_failed=0 seams_reached=146/146
+FAIL floor=1 seed=1014 last=3593 next=3592 targetx=72.5 targety=22.5 seenx=73 seeny=22.5 surface=0 seam=0 collided=1
+FAIL floor=1 seed=1015 last=11689 next=11529 targetx=9.5 targety=72.5 seenx=9.5 seeny=73 surface=0 seam=0 collided=1
+first_seed=1000 floor=1 weighted_path_tracking=18/20 collision_stops=2 other_deviation_or_error=0 reset_failed=0 seams_reached=156/156
+MODE slope
+FAIL floor=1 seed=14 last=21974 next=21975 targetx=55.5 targety=137.5 seenx=55 seeny=137.5 surface=0 seam=0 collided=1
+FAIL floor=1 seed=16 last=22761 next=22762 targetx=42.5 targety=142.5 seenx=41.9704 seeny=142.5 surface=2 seam=0 collided=1
+first_seed=0 floor=1 weighted_path_tracking=18/20 collision_stops=2 other_deviation_or_error=0 reset_failed=0 seams_reached=146/146
+FAIL floor=1 seed=1014 last=3593 next=3592 targetx=72.5 targety=22.5 seenx=73 seeny=22.5 surface=0 seam=0 collided=1
+FAIL floor=1 seed=1015 last=11689 next=11529 targetx=9.5 targety=72.5 seenx=9.5 seeny=73 surface=0 seam=0 collided=1
+first_seed=1000 floor=1 weighted_path_tracking=18/20 collision_stops=2 other_deviation_or_error=0 reset_failed=0 seams_reached=156/156
+MODE step
+FAIL floor=1 seed=14 last=22136 next=22296 targetx=56.5 targety=139.5 seenx=56.5 seeny=139 surface=2 seam=0 collided=1
+FAIL floor=1 seed=16 last=22920 next=22760 targetx=40.5 targety=142.5 seenx=40.4663 seeny=143.466 surface=0 seam=0 collided=1
+first_seed=0 floor=1 weighted_path_tracking=18/20 collision_stops=2 other_deviation_or_error=0 reset_failed=0 seams_reached=146/146
+FAIL floor=1 seed=1014 last=3431 next=3271 targetx=71.5 targety=20.5 seenx=71.5 seeny=21 surface=2 seam=0 collided=1
+FAIL floor=1 seed=1015 last=11370 next=11371 targetx=11.5 targety=71.5 seenx=11 seeny=71.5 surface=2 seam=0 collided=1
+first_seed=1000 floor=1 weighted_path_tracking=18/20 collision_stops=2 other_deviation_or_error=0 reset_failed=0 seams_reached=156/156
+MODE layers
+FAIL floor=1 seed=14 last=21976 next=22136 targetx=56.5 targety=138.5 seenx=56.4998 seeny=138 surface=0 seam=0 collided=1
+FAIL floor=1 seed=16 last=22920 next=22760 targetx=40.5 targety=142.5 seenx=40.4663 seeny=143.466 surface=0 seam=0 collided=1
+first_seed=0 floor=1 weighted_path_tracking=18/20 collision_stops=2 other_deviation_or_error=0 reset_failed=0 seams_reached=146/146
+FAIL floor=1 seed=1014 last=3591 next=3431 targetx=71.5 targety=21.5 seenx=71.5002 seeny=22 surface=0 seam=0 collided=1
+FAIL floor=1 seed=1015 last=11369 next=11370 targetx=10.5 targety=71.5 seenx=10 seeny=71.5003 surface=0 seam=0 collided=1
+first_seed=1000 floor=1 weighted_path_tracking=18/20 collision_stops=2 other_deviation_or_error=0 reset_failed=0 seams_reached=156/156
+MODE actors
+FAIL floor=1 seed=14 last=21974 next=21975 targetx=55.5 targety=137.5 seenx=55 seeny=137.5 surface=0 seam=0 collided=1
+FAIL floor=1 seed=16 last=22920 next=22760 targetx=40.5 targety=142.5 seenx=40.4663 seeny=143.466 surface=0 seam=0 collided=1
+first_seed=0 floor=1 weighted_path_tracking=18/20 collision_stops=2 other_deviation_or_error=0 reset_failed=0 seams_reached=146/146
+FAIL floor=1 seed=1014 last=3593 next=3592 targetx=72.5 targety=22.5 seenx=73 seeny=22.5 surface=0 seam=0 collided=1
+FAIL floor=1 seed=1015 last=11689 next=11529 targetx=9.5 targety=72.5 seenx=9.5 seeny=73 surface=0 seam=0 collided=1
+first_seed=1000 floor=1 weighted_path_tracking=18/20 collision_stops=2 other_deviation_or_error=0 reset_failed=0 seams_reached=156/156
+MODE flat
+FAIL floor=1 seed=14 last=21974 next=21975 targetx=55.5 targety=137.5 seenx=55 seeny=137.5 surface=0 seam=0 collided=1
+FAIL floor=1 seed=16 last=23751 next=23911 targetx=71.5 targety=149.5 seenx=71.5 seeny=149 surface=0 seam=0 collided=1
+first_seed=0 floor=1 weighted_path_tracking=18/20 collision_stops=2 other_deviation_or_error=0 reset_failed=0 seams_reached=147/147
+FAIL floor=1 seed=1014 last=3593 next=3592 targetx=72.5 targety=22.5 seenx=73 seeny=22.5 surface=0 seam=0 collided=1
+FAIL floor=1 seed=1015 last=11689 next=11529 targetx=9.5 targety=72.5 seenx=9.5 seeny=73 surface=0 seam=0 collided=1
+first_seed=1000 floor=1 weighted_path_tracking=18/20 collision_stops=2 other_deviation_or_error=0 reset_failed=0 seams_reached=156/156

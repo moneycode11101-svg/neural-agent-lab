@@ -1,5 +1,7 @@
 # Current State — v0.10.4 (EXP-012 등록 전 감사)
 
+**EXP-013 실험 브랜치:** [가변 크기 타일과 Studio](experiments/EXP-013-baal-multisize-studio.md). 층별 1,000개 생성과 네이티브 진입·1틱 확인. 별도 100개씩의 WALK는 91/100 및 99/100; 실게임 정합과 충돌은 미검증.
+
 **실험 브랜치 후속:** [1·3층 CASC 랜덤맵 프로토타입](experiments/EXP-012-baal-random-floor1-floor3-prototype.md). 층별 시드 1,000개에서 연결 및 네이티브 초기화·1틱을 확인했다. 실게임 고충실도는 미검증이며 기존 왕좌 정합 감사의 판단을 바꾸지 않는다.
 
 [EXP-012](experiments/EXP-012-throne-registration-audit.md): 기존 579창에서 왕좌 확인 0, 3D 짝 0인 제외 코드를 진단했다. 지정 Mac 오프라인으로 N03 새 실측은 0회. 후보와 계측 기준은 기록했으나, 독립 위치/카메라/입력 증거와 실제 타일 인접 규칙이 없으므로 EXP-013 No-Go.

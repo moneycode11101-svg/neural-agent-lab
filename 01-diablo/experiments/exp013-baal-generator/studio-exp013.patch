@@ -1,0 +1,146 @@
+diff --git a/01-diablo/tools/d4-sim-studio/studio.py b/01-diablo/tools/d4-sim-studio/studio.py
+index 3c4cfc2..68e6dd5 100644
+--- a/01-diablo/tools/d4-sim-studio/studio.py
++++ b/01-diablo/tools/d4-sim-studio/studio.py
+@@ -10,8 +10,16 @@ p.add_argument('--port',type=int,default=48641)
+ p.add_argument('--tile',default='Triad_B_ThroneRoom_N02_E03_DGN')
+ p.add_argument('--ui-dir',type=Path)
+ p.add_argument('--self-test',action='store_true')
++p.add_argument('--exp013-lib',type=Path)
++p.add_argument('--exp013-pack',type=Path)
+ p.add_argument('--export',type=Path,help='write actual simulated replay JSON locally, then exit')
+ a=p.parse_args()
++if bool(a.exp013_lib)!=bool(a.exp013_pack):p.error('--exp013-lib and --exp013-pack must be supplied together')
++random_engine=None
++if a.exp013_lib:
++    from exp013_adapter import Exp013
++    random_engine=Exp013(a.exp013_lib,a.exp013_pack)
++random_live=False
+ if a.ui_dir and not (a.ui_dir/'index.html').is_file(): p.error('--ui-dir must contain index.html')
+ manifest,tiles=load_heightfield_dataset()
+ tile=tiles.get(a.tile)
+@@ -76,18 +84,29 @@ class Handler(SimpleHTTPRequestHandler):
+         if host not in (f'127.0.0.1:{port}',f'localhost:{port}'): return False
+         origin=self.headers.get('Origin')
+         return origin in (None,f'http://{host}') and self.headers.get('Sec-Fetch-Site') not in ('cross-site','same-site')
++    def fixed(self):
++        return dict(source=source,mesh=mesh,frames=frames,pose=pose(),controls=True,exp013=bool(random_engine))
+     def do_GET(self):
+-        if not self.allowed(): return self.send_json(403,{'error':'local requests only'})
++        port=self.server.server_port
++        if not self.allowed():
++            # Browser navigation to the static shell is safe; API reads/writes retain same-origin.
++            host=self.headers.get('Host')
++            if not (self.path in ('/','/index.html') and self.headers.get('Sec-Fetch-Dest')=='document'
++                    and self.headers.get('Origin') is None and host in (f'127.0.0.1:{port}',f'localhost:{port}')):
++                return self.send_json(403,{'error':'local requests only'})
+         if self.path=='/api/bootstrap':
+-            return self.send_json(200,dict(source=source,mesh=mesh,frames=frames,pose=pose(),controls=True))
++            if random_live:
++                return self.send_json(200,dict(random_engine.snapshot,pose=random_engine.pose(),exp013=True))
++            return self.send_json(200,self.fixed())
+         if a.ui_dir and self.path in ('/','/index.html','/studio.js'):
+             if self.path=='/': self.path='/index.html'
+             return super().do_GET()
+         return self.send_json(404,{'error':'not found'})
+     def do_HEAD(self): self.send_error(405)
+     def do_POST(self):
++        global random_live
+         if not self.allowed(True): return self.send_json(403,{'error':'local requests only'})
+-        if self.path not in ('/api/step','/api/reset'): return self.send_json(404,{'error':'not found'})
++        if self.path not in ('/api/step','/api/reset','/api/generate','/api/fixed'): return self.send_json(404,{'error':'not found'})
+         if self.headers.get_content_type()!='application/json':
+             return self.send_json(415,{'error':'JSON required'})
+         try:
+@@ -95,12 +114,23 @@ class Handler(SimpleHTTPRequestHandler):
+             if not 1<=length<=1024: raise ValueError()
+             obj=json.loads(self.rfile.read(length))
+             if not isinstance(obj,dict): raise ValueError()
++            if self.path=='/api/generate':
++                if not random_engine:return self.send_json(409,{'error':'EXP-013 not configured'})
++                floor=obj.get('floor'); seed=obj.get('seed')
++                if type(floor)!=int or floor not in (1,3) or not isinstance(seed,str) or not seed.isascii() or not seed.isdigit() or len(seed)>20 or int(seed)>2**64-1:raise ValueError()
++                data=random_engine.generate(floor,int(seed)); random_live=True
++                return self.send_json(200,dict(data,exp013=True))
++            if self.path=='/api/fixed':
++                random_live=False; lib.studio_reset(sim)
++                return self.send_json(200,self.fixed())
+             if self.path=='/api/reset':
++                if random_live:return self.send_json(200,{'pose':random_engine.reset()})
+                 lib.studio_reset(sim); return self.send_json(200,{'pose':pose()})
+             xy=obj['move']; tp=obj['teleport']
+             if not isinstance(xy,list) or len(xy)!=2 or type(tp)!=bool or not all(type(v) in (int,float) and math.isfinite(v) and abs(v)<=1 for v in xy): raise ValueError()
+         except (ValueError,KeyError,OverflowError):
+             return self.send_json(400,{'error':'invalid input'})
++        if random_live:return self.send_json(200,random_engine.step(*xy,tp))
+         ev=lib.studio_step(sim,*xy,tp)
+         return self.send_json(200,{'pose':pose(),'event':eventmap[ev]})
+ server=HTTPServer(('127.0.0.1',0 if a.self_test else a.port),functools.partial(Handler,directory=a.ui_dir or ROOT))
+@@ -139,3 +169,4 @@ try:
+         print(f'D4 Sim Studio listening at http://127.0.0.1:{a.port}',flush=True); server.serve_forever()
+ finally:
+     server.server_close(); lib.studio_drop(sim)
++    if random_engine:random_engine.close()
+diff --git a/01-diablo/tools/d4-sim-studio/ui/index.html b/01-diablo/tools/d4-sim-studio/ui/index.html
+index f3998c0..ee15841 100644
+--- a/01-diablo/tools/d4-sim-studio/ui/index.html
++++ b/01-diablo/tools/d4-sim-studio/ui/index.html
+@@ -7,7 +7,7 @@
+ <header><strong>D4 Sim Studio</strong><span id="source">엔진 미연결</span></header>
+ <main><section><div class="viewport"><canvas id="world" aria-label="3D 지형"></canvas><div class="corner" id="hud">엔진 미연결</div><div class="empty" id="empty"><strong>실제 엔진 출력을 기다리는 중</strong><p>로컬 브리지를 실행하거나 엔진에서 내보낸 JSON을 엽니다.</p></div></div>
+ <div class="bar"><button id="play" disabled>재생</button><button data-speed="1" aria-pressed="true">1×</button><button data-speed="10" aria-pressed="false">10×</button><button data-speed="100" aria-pressed="false">100×</button><input id="seek" aria-label="리플레이 시점" type="range" min="0" max="0" value="0" disabled><span class="mono" id="time">0.00 s</span><button id="home">카메라 초기화</button><label class="file">JSON 열기<input id="open" type="file" accept=".json,application/json"></label></div></section>
+-<aside><div class="panel"><h2>미니맵 · XY</h2><canvas id="map" aria-label="지형 미니맵"></canvas></div>
++<aside><div class="panel" id="exp013" hidden><h2>EXP-013 · 랜덤맵</h2><label>층 <select id="floor"><option value="1">1층 · 고대인의 길</option><option value="3">3층 · 세계석 성채</option></select></label><p><label>시드 <input id="seed" inputmode="numeric" maxlength="20" size="12" value="7"></label></p><button id="regen">랜덤맵 생성</button> <button id="fixed">고정맵 복귀</button><p id="topology"></p><label><input id="overlay" type="checkbox" checked> 타일 경계 / 연결 소켓</label><p>밝은 초록: 입구 · 주황: 출구 · 하늘색 선: 연결 성공</p></div><div class="panel"><h2>2D NavMesh · XY</h2><canvas id="map" aria-label="지형 미니맵"></canvas></div>
+ <div class="panel"><h2>엔진 이벤트</h2><div class="line"><i class="dot" style="background:#56e1bf"></i>이동 궤적</div><div class="line"><i class="dot" style="background:#ffd272"></i>이동 제한 감지</div><div class="line"><i class="dot" style="background:#b89afa"></i>텔레포트 성공</div><div class="line"><i class="dot" style="background:#ff7d87"></i>텔레포트 실패</div><ul id="eventLog" class="mono"></ul></div>
+-<div class="panel"><h2>조작</h2><p>드래그: 회전 · 스크롤: 줌</p><p>WASD / 방향키: 이동 · Space: 텔레포트</p><p id="status" role="status">엔진 미연결</p><div class="liveActions"><button id="tele" disabled>텔레포트</button><button id="reset" disabled>엔진 리셋</button></div></div></aside></main>
++<div class="panel"><h2>조작</h2><p>드래그: 회전 · 스크롤: 줌</p><p>WASD / 방향키: 이동 · Space: 텔레포트</p><p id="status" role="status">엔진 미연결</p><div class="liveActions"><button id="walk" disabled>걷기 →</button><button id="tele" disabled>텔레포트</button><button id="reset" disabled>엔진 리셋</button></div></div></aside></main>
+ <script src="studio.js"></script></html>
+diff --git a/01-diablo/tools/d4-sim-studio/ui/studio.js b/01-diablo/tools/d4-sim-studio/ui/studio.js
+index 8a2e498..274a3fc 100644
+--- a/01-diablo/tools/d4-sim-studio/ui/studio.js
++++ b/01-diablo/tools/d4-sim-studio/ui/studio.js
+@@ -30,13 +30,15 @@ function install(d,mode){
+     const col=blocked?[49,38,50]:[24+27*k,54+47*k,69+44*k];
+     return {a,fill:'rgb('+col.map(x=>Math.round(x*(.7+.46*light))).join(',')+')',blocked};
+   });
+-  epoch++;scene={v,surface,frames,lo,hi,center,span,s,camera:d.camera}; live=mode==='live'&&d.controls===true;
++  epoch++;scene={v,surface,frames,lo,hi,center,span,s,camera:d.camera,random:d.random_map}; live=mode==='live'&&d.controls===true;
+   pose=frames[0]??d.pose??null;path=pose?[pose]:[];cursor=0;clock=frames[0]?.t??pose?.t??0;
+   playing=false;orbit={yaw:-.8,pitch:.67,zoom:1};el('empty').hidden=true;
+   el('source').textContent=s.engine+' / '+s.terrain+(s.id?' / '+s.id:'');
+   el('play').disabled=frames.length<2;el('play').textContent='재생';el('seek').disabled=frames.length<2;
+   el('seek').max=Math.max(0,frames.length-1);el('seek').value=0;
+-  el('tele').disabled=el('reset').disabled=!live;el('status').textContent=live?'실제 엔진으로 직접 조작':'파일 · 리플레이 전용';dirty=true;
++  el('walk').disabled=el('tele').disabled=el('reset').disabled=!live;
++  el('exp013').hidden=!(mode==='live'&&d.exp013);const m=scene.random;
++  el('topology').textContent=m?'타일 '+m.tiles.length+' · 연결 '+m.sockets.length+' · 주 경로 '+m.topology.main+' · 분기 '+m.topology.branches+' · 고리 '+m.topology.loops+' · 막다른길 '+m.topology.deadends+' · POI 후보 '+m.topology.poi:'';el('status').textContent=live?'실제 엔진으로 직접 조작':'파일 · 리플레이 전용';dirty=true;
+ }
+ function size(cv){const d=Math.min(2,window.devicePixelRatio||1);const w=Math.max(1,Math.round(cv.clientWidth*d)),h=Math.max(1,Math.round(cv.clientHeight*d));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}return [w,h];}
+ function project(w,h){const {center,span}=scene, {yaw,pitch,zoom}=orbit;
+@@ -57,6 +59,14 @@ function visuals(ctx,pr,detail){
+   view.forEach((p,i)=>{const event=p.event;if(event==='teleport_ok'&&i)stroke(ctx,[pr(xyz(view[i-1])),pr(xyz(p))],colors[event],detail?2:1.5);
+     if(colors[event])marker(ctx,pr(xyz(p)),colors[event],detail?4:3);
+   });
++  if(scene.random){
++    const m=scene.random,z=scene.lo[2]+.25;
++    if(el('overlay').checked){
++      for(const t of m.tiles)stroke(ctx,[[t.x,t.y,z],[t.x+t.w,t.y,z],[t.x+t.w,t.y+t.h,z],[t.x,t.y+t.h,z],[t.x,t.y,z]].map(pr),'#7a9bbc90',detail?1.5:1);
++      for(const c of m.sockets)stroke(ctx,c.map(p=>pr([...p,z+.1])),'#70d9f6',detail?3:2.5);
++    }
++    marker(ctx,pr([...m.spawn,z]),'#9bea72',detail?5:4);marker(ctx,pr([...m.exit,z]),'#ff9d54',detail?5:4);
++  }
+   if(pose){const pp=pr(xyz(pose));marker(ctx,pp,'#effffc',detail?6:4);marker(ctx,pp,'#56e1bf',detail?3:2);
+     const cam=pose.camera??scene.camera;
+     if(Array.isArray(cam?.corners)&&cam.corners.length>=3&&cam.corners.every(p=>Array.isArray(p)&&p.length===3&&p.every(Number.isFinite)))stroke(ctx,[...cam.corners,cam.corners[0]].map(pr),'#a7caff',1.25);
+@@ -104,6 +114,11 @@ async function step(x,y,teleport){
+ }
+ el('reset').onclick=async()=>{if(!live||busy)return;busy=true;const e=epoch;try{const ans=await rpc('/api/reset',{});if(e!==epoch)return;if(!validPoint(ans.pose))throw Error('리셋 포즈 응답 오류');playing=false;el('play').textContent='재생';pose=ans.pose;path=[pose];dirty=true;}catch(err){if(e===epoch)el('status').textContent=err.message;}finally{busy=false;}};
+ el('tele').onclick=()=>step(0,0,true);
++el('walk').onclick=()=>step(1,0,false);
++el('overlay').onchange=()=>{dirty=true;};
++async function changeMap(url,body){if(!live||busy)return;busy=true;try{install(await rpc(url,body),'live');}catch(err){el('status').textContent=err.message;}finally{busy=false;}}
++el('regen').onclick=()=>changeMap('/api/generate',{floor:Number(el('floor').value),seed:el('seed').value.trim()});
++el('fixed').onclick=()=>changeMap('/api/fixed',{});
+ el('play').onclick=()=>{if(!scene||scene.frames.length<2)return;if(!playing){if(cursor===scene.frames.length-1)seek(0);clock=scene.frames[cursor].t;}playing=!playing;el('play').textContent=playing?'일시정지':'재생';};
+ el('seek').oninput=e=>{if(!scene)return;seek(Number(e.target.value));clock=pose.t;};
+ document.querySelectorAll('[data-speed]').forEach(b=>b.onclick=()=>{speed=Number(b.dataset.speed);document.querySelectorAll('[data-speed]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});

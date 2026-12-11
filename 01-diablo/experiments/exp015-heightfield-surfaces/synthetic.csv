@@ -1,0 +1,14 @@
+flat_height_normal,PASS
+continuous_ramp,PASS
+steep_ramp,PASS
+staircase_plateau,PASS
+cliff_preserved,PASS
+bridge_lower_support,PASS
+bridge_upper_support,PASS
+low_ceiling_rejected,PASS
+multilayer_no_teleport_between_floors,PASS
+valid_surface_transition,PASS
+step_height_enforced,PASS
+narrow_corridor_clearance,PASS
+raycast_flat_triangle,PASS
+SUMMARY,13/13

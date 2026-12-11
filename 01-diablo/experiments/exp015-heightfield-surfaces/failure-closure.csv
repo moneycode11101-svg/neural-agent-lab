@@ -1,0 +1,15 @@
+version,floor,seed,baseline_hash,A_first_reject,C_first_reject,C_fixed_route_completed,C_exp014_controller_completed,B_fixed_route_completed,D_fixed_route_completed,conclusion
+12,1,14,dcc2d67e76ede76d,5,4,0,0,0,0,unresolved; native rejection is not proof source geometry wrong
+12,1,16,ecd9477d93b3249,4,4,0,0,0,0,unresolved; native rejection is not proof source geometry wrong
+12,1,1014,71ed7ea4437830b4,5,4,0,0,0,0,unresolved; native rejection is not proof source geometry wrong
+12,1,1015,7954dc2dee7d6585,5,4,0,0,0,0,unresolved; native rejection is not proof source geometry wrong
+13,1,2002,eb3bae143a4ff628,4,4,0,0,0,0,unresolved; native rejection is not proof source geometry wrong
+13,1,2004,76369d41ec43baa4,4,4,0,0,0,0,unresolved; native rejection is not proof source geometry wrong
+13,1,2005,a3b05d87f0effa36,4,4,0,0,0,0,unresolved; native rejection is not proof source geometry wrong
+13,1,2021,3653ff9ac8bc2f2b,4,4,0,0,0,0,unresolved; native rejection is not proof source geometry wrong
+13,1,2028,4db7354e39690d36,4,4,0,0,0,0,unresolved; native rejection is not proof source geometry wrong
+13,1,2061,93fe2ed770d63af4,4,4,0,0,0,0,unresolved; native rejection is not proof source geometry wrong
+13,1,2081,31a9a615f1abe756,4,4,0,0,0,0,unresolved; native rejection is not proof source geometry wrong
+13,1,2090,dc8c71adf7692266,4,4,0,0,0,0,unresolved; native rejection is not proof source geometry wrong
+13,1,2098,d74e46049a2a4d64,5,4,0,0,0,0,unresolved; native rejection is not proof source geometry wrong
+13,3,2082,ee0ece2064bc123,5,0,1,1,0,1,source-backed support omission contributes; simulator closure

@@ -1,3 +1,7 @@
+## EXP-015 — 2026-12-11 UTC
+
+Experimental heightfield/support comparison implemented and measured. Existing controller + upper-source support C: Floor 3 WALK 200/200 old and new holdouts; new Floor 1 187/200. Frozen failures 1/14 closed, 13 remain. B/D reconstruction not promoted. Same owner-private Studio updated. Not real-game fidelity validation. [Report](experiments/EXP-015-heightfield-surfaces.md).
+
 # Current State — v0.10.4 (EXP-012 등록 전 감사)
 
 **EXP-014 실험 브랜치:** [같은 맵 WALK 원인 진단](experiments/EXP-014-native-walk-diagnostics.md). 모든 14개 이전 실패 재현, 새 200시드씩 개선 WALK 186/200·193/200으로 목표 미달. 이전 생성기·정합 상태는 그대로다.

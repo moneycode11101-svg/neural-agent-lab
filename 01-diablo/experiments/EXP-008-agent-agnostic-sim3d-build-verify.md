@@ -6,9 +6,9 @@
   - 특정 에이전트(PPO·결정론·BC)에 전혀 종속되지 않는 **고충실도·고속 3D 시뮬레이터 자체**를 구축하고, 실제 게임 데이터와 실측을 바탕으로 **정확도 · 처리량 · 재현성**을 우선 검증한다.
   - 결정론 플래너(`D4KeyHelperMac` `e0d6ddf`)는 동결 유지, 신경망 학습(PPO 등)은 시작하지 않으며 PPO 보상 셰이핑·65-action·212D obs를 시뮬레이터 코어에 넣지 않는다.
 - **오케스트레이션 및 교차 자문**:
-  - 설계·수식: GPT-6 웹챗(`extra-high`, 2,538줄 C++17 명세) + AIS(`Gemini 4 Carbon`, Thinking High, `muiuuusee@gmail.com` Ultra) 2-way 교차 설계 리뷰.
+  - 설계·수식: GPT-6 웹챗(`extra-high`, 2,538줄 C++17 명세) + AIS(`Gemini 4 Carbon`, Thinking High, `[account omitted]` Ultra) 2-way 교차 설계 리뷰.
   - 구현·검증: 실게임 캘리브레이션·Step A(CASC 3D 높이장)·Step B(C++17 `d4_geom3d.hpp`)·Step C(Codex `gpt-6.2-astra` `libd4sim3d` + Python `ctypes` + 3대 검증 스위트)·Colab Linux x86_64 크로스 검증 병렬 수행.
-  - **하드웨어 이벤트 기록**: 17:28 KST경 `/Volumes/Dev` 외장 SSD에 다중 워커 I/O 집중 중 macOS 강제 언마운트(disconnect) 발생 → Step B·C 및 크로스 검증은 내장 디스크 스테이징(`/Users/lee/Downloads/d4ml/d4_sim3d_staging/`)으로 전환해 무중단 완주 (전역 지침 `~/.claude/CLAUDE.md` 및 `multi-orch` 스킬에 외장 SSD 과부하 방지 규칙 추가).
+  - **하드웨어 이벤트 기록**: 17:28 KST경 `$ARCHIVE_ROOT` 외장 SSD에 다중 워커 I/O 집중 중 macOS 강제 언마운트(disconnect) 발생 → Step B·C 및 크로스 검증은 내장 디스크 스테이징(`$D4ML_ROOT/d4_sim3d_staging/`)으로 전환해 무중단 완주 (전역 지침 `local agent configuration` 및 `multi-orch` 스킬에 외장 SSD 과부하 방지 규칙 추가).
 
 ---
 
@@ -44,13 +44,13 @@
 
 ### 미확정/이월 항목
 - `eyeOffsetFromLookAt` (`2.357`) vs `eyeOffsetFromPlayer` (`2.388`) 차이는 현재 표본에서 1.3% 이내로 둘 다 외부 설정(`D4Sim3DCalibration`)으로 선택 가능하게 유지.
-- `/Volumes/Dev` 분리 직전에 `calibrate_camera_3d.py` 및 `analysis/d4_sim3d_calibration.json` 1차 생성은 완료되었으나, 사후 감사 보완 3건(자기일관 비포화 필터·B1 커버리지 가드·동적 verdict) 및 `tests/test_camera_3d_calibration.py`는 `/Volumes/Dev` 재연결 후 마무리 이월.
+- `$ARCHIVE_ROOT` 분리 직전에 `calibrate_camera_3d.py` 및 `analysis/d4_sim3d_calibration.json` 1차 생성은 완료되었으나, 사후 감사 보완 3건(자기일관 비포화 필터·B1 커버리지 가드·동적 verdict) 및 `tests/test_camera_3d_calibration.py`는 `$ARCHIVE_ROOT` 재연결 후 마무리 이월.
 
 ---
 
 ## 2. Step A — CASC 189타일 실제 3D 높이장 추출 및 검증
 
-- **산출물** (`/Volumes/Dev/d4ml`, 분리 전 완료·검증):
+- **산출물** (`$D4ML_ROOT`, 분리 전 완료·검증):
   - `src/d4ml/world_sim/casc_heightfield.py` (1,488줄), `tests/test_casc_heightfield.py` (427줄)
   - `cache.noindex/d4_minisim/blizzard_heightfields_v1.npz` (9.09 MiB), `blizzard_heightfields_v1_manifest.json` (337.8 KiB)
 - **검증된 실측 결과 (`17 passed in 0.59s`, 회귀 포함 `33 passed in 1.88s`)**:
@@ -68,7 +68,7 @@
 
 ## 3. Step B — C++17 3D 기하 코어 (`d4_geom3d.hpp`) 및 Swift 동치성 검증
 
-- **산출물** (내장 스테이징 `/Users/lee/Downloads/d4ml/d4_sim3d_staging/`):
+- **산출물** (내장 스테이징 `$D4ML_ROOT/d4_sim3d_staging/`):
   - `native/d4_sim3d/d4_geom3d.hpp`, `d4_geom3d_parity_cli.cpp`, `build_parity.sh`, `swift_oracle_main.swift`, `build_swift_oracle.sh`, `tests/test_geom3d_parity.py`.
 - **핵심 구현 (GPT-6 + AIS 교차리뷰 전 항목 반영)**:
   - Binary64 (`double`) 전면 유지 + `-fno-fast-math -ffp-contract=off` (ARM64 FMA 1-ULP 분기 역전 차단), `std::round` (half-away-from-zero), `O(1)` 3-way 단조 병합 삼각형 분할(큰 `dt` 버퍼 오버플로 원천 차단), `PhysicsMode::SwiftCompat` vs `PhysicsMode::Casc3D` 분리, 행 클리핑 + 아핀 스캔 `renderRawFloorMask`.
@@ -85,7 +85,7 @@
 
 ## 4. Step C — 에이전트 비종속 독립 3D 시뮬레이터 (`libd4sim3d`) 및 3대 검증 + Linux 크로스 검증
 
-- **산출물** (내장 스테이징 `/Users/lee/Downloads/d4ml/d4_sim3d_staging/`):
+- **산출물** (내장 스테이징 `$D4ML_ROOT/d4_sim3d_staging/`):
   - `native/d4_sim3d/{d4_sim3d.h,d4_sim3d.cpp,build.sh,libd4sim3d.dylib}` (`x86_64 + arm64` Universal Binary, `-Wall -Wextra -Werror` 경고 0)
   - `src/d4ml/sim3d/{__init__.py,calibration.py,env.py,loaders.py}` (Python stdlib `ctypes` zero-dependency + optional `numpy`, 실측 기본 캘리브레이션 `CALIBRATION_REAL_V1` 탑재)
   - `tests/test_sim3d_core.py`, `analysis/d4_sim3d_benchmark.json`, `analysis/d4_sim3d_linux_x86_check.json`
@@ -93,7 +93,7 @@
 ### 4-1. macOS ARM64 전체 검증 (`25 passed in 22.50s` — Step B 14 + Step C 11)
 - **정확도 & 물리 불변식**:
   - 32u `88.21°` 절벽 차단, 전경 고지대 벽 컷어웨이 36클릭 **역전 0건**(`max_pick_err = 9.78e-15`), `dt = 0.5s` 얇은 닫힌 문(`0.03u`) 무관통, 다층 교량 표면 연속 이동, 문 `.opened` 및 출구 `.activated` 검증.
-  - 실제 37맵(`/tmp/orch/e2e_blizzard_gold.json`, Blizzard CASC 24 + BAAL13 13): 안전 클릭 222회 **역전 0건**(`max_pick_err = 6.36e-14`), 3D 출구 `.activated` **111/111 성공**.
+  - 실제 37맵(`$TMPDIR/orch/e2e_blizzard_gold.json`, Blizzard CASC 24 + BAAL13 13): 안전 클릭 222회 **역전 0건**(`max_pick_err = 6.36e-14`), 3D 출구 `.activated` **111/111 성공**.
   - **정보 경계 감사**: 은닉된 `closedDoor`/`breakableObstacle`/`pillar` 3종에 대해 `SimObservation` 출력이 **완전 동일(`unique_observation_payloads = 1`)** — actor ID·절대 3D 좌표·내부 타입 누수 0%.
 - **재현성**:
   - **Zero Observer-Effect**: 5,000틱 × (`5,000`, `1,250`, `0`회 관측 호출) → 최종 `TruthState` 해시 **0비트 차이** (`differing_bits = 0`).
@@ -116,10 +116,10 @@
 
 ---
 
-## 5. 한계 및 `/Volumes/Dev` 재연결 시 이월 과제
+## 5. 한계 및 `$ARCHIVE_ROOT` 재연결 시 이월 과제
 
-1. **미연동 실데이터 2건 (`/Volumes/Dev` 분리 상태)**:
-   - `d4_sim3d_staging`의 검증 완료 코드를 `/Volumes/Dev/d4ml`로 순차·단건 반영하고, Step A에서 생성된 189타일 실제 CASC 3D 높이장(`blizzard_heightfields_v1.npz`)을 `libd4sim3d`에 직접 로딩해 전수 검증 + `d4ml` 로컬 커밋.
+1. **미연동 실데이터 2건 (`$ARCHIVE_ROOT` 분리 상태)**:
+   - `d4_sim3d_staging`의 검증 완료 코드를 `$D4ML_ROOT`로 순차·단건 반영하고, Step A에서 생성된 189타일 실제 CASC 3D 높이장(`blizzard_heightfields_v1.npz`)을 `libd4sim3d`에 직접 로딩해 전수 검증 + `d4ml` 로컬 커밋.
    - `replay_manifest_v3.json` 579개 실게임 리플레이 윈도우에 대해 2D `d4_minisim` vs 3D `d4_sim3d`(`vertical + tb27 + mapScale 2.388`) 충실도(`ADE`/`FDE`/`tp_outcome_agree`) 1:1 대조 실측 및 `calibrate_camera_3d.py` 보완 3건·`test_camera_3d_calibration.py` 완료.
 2. **다음 연구 판단 단계**: 시뮬레이터 3대 검증 기반이 확보되었으므로, 579 리플레이 3D 충실도 확인 후 **고전 알고리즘(결정론 기하·플래너)으로 충분한 하위 문제 vs 신경망(비전·부분관측·전투/복구 정책)이 필요한 하위 문제**를 정량 분리해 다음 실험을 설계한다.
 
@@ -127,10 +127,10 @@
 
 ## 6. 이월 처리 (2026-12-10 21:40–22:30 KST · Claude Code)
 
-19:02 보고의 "모두 완료"와 달리, 그 시점 `/Volumes/Dev/d4ml`에는 `libd4sim3d`·`d4ml.sim3d`가 없었고 `native/d4_sim3d/d4_geom3d.hpp`는 검증 전 초안(17:24)이었다. 캘리브레이션 보완 3건도 미반영이었다.
+19:02 보고의 "모두 완료"와 달리, 그 시점 `$D4ML_ROOT`에는 `libd4sim3d`·`d4ml.sim3d`가 없었고 `native/d4_sim3d/d4_geom3d.hpp`는 검증 전 초안(17:24)이었다. 캘리브레이션 보완 3건도 미반영이었다.
 
 - **저장소**: `d4ml`을 3티어에서 2티어로 승격, GitHub 비공개 `moneycode11101-svg/d4ml`에 푸시.
-- **스테이징 반영** (`39f11c7`): 검증본 `d4_geom3d.hpp`(17:49)·`d4_sim3d.{h,cpp}`·`d4ml.sim3d`·테스트를 `d4ml`로 반영, 초안은 `backups/`로. `/tmp/orch/e2e_blizzard_gold.json`(재부팅 시 소실)을 `data.noindex/sim3d/`로 이동. `d4ml`에서 `25 passed`.
+- **스테이징 반영** (`39f11c7`): 검증본 `d4_geom3d.hpp`(17:49)·`d4_sim3d.{h,cpp}`·`d4ml.sim3d`·테스트를 `d4ml`로 반영, 초안은 `backups/`로. `$TMPDIR/orch/e2e_blizzard_gold.json`(재부팅 시 소실)을 `data.noindex/sim3d/`로 이동. `d4ml`에서 `25 passed`.
 - **CASC 실데이터 직접 로딩** (`d7e6606`): 적격 185타일 전부와 `throneOfDestruction` 2타일 스티치를 `libd4sim3d` 씬으로 로딩·스폰·보행·결정론(`state_hash`) 확인. 다층 오버행은 `highest` 단층으로 넣었다. 엔진 `spans`는 상층 슬래브 두께·하면이 필요한데 CASC 산출물에 그 값이 없어 미연동.
 - **캘리브레이션 보완 3건** (`87ab397`): 존·관측자 계층의 비포화 필터를 예측 거리 `s·|w| < cap − 1.5`(cap = 실측 TP 포화 중앙값)로 자기일관 반복, B1 커버리지 가드 `m_tpl ≥ 0.45·ts`, 권장 mapScale·불확실성 범위·verdict를 계산값에서 도출. `tests/test_camera_3d_calibration.py` 추가.
 

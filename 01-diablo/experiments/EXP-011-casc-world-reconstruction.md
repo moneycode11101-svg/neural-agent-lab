@@ -67,9 +67,9 @@
 
 | 역할 / 모델 | 실행 ID · UTC (2026-12-10) | 실행 위치 / 결과 |
 | --- | --- | --- |
-| CASC 원본 조사 · `gpt-6.2-astra` | `/root/casc_source_inventory` · 약 15:34:07–15:38:03 | Mac 내장. 마지막 출력: `Index slots=182 / populated=133 / entries=886443 / exact type hashes=133; end: offline catalog only`. |
-| 엔진 계약 감사 · `gpt-6.2-astra` | `/root/casc_world_contract` · 15:34:31–15:36:49 | Mac 내장. 엔진 입력·사용 부분 소스 감사, 게임/엔진 실행 없음. |
-| 문서 검수 · `gpt-6.2-astra` | `/root/exp011_record` · 약 15:36:36 시작 | Mac 내장 별도 lab clone. 원본 제외·링크·건수·범위 대조. |
+| CASC 원본 조사 · `gpt-6.2-astra` | `task:casc_source_inventory` · 약 15:34:07–15:38:03 | Mac 내장. 마지막 출력: `Index slots=182 / populated=133 / entries=886443 / exact type hashes=133; end: offline catalog only`. |
+| 엔진 계약 감사 · `gpt-6.2-astra` | `task:casc_world_contract` · 15:34:31–15:36:49 | Mac 내장. 엔진 입력·사용 부분 소스 감사, 게임/엔진 실행 없음. |
+| 문서 검수 · `gpt-6.2-astra` | `task:exp011_record` · 약 15:36:36 시작 | Mac 내장 별도 lab clone. 원본 제외·링크·건수·범위 대조. |
 
 위 ID는 작업을 식별하는 이름이며 별도 UUID를 추정하지 않았다. Pro 원샷에 보낸 질문이나 받은 답은 없다.
 
@@ -123,11 +123,11 @@
 
 | 역할 / 모델 | 실행 ID · UTC (2026-12-10) | 실행 위치 / 결과 |
 | --- | --- | --- |
-| 원본 체인 · `gpt-6.2-astra` | `/root/pillar_asset_chain` · 15:46:19–15:57:18 | Mac 내장. 합성 검사 13/13; enum 49/7은 미해결. |
-| 엔진 계측 · `gpt-6.2-astra` | `/root/pillar_engine_gate` · `2EBD8613-53CE-48F7-8839-EC0D977F56F7` · 15:47:34–15:58:08 (스폰 15:46:41) | Mac 내장. 표적 검사 16개 통과; 실제 보행·높이 값은 null. |
-| 포맷 감사 · `gpt-6.2-astra` | `/root/pillar_format_audit` · 15:52:03–15:54:28 | Mac 내장. 2가설이 9개 직렬화 길이에 동일하게 부합. |
-| 독립 검수 · `gpt-6.2-astra` | `/root/pillar_independent_review` · `6b1acbfa-5894-83e8-a002-aa6925f87098` · 15:57:33–16:00:14 | Mac 내장 새 clone. 13개(0.12초)·16개(9.59초) 독립 재통과; 가시 중심 오차 1.4040099154305535×10⁻⁶ WU 재계산, 별도 충돌 샘플 8정점·12삼각형·짝이 맞는 18모서리. MarkerSet 3개 파일을 독립 재독해한 것이 아니라 매니페스트의 저장 pose를 썼다. 마지막 A/B: `AB 18906 18906 0 0 {'base_free', 'ij', 'proxy_free'}` (고유 18,906개, 두 reset 성공 0). |
-| 문서 기록 · `gpt-6.2-astra` | `/root/pillar_experiment_record` · `6b1acb73-4750-83e8-8058-4b723d2410b8` · 15:55:17 시작 | Mac 내장 `~/dev/exp011-pillar-notes`. Markdown 3개만 배포(코드·원본 자산 없음); diff·내부 링크 검사. |
+| 원본 체인 · `gpt-6.2-astra` | `task:pillar_asset_chain` · 15:46:19–15:57:18 | Mac 내장. 합성 검사 13/13; enum 49/7은 미해결. |
+| 엔진 계측 · `gpt-6.2-astra` | `task:pillar_engine_gate` · `[internal session ID omitted]` · 15:47:34–15:58:08 (스폰 15:46:41) | Mac 내장. 표적 검사 16개 통과; 실제 보행·높이 값은 null. |
+| 포맷 감사 · `gpt-6.2-astra` | `task:pillar_format_audit` · 15:52:03–15:54:28 | Mac 내장. 2가설이 9개 직렬화 길이에 동일하게 부합. |
+| 독립 검수 · `gpt-6.2-astra` | `task:pillar_independent_review` · `[internal session ID omitted]` · 15:57:33–16:00:14 | Mac 내장 새 clone. 13개(0.12초)·16개(9.59초) 독립 재통과; 가시 중심 오차 1.4040099154305535×10⁻⁶ WU 재계산, 별도 충돌 샘플 8정점·12삼각형·짝이 맞는 18모서리. MarkerSet 3개 파일을 독립 재독해한 것이 아니라 매니페스트의 저장 pose를 썼다. 마지막 A/B: `AB 18906 18906 0 0 {'base_free', 'ij', 'proxy_free'}` (고유 18,906개, 두 reset 성공 0). |
+| 문서 기록 · `gpt-6.2-astra` | `task:pillar_experiment_record` · `[internal session ID omitted]` · 15:55:17 시작 | Mac 내장 `$WORKSPACE/exp011-pillar-notes`. Markdown 3개만 배포(코드·원본 자산 없음); diff·내부 링크 검사. |
 
 ## 7. 낮은 해상도만 재검증: 기둥 1호 판정 (v0.2.1)
 
@@ -140,9 +140,9 @@
 
 | 역할 / 모델 | 실행 식별·UTC / 위치 | 증거 |
 | --- | --- | --- |
-| 저해상도 원본 재검증 · `gpt-6.2-astra` | `/root/pillar_mesh_low_verify` · `EXP011-MESH-LOW-20261210T161203Z` · 스폰 16:11:20, 대조 16:14:41 이후 · Mac 내장 | 보고서 SHA-256 `732bb70d83579fc8d5c38d7455faa08ecc78d8667a33ce8620c94d264dda9e94` |
-| Native 시작 거부 진단 · `gpt-6.2-astra` | `/root/pillar_native_resume` · `6b1acf24-b92c-83e8-ba7b-8edc8e900096` · 16:11:43–16:19:11 · Mac 내장 | [WIP `7b67831`](https://github.com/moneycode11101-svg/d4ml/tree/7b6783174b2d1015325d7fb9e46f0ad542d68ff0) 코드/테스트 3개 파일, 검사 19개 통과(3.44초). 통합 보고서 SHA-256 `3393429ba6598782771d3a7b05f58d40e6b7465bb599356dae3a37c5c1801b3f`, 대조군 `a34587bb7dd364358efd5335bcabfaddaf8641a40879919131471a6ea5ab9441`. 테스트 로그 `a0e500761243f55b579d3d774792f379fe90950bcb1d8ca96e48ae5a330b3b91`, 격자 범위 `93dedad86cb320f52a187c958429d0be5381dee62aa4af47356b269a95b51fe0`. d4ml main은 그대로다. |
-| 문서 후속 기록 · `gpt-6.2-astra` | `/root/pillar_experiment_record` · `6b1acb73-4750-83e8-8058-4b723d2410b8` · 16:19:14 작업 시작 확인 · Mac 내장 | 최신 원격과 대조 후 Markdown 3개만 기록했다. |
+| 저해상도 원본 재검증 · `gpt-6.2-astra` | `task:pillar_mesh_low_verify` · `EXP011-MESH-LOW-20261210T161203Z` · 스폰 16:11:20, 대조 16:14:41 이후 · Mac 내장 | 보고서 SHA-256 `732bb70d83579fc8d5c38d7455faa08ecc78d8667a33ce8620c94d264dda9e94` |
+| Native 시작 거부 진단 · `gpt-6.2-astra` | `task:pillar_native_resume` · `[internal session ID omitted]` · 16:11:43–16:19:11 · Mac 내장 | [WIP `7b67831`](https://github.com/moneycode11101-svg/d4ml/tree/7b6783174b2d1015325d7fb9e46f0ad542d68ff0) 코드/테스트 3개 파일, 검사 19개 통과(3.44초). 통합 보고서 SHA-256 `3393429ba6598782771d3a7b05f58d40e6b7465bb599356dae3a37c5c1801b3f`, 대조군 `a34587bb7dd364358efd5335bcabfaddaf8641a40879919131471a6ea5ab9441`. 테스트 로그 `a0e500761243f55b579d3d774792f379fe90950bcb1d8ca96e48ae5a330b3b91`, 격자 범위 `93dedad86cb320f52a187c958429d0be5381dee62aa4af47356b269a95b51fe0`. d4ml main은 그대로다. |
+| 문서 후속 기록 · `gpt-6.2-astra` | `task:pillar_experiment_record` · `[internal session ID omitted]` · 16:19:14 작업 시작 확인 · Mac 내장 | 최신 원격과 대조 후 Markdown 3개만 기록했다. |
 
 ## 8. 시작 마커에서 기둥 접근 경로 재검증 (v0.2.2)
 
@@ -163,9 +163,9 @@
 
 | 역할 / 모델 | 실행 식별·UTC / 위치 | 증거 |
 | --- | --- | --- |
-| 독립 접근 감사 · `gpt-6.2-astra` | `/root/pillar_reachable_review` · 16:34:27 시작, 읽기 전용 재실행 16:38:42.264–16:38:42.649 · Mac 내장 | 원본 지문 7개 일치, 재실행 결과 동일 SHA-256 `6dce93cb9c7b1ab58bcfb6d7aa5c8c8a3187767164ccd06833b0087faaaa66a3`. 별도 native 404 MOVE/조건. |
-| 원본 시작 접근 실행 · `gpt-6.2-astra` | `/root/pillar_reachable_probe` · 16:34:06–16:39:54 · Mac 내장 | [WIP `e7bf520`](https://github.com/moneycode11101-svg/d4ml/tree/e7bf520439f14e06202e6fbaebcb035aac2c6674). 집중 검사 22개 통과, 로그 SHA-256 `8efdf4e07098226fe78cc625f45c7b225d48ff323893d5a0366adb5e915bc6ad`, 최종 결과 `9c3b8243dad88b995af537bf25e7c5eba9dc25763332e782cf84fcf3a1f70a22`. d4ml main `e6638e9` 유지. |
-| 문서 기록 · `gpt-6.2-astra` | `/root/pillar_experiment_record` · `6b1acb73-4750-83e8-8058-4b723d2410b8` · 16:39:13 작업 시작 확인 · Mac 내장 | 최신 원격 기준에서 Markdown 3개만 검수했다. |
+| 독립 접근 감사 · `gpt-6.2-astra` | `task:pillar_reachable_review` · 16:34:27 시작, 읽기 전용 재실행 16:38:42.264–16:38:42.649 · Mac 내장 | 원본 지문 7개 일치, 재실행 결과 동일 SHA-256 `6dce93cb9c7b1ab58bcfb6d7aa5c8c8a3187767164ccd06833b0087faaaa66a3`. 별도 native 404 MOVE/조건. |
+| 원본 시작 접근 실행 · `gpt-6.2-astra` | `task:pillar_reachable_probe` · 16:34:06–16:39:54 · Mac 내장 | [WIP `e7bf520`](https://github.com/moneycode11101-svg/d4ml/tree/e7bf520439f14e06202e6fbaebcb035aac2c6674). 집중 검사 22개 통과, 로그 SHA-256 `8efdf4e07098226fe78cc625f45c7b225d48ff323893d5a0366adb5e915bc6ad`, 최종 결과 `9c3b8243dad88b995af537bf25e7c5eba9dc25763332e782cf84fcf3a1f70a22`. d4ml main `e6638e9` 유지. |
+| 문서 기록 · `gpt-6.2-astra` | `task:pillar_experiment_record` · `[internal session ID omitted]` · 16:39:13 작업 시작 확인 · Mac 내장 | 최신 원격 기준에서 Markdown 3개만 검수했다. |
 
 ## 9. N03 보행 경계에 접한 충돌체 재선정 (v0.2.3)
 
@@ -185,7 +185,7 @@
 
 | 역할 / 모델 | 실행 식별·UTC / 위치 | 증거 |
 | --- | --- | --- |
-| 접근 충돌체 계측 · `gpt-6.2-astra` | `/root/reachable_collider_measure` · 16:51:33–16:57:42 · Mac 내장 | [WIP `62666cc`](https://github.com/moneycode11101-svg/d4ml/tree/62666cc28277a14edbec59cb04771e39b26c5cc1). 집중 검사 25개 통과(3.21초). |
-| 원본 충돌체 선정 · `gpt-6.2-astra` | `/root/reachable_collider_select` · 스폰 16:50:20 · Mac 내장 | [WIP `16fe01f`](https://github.com/moneycode11101-svg/d4ml/tree/16fe01fbc98562fd35f7a226f5ec635c17012c7b), 집중 검사 4/4. 같은 Mac 검증 `01a260e2-e0cf-70c1-924c-ffc09f0d3ca7` · 16:56:50–16:57:04. |
-| 독립 검수 · `gpt-6.2-astra` | `/root/contact_collider_review` · 16:55:16–16:58:00 (Mac 실행 16:55:57) | 원본 레코드 7개 재독해, 변환 정점 최대 차이 2.22×10⁻¹⁶ WU, 이어진 0.5 WU 원본 셀 6개로 접촉 3 WU 재현. 격자의 고유점 49,729개 재계수. 원본과 native에서 산출한 발 높이 조건은 같은 값이나 정답 라벨로 간주하지 않는다. |
-| 문서 기록 · `gpt-6.2-astra` | `/root/pillar_experiment_record` · `6b1acb73-4750-83e8-8058-4b723d2410b8` · 16:58:01 작업 시작 확인 · Mac 내장 | Markdown 3개만 검수. 원본·파생 기하 파일·시험 로그는 저장소에 넣지 않았다. |
+| 접근 충돌체 계측 · `gpt-6.2-astra` | `task:reachable_collider_measure` · 16:51:33–16:57:42 · Mac 내장 | [WIP `62666cc`](https://github.com/moneycode11101-svg/d4ml/tree/62666cc28277a14edbec59cb04771e39b26c5cc1). 집중 검사 25개 통과(3.21초). |
+| 원본 충돌체 선정 · `gpt-6.2-astra` | `task:reachable_collider_select` · 스폰 16:50:20 · Mac 내장 | [WIP `16fe01f`](https://github.com/moneycode11101-svg/d4ml/tree/16fe01fbc98562fd35f7a226f5ec635c17012c7b), 집중 검사 4/4. 같은 Mac 검증 `[internal session ID omitted]` · 16:56:50–16:57:04. |
+| 독립 검수 · `gpt-6.2-astra` | `task:contact_collider_review` · 16:55:16–16:58:00 (Mac 실행 16:55:57) | 원본 레코드 7개 재독해, 변환 정점 최대 차이 2.22×10⁻¹⁶ WU, 이어진 0.5 WU 원본 셀 6개로 접촉 3 WU 재현. 격자의 고유점 49,729개 재계수. 원본과 native에서 산출한 발 높이 조건은 같은 값이나 정답 라벨로 간주하지 않는다. |
+| 문서 기록 · `gpt-6.2-astra` | `task:pillar_experiment_record` · `[internal session ID omitted]` · 16:58:01 작업 시작 확인 · Mac 내장 | Markdown 3개만 검수. 원본·파생 기하 파일·시험 로그는 저장소에 넣지 않았다. |

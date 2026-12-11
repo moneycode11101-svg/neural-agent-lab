@@ -6,7 +6,7 @@
 
 ## 2026-12-03 — 파이프라인 기동 및 초기 녹화 시작
 - **문제**: 디아블로 4 바알런 자율주행 AI를 만들기 위한 녹화·학습·추론 기초 파이프라인이 없는 상태.
-- **시도**: 외장 SSD(`/Volumes/Dev/d4ml`)에 Python ML 작업공간을 구성하고 첫 녹화(`d4_20261203_150812`)와 `smoke_test`를 수행.
+- **시도**: 외장 SSD(`$D4ML_ROOT`)에 Python ML 작업공간을 구성하고 첫 녹화(`d4_20261203_150812`)와 `smoke_test`를 수행.
 - **관찰 / 실패**: 초기 캡처·데이터 파이프라인이 동작함을 확인했으나, 실제 주행 모델 학습에는 녹화 데이터가 절대적으로 부족.
 - **배운 점**: 실시간 게임 제어를 위해서는 15fps 화면·입력 동기화 녹화기와 로컬 추론 배포 경로가 먼저 안정화되어야 함.
 - **방향 전환 및 이유**: 본격적인 바알런 플레이 녹화 수집과 비전+모방학습 모델 구축으로 이동.
@@ -140,17 +140,17 @@
   - **설계 교차 자문**: GPT-6 웹챗(`extra-high`, 2,538줄 C++17 명세)과 AIS(`Gemini 4 Carbon`, Thinking High)로 Binary64 유지, `-ffp-contract=off`, `O(1)` 3-way 단조 병합, 전경 컷어웨이 게이트, Zero Observer-Effect, `SwiftCompat`/`Casc3D` 분리 설계 확정.
   - **실게임 캘리브레이션 병행**: 18/18 바알런 녹화 타이틀바(`27px`)·미니맵(`188×135`) 확정, 50개 스티치 궤적 + `replay_manifest_v3` 원근 피팅(경로 A)과 CASC NavMesh 기하 정합(경로 B) 교차 실행.
   - **Step A (`casc_heightfield.py`)**: 189타일 CASC 3D 복셀 바닥 높이장·오버행 추출 및 `AICellData`·지면 마커 194개·3대 존 경계 연속성 검증.
-  - **Step B (`d4_geom3d.hpp`) & Step C (`libd4sim3d` + Python `ctypes` + 3대 검증)**: 17:28 KST 외장 SSD(`/Volumes/Dev`) 과부하 언마운트 발생 후 내장 스테이징(`/Users/lee/Downloads/d4ml/d4_sim3d_staging/`)으로 전환해 무중단 구현·검증. 추가로 Google Colab CPU(Linux x86_64, `g++ 13.3.0`)에서 크로스 빌드·결정론 해시·SPS 실측.
+  - **Step B (`d4_geom3d.hpp`) & Step C (`libd4sim3d` + Python `ctypes` + 3대 검증)**: 17:28 KST 외장 SSD(`$ARCHIVE_ROOT`) 과부하 언마운트 발생 후 내장 스테이징(`$D4ML_ROOT/d4_sim3d_staging/`)으로 전환해 무중단 구현·검증. 추가로 Google Colab CPU(Linux x86_64, `g++ 13.3.0`)에서 크로스 빌드·결정론 해시·SPS 실측.
 - **관찰 / 실패 및 수정**:
   - **실게임 캘리브레이션 돌파**: 상/하 원근 비대칭 `1.3072` (`p=0.0002`)로 2D 선형 모델 기각; `vertical + tb27` 최적(`HO_med 0.37–0.43px`); 경로 A(`2.388 px/world`)와 경로 B CASC(`2.40 px/world`)가 **`0.48%`** 일치해 기존 `mapScale=3.0` 가정(25% 과대)과 단거리 TP `4.5px` 하한(실측 `2.24px`)을 모두 교정.
   - **CASC 3D 높이장**: `+2.0u` 수직 오프셋 규명 후 `AICellData` 251/251 100%, 지면 마커 194개 `MAE 0.205u`, walkable 189/189 bit-exact, 진성 오버행 `0.816%`, 3대 존 seam med `0.000u` (`17 passed`).
   - **Swift↔C++ 동치 및 처리량**: 12,500+ 케이스 `max_err ≤ 2.22e-16`, `floorMask` 7,056,000비트 100% Bit-Exact, `operator new = 0`, 8T Cold-Working-Set `libd4sim3d` **295K–1.47M SPS** (무부하) / **141K–1.07M SPS** (부하중), `25 passed`.
   - **크로스 검증 적발**: `d4_sim3d.cpp:260`의 `s = {};`가 Linux `g++ 13.3.0`에서 컴파일 실패 → `s = State{};` 수정으로 경고 0 빌드·Linux `9/9 passed` 및 Linux 1T/4T/8T 64/64 Bit-Exact 확인. 단 macOS ARM64 ↔ Linux x86_64 64-env×500틱은 `libm` 초월함수 차이로 `43/64` 일치.
-  - **실패/중단 기록**: `claude` CLI 인증 만료, `gpt6 ask` Pro 1건이 브라우저 디버깅 대기(`submittedPromptHash: null`)로 35분 정체 후 취소, `r1_audit` (`astra`) 900초 타임아웃, 외장 SSD `/Volumes/Dev` 병렬 I/O 중 분리.
+  - **실패/중단 기록**: `claude` CLI 인증 만료, `gpt6 ask` Pro 1건이 브라우저 디버깅 대기(`submittedPromptHash: null`)로 35분 정체 후 취소, `r1_audit` (`astra`) 900초 타임아웃, 외장 SSD `$ARCHIVE_ROOT` 병렬 I/O 중 분리.
 - **배운 점**:
   - 실측 캘리브레이션(`tb27`, `mapScale ≈ 2.39`)과 크로스 컴파일러 검증(Clang vs GCC)을 초기부터 병행하니 25% 스케일 오차와 플랫폼 컴파일 버그를 즉시 잡을 수 있었음.
-  - 외장 SSD `/Volumes/Dev`에 다중 병렬 I/O를 넣으면 macOS 언마운트가 발생하므로 대량 컴파일/임시 산출물은 내장 디스크 처리 후 순차·단건 반영이 필수임(전역 지침 반영 완료).
-- **방향 전환 및 이유**: 에이전트 비종속 3D 시뮬레이터 코어 3대 검증이 완료되었으므로, `/Volumes/Dev` 재연결 시 189타일 실제 높이장·579 리플레이 3D 충실도 연동 후 고전 알고리즘 vs 신경망 역할 분담을 정량 판단할 단계로 진입.
+  - 외장 SSD `$ARCHIVE_ROOT`에 다중 병렬 I/O를 넣으면 macOS 언마운트가 발생하므로 대량 컴파일/임시 산출물은 내장 디스크 처리 후 순차·단건 반영이 필수임(전역 지침 반영 완료).
+- **방향 전환 및 이유**: 에이전트 비종속 3D 시뮬레이터 코어 3대 검증이 완료되었으므로, `$ARCHIVE_ROOT` 재연결 시 189타일 실제 높이장·579 리플레이 3D 충실도 연동 후 고전 알고리즘 vs 신경망 역할 분담을 정량 판단할 단계로 진입.
 - **관련 커밋 / 실험**: [EXP-008](experiments/EXP-008-agent-agnostic-sim3d-build-verify.md), 내장 스테이징 `d4_sim3d_staging` (`25 passed`), `D4KeyHelperMac` `e0d6ddf` (동결).
 
 ---
@@ -183,17 +183,17 @@ SSD의 앞선 단건 `git pull --ff-only` 결과는 이미 `e6638e9`여서 변�
 
 - 검수 브랜치 [`d4-sim-studio-v0.2.0-integration`](https://github.com/moneycode11101-svg/neural-agent-lab/tree/d4-sim-studio-v0.2.0-integration) @ `4266c3b`; 기본 씬은 왕좌 지형이다.
 - 구현 쪽(B)은 Chromium 실클릭 → 엔진 Action 연결을 확인했다. 독립 검수(C)에서는 HTTP 경유와 직접 엔진의 상태 해시, 스냅샷 복원 뒤 재생 결과를 대조했다. C의 별도 Chrome은 로컬 접근 403으로 클릭까지 검증하지 못했다.
-- 사용자 Library 증거: 스크린샷 `libfile_4d2341b17f4c8191af23e0e09766d365`, self-test 전문 `libfile_d9d19da64310819193216c2fbc627ba0`. 원본은 Git에 복제하지 않았다. 화면과 해시 일치는 실게임 3D 오차의 측정값이 아니다.
+- 사용자 Library 증거: 스크린샷 `[private artifact ID omitted]`, self-test 전문 `[private artifact ID omitted]`. 원본은 Git에 복제하지 않았다. 화면과 해시 일치는 실게임 3D 오차의 측정값이 아니다.
 
 ### 기존 실행 식별 (2026-12-10 UTC)
 
 | 역할 | 지정 모델 / 실행 ID | 위치 | 시작–종료 |
 | --- | --- | --- | --- |
-| A · 평가 | `gpt-6.2-astra` / `/root/exp009_a` | Mac 내장 | 13:12:45–13:20:54 |
-| B · Studio | `gpt-6.2-astra` / `/root/studio_v02_b` | Mac 내장 | 13:12:59–13:21:16 |
-| C · 독립 검수 | `gpt-6.2-astra` / `/root/independent_c` | Mac 내장 | 13:21:25 요청, 검수 13:22:02–13:25:25 |
+| A · 평가 | `gpt-6.2-astra` / `task:exp009_a` | Mac 내장 | 13:12:45–13:20:54 |
+| B · Studio | `gpt-6.2-astra` / `task:studio_v02_b` | Mac 내장 | 13:12:59–13:21:16 |
+| C · 독립 검수 | `gpt-6.2-astra` / `task:independent_c` | Mac 내장 | 13:21:25 요청, 검수 13:22:02–13:25:25 |
 
-ID는 실행 시 부여된 canonical 경로이며 별도의 플랫폼 UUID는 확인하지 못했다.
+공개 표의 task 이름은 실행 역할을 나타내는 별칭이며, 플랫폼 UUID 및 내부 식별자는 비공개 근거에만 보관한다.
 
 ## 2026-12-10 UTC — VM DNS 중단 후 Mac 내장 재현
 
@@ -207,7 +207,7 @@ ID는 실행 시 부여된 canonical 경로이며 별도의 플랫폼 UUID는 �
 - A: 39개 입력, 고유 579창을 독립 검수하고 행 해시 일치를 확인했다. 2D는 재현됐지만 같은 창의 3D 결과는 0건. 401/579는 이 자료에 한해 맞고, 무요청을 무조건 일치로 계산하는 함수의 한계가 확인됐다. [분모·원본 해시](experiments/EXP-009-replay-paired-registration.md)
 - X: 관련 세 모듈 48개 통과. 몹이 숨은 목표에 따라 달리 배치되면 관측이 바뀌므로 동적 비누출을 확정하지 않음. [검수 원본 해시](results/2026-12-10-mac-resume.md)
 - Studio: 14:19:33 스폰한 별도 Mac 표시 검수에서 왕좌 장면 좌클릭 걷기와 우클릭 착지를 확인했다. [검수한 엔진·lab SHA / 화면·로그 근거](results/2026-12-10-studio-v02.md). EXP-009 재생이나 완주율 측정으로 합산하지 않는다.
-- lab 문서 게이트: `gpt-6.2-astra` / `/root/mac_lab_gate` / `6b1ab5e9-0ee4-83e8-9977-4b967ffe60ef` (스폰 약 14:23:23 UTC), Mac 내장 `~/dev/neural-agent-lab-main-gate`. HTTPS와 macOS 키체인 사용. VM은 GitHub DNS 실패로 게이트를 실행하지 않았다. lab의 두 검수 커밋과 동시 갱신한 AGENTS 규칙은 원래 조상으로 보존했다.
+- lab 문서 게이트: `gpt-6.2-astra` / `task:mac_lab_gate` / `[internal session ID omitted]` (스폰 약 14:23:23 UTC), Mac 내장 `$WORKSPACE/neural-agent-lab-main-gate`. HTTPS와 macOS 키체인 사용. VM은 GitHub DNS 실패로 게이트를 실행하지 않았다. lab의 두 검수 커밋과 동시 갱신한 AGENTS 규칙은 원래 조상으로 보존했다.
 
 - d4ml 최종: 전체 게이트를 통과한 후보 0, 원격 main `e6638e9f020c799f51746d85f245c7b9e2347531` 유지. ROOT(421개)는 실패했고, A/X 독립 후보는 수집에서 중단됐다. ROOT를 임시 결합한 A(437개)·X(427개)도 실패했다. [실행 시각·SHA·검사별 직접 출력](results/2026-12-10-mac-resume.md), [A 진단](experiments/EXP-009-replay-paired-registration.md). 이번 lab 변경은 위 결과의 **문서 기록**이지 d4ml 코드 병합이 아니다.
 

@@ -4,7 +4,7 @@
 
 ## 실행과 마지막 출력
 
-- 지정 모델 `gpt-6.2-astra`; canonical 실행 ID `/root/vm_benchmark`. 스폰 약 13:32:48, VM 검사 13:33:24–13:34:09 UTC. 별도 플랫폼 UUID 미노출.
+- 지정 모델 `gpt-6.2-astra`; canonical 실행 ID `task:vm_benchmark`. 스폰 약 13:32:48, VM 검사 13:33:24–13:34:09 UTC. 별도 플랫폼 UUID 미노출.
 - 실행 위치: Dot Cloud VM, Linux x86_64. 사양 관측: Debian 13 (trixie), 커널 6.18.64, Intel Xeon Platinum 8573C; `nproc` 및 proc에서 9개 관측(전용 물리 코어 수 아님). `lscpu`는 sysfs 접근 실패.
 - RAM 총 9.7 GiB, 가용 9.2 GiB, swap 0 B; workspace overlay 63G 중 60G 가용. Python 3.12.16, g++ 14.2.0. `nvidia-smi` 및 NVIDIA/DRI 기기 파일 미발견. 실제 GPU 연산 미검사. 세션 지속성·동시 실행 한도 미확인.
 - VM 명령에서 두 비공개 저장소 `d4ml`, `d4ml-data`를 HTTPS로 clone하려 했으나 각각 exit 128. **두 시도의 마지막 출력**: `fatal: could not read Username for 'https://github.com': No such device or address`. VM의 GitHub CLI 인증 없음; 별도 GitHub 연결로 파일을 읽은 것은 VM checkout의 증거가 아니다.

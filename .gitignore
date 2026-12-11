@@ -12,3 +12,18 @@ __pycache__/
 *.mp4
 *.mov
 data/raw/
+
+# Private evidence, extracted assets, model packages and credentials
+*.noindex/
+*.npz
+*.npy
+*.safetensors
+*.mlmodel
+*.mlpackage/
+*.pem
+*.key
+*.p12
+*.pfx
+*.log
+recordings/
+private/

@@ -18,7 +18,7 @@
   - `d4ml` (`main` @ `643dfbc` 위 v6/v7 작업트리: `native/d4_minisim/d4_minisim.cpp` 3,704줄, `src/d4ml/world_sim/{casc_navmesh,casc_game_data,fast_sim,map_bank}.py`, `cache.noindex/d4_minisim/{blizzard_navmesh_tiles,blizzard_game_data_v1.json,train_v5_blizzard_p160.npz}`)
 - **벤치마크 환경**: Apple M1 Pro (16GB), macOS, 동일 머신에서 직접 실측.
   - Swift 독립 벤치마크: `D4CameraHomography.swift` + `LastMileContract.swift` + `D4GeometrySim.swift`를 `D4KeyHelperContracts` 최소 4개 스텁(`NavVector`, `BaalFrameVision.floorMaskSide`, `BaalScreenObjectKind`, `BaalScreenDetection`)만으로 분리해 `swiftc -O` 릴리즈 컴파일(200×200 경사 높이장, 4개 3D 액터, `1508×891` 뷰포트, 단일 스레드 및 8스레드 `DispatchQueue.concurrentPerform`).
-  - C++17 벤치마크: `/Volumes/Dev/d4ml/.venv/bin/python` + `FastD4VecEnv`(`libd4minisim.dylib`), `train_v5_blizzard_p160.npz` (254맵), `num_envs ∈ {1, 16, 64, 256}`, `num_threads = min(8, num_envs)`, `v6 (212D)` 및 `v7 (10×48×48 EgoGrid)` 각각 실측.
+  - C++17 벤치마크: `$D4ML_ROOT/.venv/bin/python` + `FastD4VecEnv`(`libd4minisim.dylib`), `train_v5_blizzard_p160.npz` (254맵), `num_envs ∈ {1, 16, 64, 256}`, `num_threads = min(8, num_envs)`, `v6 (212D)` 및 `v7 (10×48×48 EgoGrid)` 각각 실측.
   - CASC 3D 복셀 전수 조사: `cache.noindex/d4_minisim/blizzard_navmesh_tiles/raw/`의 189개 저장 타일 `AIPathData` `m_detailGridWalkable` (`64³` 복셀) 전수 디코딩 및 `AICellData.aabbWalkableBounds` 교차 검증.
 
 ---

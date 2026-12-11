@@ -95,8 +95,8 @@
   1. 비포화 실게임 TP 점프에서 상/하 원근 비대칭 비율이 **`1.3072`** (95% CI `[1.1424, 1.3827]`, `p = 0.0002`)로 나타나 2D 선형/직교 야코비안 모델을 통계적으로 기각했다.
   2. 18/18 녹화의 macOS 타이틀바(`27 px @ 1280×754`)를 반영한 `FOVConvention = .vertical` 모델이 `HO_med = 0.37–0.43 px`로 `tb0`(`0.76–1.03 px`)·`horizontal`(`1.34–1.37 px`)·2D 선형(`1.30 px`)을 압도했다.
   3. 경로 A(TP 원근 피팅 `2.357–2.388 px/world`)와 경로 B(CASC NavMesh 정합 `2.40 px/world`, `angle = 315°`, `reflected = False`)가 **`0.48%`** 오차로 수렴해, 기존 `EXP-006` 가정값 `mapScale = 3.0`이 약 25% 과대였음을 입증했다. 단거리 TP도 `2.24 px`까지 실측되어 `4.5 px` 최소 하한 가정이 반박되었다.
-- **근거 / 실험 링크**: [EXP-008](experiments/EXP-008-agent-agnostic-sim3d-build-verify.md), `/Volumes/Dev/d4ml/analysis/d4_sim3d_calibration.json` (1차 생성).
-- **한계**: `eyeOffsetFromLookAt`(`2.357`) vs `eyeOffsetFromPlayer`(`2.388`)는 1.3% 차이로 미세 미분리이며, `/Volumes/Dev` 재연결 후 사후 감사 보완 3건 및 579-window 3D 리플레이 재검증이 필요하다.
+- **근거 / 실험 링크**: [EXP-008](experiments/EXP-008-agent-agnostic-sim3d-build-verify.md), `$D4ML_ROOT/analysis/d4_sim3d_calibration.json` (1차 생성).
+- **한계**: `eyeOffsetFromLookAt`(`2.357`) vs `eyeOffsetFromPlayer`(`2.388`)는 1.3% 차이로 미세 미분리이며, `$ARCHIVE_ROOT` 재연결 후 사후 감사 보완 3건 및 579-window 3D 리플레이 재검증이 필요하다.
 - **사용자 판단 또는 AI 제안**: **사용자 지시**(실게임 캘리브레이션 초기 병행) + **AI 실측 검증**.
 
 ---
@@ -104,8 +104,8 @@
 ## INS-011 — CASC 3D 복셀은 `+2.0u` 수직 오프셋 보정 시 실제 지면 마커와 반복셀(`0.205u`) 오차로 일치한다
 - **상태**: 검증됨 (189/189 타일 전수 디코딩 + `AICellData` 251/251 + `(Game)` 마커 194개 대조 근거)
 - **내용**: CASC `m_detailGridWalkable`은 바닥 솔리드 슬랩(중앙 두께 `2.0u`)이며 `AICellData.aabbWalkableBounds` 대비 정확히 `+2.0u` 상향 오프셋되어 있다. `floor_y = y_hi_idx * 0.5 - 2.0`으로 보정하자 251/251 셀 스택 100% 일치, 지면 마커 194개 `MAE 0.205u`(`med 0.000u`), 3대 고정 존 스티치 경계 오차 중앙값 `0.000u`를 달성했고, 진성 복층 오버행(`>= 1.5u`)은 전체의 **`0.816%`**로 정량 확인되었다.
-- **근거 / 실험 링크**: [EXP-008](experiments/EXP-008-agent-agnostic-sim3d-build-verify.md), `/Volumes/Dev/d4ml/src/d4ml/world_sim/casc_heightfield.py` (`17 passed`).
-- **한계**: 189타일 NPZ를 `libd4sim3d` C++ 풀에 직접 로딩해 전수 주행하는 테스트는 외장 SSD `/Volumes/Dev` 재연결 후 수행 예정.
+- **근거 / 실험 링크**: [EXP-008](experiments/EXP-008-agent-agnostic-sim3d-build-verify.md), `$D4ML_ROOT/src/d4ml/world_sim/casc_heightfield.py` (`17 passed`).
+- **한계**: 189타일 NPZ를 `libd4sim3d` C++ 풀에 직접 로딩해 전수 주행하는 테스트는 외장 SSD `$ARCHIVE_ROOT` 재연결 후 수행 예정.
 - **사용자 판단 또는 AI 제안**: **AI 실측 검증**.
 
 ---
@@ -114,7 +114,7 @@
 - **상태**: 검증됨 (Swift↔C++ 12,500+ 케이스 패리티 + M1 Pro & Colab Linux x86_64 실측 근거)
 - **내용**: `float`로 정밀도를 깎지 않고도 Binary64 `double` + `-ffp-contract=off` + 스택 전용(`operator new = 0`) + on-demand 아핀 스캔 `floorMask`만으로 Swift 골든 오라클과 `≤ 2.22e-16` 동치, `floorMask` 7,056,000비트 100% 일치, M1 Pro Cold-Working-Set 8T **295K–1.47M SPS**(무부하)를 달성했다. 동일 플랫폼 내 `1T/4T/8T` 및 Zero Observer-Effect(5,000틱)는 0비트 차이를 달성했으나, macOS ARM64 ↔ Linux x86_64 64-env×500틱은 `libm` 초월함수 1 ULP 차이로 `43/64`만 비트 일치했다.
 - **근거 / 실험 링크**: [EXP-008](experiments/EXP-008-agent-agnostic-sim3d-build-verify.md), `d4_sim3d_staging/analysis/{d4_sim3d_benchmark,d4_sim3d_linux_x86_check}.json` (`25 passed` macOS, `9/9 passed` Linux).
-- **한계**: 현재 `d4_sim3d`는 지형·카메라·충돌·문/출구 상호작용·시간 FSM 코어이며 전투/몹/루팅 동역학은 미포함. 또한 579 실게임 리플레이 윈도우에서의 3D vs 2D 충실도 비교는 `/Volumes/Dev` 재연결 후 실측 필요.
+- **한계**: 현재 `d4_sim3d`는 지형·카메라·충돌·문/출구 상호작용·시간 FSM 코어이며 전투/몹/루팅 동역학은 미포함. 또한 579 실게임 리플레이 윈도우에서의 3D vs 2D 충실도 비교는 `$ARCHIVE_ROOT` 재연결 후 실측 필요.
 - **사용자 판단 또는 AI 제안**: **사용자 원칙**(PPO 비전제 에이전트 비종속 시뮬레이터 우선 검증) + **GPT-6/AIS 교차 설계 + AI 구현·실측 검증**.
 
 ---

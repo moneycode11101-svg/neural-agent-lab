@@ -1,0 +1,240 @@
+[
+  {
+    "version": 12,
+    "floor": 1,
+    "seed": 14,
+    "BC_pose_tick": 1,
+    "CD_pose_tick": null,
+    "BC_first_changed_grid_or_scalar_tick": 1,
+    "CD_first_changed_grid_or_scalar_tick": null,
+    "first_C_contact": [
+      10,
+      1
+    ],
+    "first_D_contact": [
+      10,
+      1
+    ]
+  },
+  {
+    "version": 12,
+    "floor": 1,
+    "seed": 16,
+    "BC_pose_tick": 1,
+    "CD_pose_tick": null,
+    "BC_first_changed_grid_or_scalar_tick": 1,
+    "CD_first_changed_grid_or_scalar_tick": null,
+    "first_C_contact": [
+      10,
+      1
+    ],
+    "first_D_contact": [
+      10,
+      1
+    ]
+  },
+  {
+    "version": 12,
+    "floor": 1,
+    "seed": 1014,
+    "BC_pose_tick": 1,
+    "CD_pose_tick": null,
+    "BC_first_changed_grid_or_scalar_tick": 1,
+    "CD_first_changed_grid_or_scalar_tick": null,
+    "first_C_contact": [
+      3,
+      1
+    ],
+    "first_D_contact": [
+      3,
+      1
+    ]
+  },
+  {
+    "version": 12,
+    "floor": 1,
+    "seed": 1015,
+    "BC_pose_tick": 1,
+    "CD_pose_tick": null,
+    "BC_first_changed_grid_or_scalar_tick": 1,
+    "CD_first_changed_grid_or_scalar_tick": null,
+    "first_C_contact": [
+      21,
+      1
+    ],
+    "first_D_contact": [
+      21,
+      1
+    ]
+  },
+  {
+    "version": 13,
+    "floor": 1,
+    "seed": 2002,
+    "BC_pose_tick": 1,
+    "CD_pose_tick": null,
+    "BC_first_changed_grid_or_scalar_tick": 1,
+    "CD_first_changed_grid_or_scalar_tick": null,
+    "first_C_contact": [
+      3,
+      1
+    ],
+    "first_D_contact": [
+      3,
+      1
+    ]
+  },
+  {
+    "version": 13,
+    "floor": 1,
+    "seed": 2004,
+    "BC_pose_tick": 2,
+    "CD_pose_tick": null,
+    "BC_first_changed_grid_or_scalar_tick": 1,
+    "CD_first_changed_grid_or_scalar_tick": null,
+    "first_C_contact": [
+      13,
+      1
+    ],
+    "first_D_contact": [
+      13,
+      1
+    ]
+  },
+  {
+    "version": 13,
+    "floor": 1,
+    "seed": 2005,
+    "BC_pose_tick": 1,
+    "CD_pose_tick": null,
+    "BC_first_changed_grid_or_scalar_tick": 1,
+    "CD_first_changed_grid_or_scalar_tick": null,
+    "first_C_contact": [
+      8,
+      1
+    ],
+    "first_D_contact": [
+      8,
+      1
+    ]
+  },
+  {
+    "version": 13,
+    "floor": 1,
+    "seed": 2021,
+    "BC_pose_tick": 1,
+    "CD_pose_tick": null,
+    "BC_first_changed_grid_or_scalar_tick": 1,
+    "CD_first_changed_grid_or_scalar_tick": null,
+    "first_C_contact": [
+      10,
+      1
+    ],
+    "first_D_contact": [
+      10,
+      1
+    ]
+  },
+  {
+    "version": 13,
+    "floor": 1,
+    "seed": 2028,
+    "BC_pose_tick": 1,
+    "CD_pose_tick": null,
+    "BC_first_changed_grid_or_scalar_tick": 1,
+    "CD_first_changed_grid_or_scalar_tick": null,
+    "first_C_contact": [
+      9,
+      1
+    ],
+    "first_D_contact": [
+      9,
+      1
+    ]
+  },
+  {
+    "version": 13,
+    "floor": 1,
+    "seed": 2061,
+    "BC_pose_tick": 1,
+    "CD_pose_tick": null,
+    "BC_first_changed_grid_or_scalar_tick": 1,
+    "CD_first_changed_grid_or_scalar_tick": null,
+    "first_C_contact": [
+      44,
+      1
+    ],
+    "first_D_contact": [
+      44,
+      1
+    ]
+  },
+  {
+    "version": 13,
+    "floor": 1,
+    "seed": 2081,
+    "BC_pose_tick": 1,
+    "CD_pose_tick": null,
+    "BC_first_changed_grid_or_scalar_tick": 1,
+    "CD_first_changed_grid_or_scalar_tick": null,
+    "first_C_contact": [
+      46,
+      1
+    ],
+    "first_D_contact": [
+      46,
+      1
+    ]
+  },
+  {
+    "version": 13,
+    "floor": 1,
+    "seed": 2090,
+    "BC_pose_tick": 2,
+    "CD_pose_tick": null,
+    "BC_first_changed_grid_or_scalar_tick": 1,
+    "CD_first_changed_grid_or_scalar_tick": null,
+    "first_C_contact": [
+      2,
+      1
+    ],
+    "first_D_contact": [
+      2,
+      1
+    ]
+  },
+  {
+    "version": 13,
+    "floor": 1,
+    "seed": 2098,
+    "BC_pose_tick": 1,
+    "CD_pose_tick": null,
+    "BC_first_changed_grid_or_scalar_tick": 1,
+    "CD_first_changed_grid_or_scalar_tick": null,
+    "first_C_contact": [
+      24,
+      1
+    ],
+    "first_D_contact": [
+      24,
+      1
+    ]
+  },
+  {
+    "version": 13,
+    "floor": 3,
+    "seed": 2082,
+    "BC_pose_tick": 2,
+    "CD_pose_tick": null,
+    "BC_first_changed_grid_or_scalar_tick": 1,
+    "CD_first_changed_grid_or_scalar_tick": null,
+    "first_C_contact": [
+      3,
+      1
+    ],
+    "first_D_contact": [
+      3,
+      1
+    ]
+  }
+]

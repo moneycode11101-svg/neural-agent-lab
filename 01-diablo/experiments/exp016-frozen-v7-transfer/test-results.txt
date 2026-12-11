@@ -1,0 +1,6 @@
+=========================== short test summary info ============================
+FAILED tests/test_minisim_v7.py::test_ch0_observed_wall_inside_reveal - asser...
+FAILED tests/test_minisim_v7.py::test_hold_stands_still_and_combat_aura_kills_boss
+FAILED tests/test_minisim_v7.py::test_hold_auto_loot_aura_collects_star - Ass...
+3 failed, 18 passed, 2 deselected in 2.37s
+archived vs adapter-disabled observation/command/pose/termination parity: 884 array byte comparisons; 1008 environment decisions

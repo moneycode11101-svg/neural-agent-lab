@@ -1,3 +1,7 @@
+## EXP-016 — 2026-12-11 UTC
+
+최종 100,007,936스텝 v7을 재학습 없이 Mac에서 검증. 새 생성맵 층별 200개 B(2D)→C(3D)→D(상부 지지면): 1층 22/200 → 14/200 → 14/200, 3층 45/200 → 14/200 → 14/200. 정책 파일은 정확한 최종본이지만 보관 전처리가 최종 Colab 소스와 동일함은 미확인. 실제 영상의 독립 3D 등록 0/579, 실게임 완주 미검증. [실험 보고서](experiments/EXP-016-frozen-v7-transfer.md).
+
 ## EXP-015 — 2026-12-11 UTC
 
 Experimental heightfield/support comparison implemented and measured. Existing controller + upper-source support C: Floor 3 WALK 200/200 old and new holdouts; new Floor 1 187/200. Frozen failures 1/14 closed, 13 remain. B/D reconstruction not promoted. Same owner-private Studio updated. Not real-game fidelity validation. [Report](experiments/EXP-015-heightfield-surfaces.md).

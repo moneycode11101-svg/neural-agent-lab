@@ -1,0 +1,957 @@
+{
+  "A": {
+    "unseen_clean": {
+      "per_scenario": {
+        "nav": {
+          "n_episodes": 4,
+          "reach_rate": 0.25,
+          "bosses_killed": 0,
+          "loot_rate": 0.0,
+          "tp_short_frac": 0.0,
+          "tp_mid_frac": 0.2188,
+          "tp_max_frac": 0.7812
+        },
+        "summit": {
+          "n_episodes": 2,
+          "reach_rate": 1.0,
+          "bosses_killed": 6,
+          "loot_rate": 1.0,
+          "tp_short_frac": 0.0,
+          "tp_mid_frac": 0.3,
+          "tp_max_frac": 0.7
+        },
+        "throne": {
+          "n_episodes": 1,
+          "reach_rate": 0.0,
+          "bosses_killed": 0,
+          "loot_rate": 0.0,
+          "tp_short_frac": 0.0,
+          "tp_mid_frac": 0.0,
+          "tp_max_frac": 0.0
+        },
+        "chamber": {
+          "n_episodes": 1,
+          "reach_rate": 1.0,
+          "bosses_killed": 1,
+          "loot_rate": 1.0,
+          "tp_short_frac": 0.0,
+          "tp_mid_frac": 0.087,
+          "tp_max_frac": 0.913
+        }
+      },
+      "n_episodes": 8,
+      "reached_count": 4,
+      "reach_rate": 0.5,
+      "mean_time_s": 101.04,
+      "mean_time_reached_s": 22.08,
+      "efficiency_vs_oracle": 2.215,
+      "mean_tps": 8.12,
+      "mean_tp_fails": 57.62,
+      "mean_stalls": 1320.25,
+      "walk_frac": 0.9566,
+      "tp_frac": 0.0434,
+      "hold_frac": 0.0
+    },
+    "baal13_clean": {
+      "per_scenario": {
+        "nav": {
+          "n_episodes": 4,
+          "reach_rate": 0.5,
+          "bosses_killed": 0,
+          "loot_rate": 1.0,
+          "tp_short_frac": 0.0,
+          "tp_mid_frac": 0.2353,
+          "tp_max_frac": 0.7647
+        },
+        "summit": {
+          "n_episodes": 3,
+          "reach_rate": 0.0,
+          "bosses_killed": 9,
+          "loot_rate": 0.9,
+          "tp_short_frac": 0.0,
+          "tp_mid_frac": 0.2045,
+          "tp_max_frac": 0.7955
+        },
+        "throne": {
+          "n_episodes": 3,
+          "reach_rate": 0.3333,
+          "bosses_killed": 5,
+          "loot_rate": 1.0,
+          "tp_short_frac": 0.0,
+          "tp_mid_frac": 0.0741,
+          "tp_max_frac": 0.9259
+        },
+        "chamber": {
+          "n_episodes": 3,
+          "reach_rate": 0.6667,
+          "bosses_killed": 2,
+          "loot_rate": 1.0,
+          "tp_short_frac": 0.0244,
+          "tp_mid_frac": 0.122,
+          "tp_max_frac": 0.8537
+        }
+      },
+      "n_episodes": 13,
+      "reached_count": 5,
+      "reach_rate": 0.3846,
+      "mean_time_s": 122.52,
+      "mean_time_reached_s": 30.55,
+      "efficiency_vs_oracle": 3.894,
+      "mean_tps": 15.15,
+      "mean_tp_fails": 63.62,
+      "mean_stalls": 1250.54,
+      "walk_frac": 0.9544,
+      "tp_frac": 0.0429,
+      "hold_frac": 0.0028
+    },
+    "unseen_dr": {
+      "per_scenario": {
+        "nav": {
+          "n_episodes": 16,
+          "reach_rate": 0.5625,
+          "bosses_killed": 0,
+          "loot_rate": 0.75,
+          "tp_short_frac": 0.0,
+          "tp_mid_frac": 0.2481,
+          "tp_max_frac": 0.7519
+        },
+        "summit": {
+          "n_episodes": 8,
+          "reach_rate": 1.0,
+          "bosses_killed": 24,
+          "loot_rate": 1.0,
+          "tp_short_frac": 0.0,
+          "tp_mid_frac": 0.5,
+          "tp_max_frac": 0.5
+        },
+        "throne": {
+          "n_episodes": 4,
+          "reach_rate": 0.0,
+          "bosses_killed": 10,
+          "loot_rate": 1.0,
+          "tp_short_frac": 0.0,
+          "tp_mid_frac": 0.2045,
+          "tp_max_frac": 0.7955
+        },
+        "chamber": {
+          "n_episodes": 4,
+          "reach_rate": 0.75,
+          "bosses_killed": 4,
+          "loot_rate": 0.76,
+          "tp_short_frac": 0.0,
+          "tp_mid_frac": 0.2727,
+          "tp_max_frac": 0.7273
+        }
+      },
+      "n_episodes": 32,
+      "reached_count": 20,
+      "reach_rate": 0.625,
+      "mean_time_s": 74.36,
+      "mean_time_reached_s": 10.97,
+      "efficiency_vs_oracle": 1.417,
+      "mean_tps": 6.94,
+      "mean_tp_fails": 30.53,
+      "mean_stalls": 417.78,
+      "walk_frac": 0.9094,
+      "tp_frac": 0.0591,
+      "hold_frac": 0.0315
+    },
+    "baal13_dr": {
+      "per_scenario": {
+        "nav": {
+          "n_episodes": 8,
+          "reach_rate": 0.25,
+          "bosses_killed": 0,
+          "loot_rate": 0.0,
+          "tp_short_frac": 0.0,
+          "tp_mid_frac": 0.1971,
+          "tp_max_frac": 0.8029
+        },
+        "summit": {
+          "n_episodes": 6,
+          "reach_rate": 0.3333,
+          "bosses_killed": 18,
+          "loot_rate": 1.0,
+          "tp_short_frac": 0.0,
+          "tp_mid_frac": 0.2,
+          "tp_max_frac": 0.8
+        },
+        "throne": {
+          "n_episodes": 6,
+          "reach_rate": 0.6667,
+          "bosses_killed": 20,
+          "loot_rate": 1.0,
+          "tp_short_frac": 0.0,
+          "tp_mid_frac": 0.2353,
+          "tp_max_frac": 0.7647
+        },
+        "chamber": {
+          "n_episodes": 6,
+          "reach_rate": 0.6667,
+          "bosses_killed": 4,
+          "loot_rate": 1.0,
+          "tp_short_frac": 0.0,
+          "tp_mid_frac": 0.3387,
+          "tp_max_frac": 0.6613
+        }
+      },
+      "n_episodes": 26,
+      "reached_count": 12,
+      "reach_rate": 0.4615,
+      "mean_time_s": 120.01,
+      "mean_time_reached_s": 50.03,
+      "efficiency_vs_oracle": 5.162,
+      "mean_tps": 12.69,
+      "mean_tp_fails": 48.12,
+      "mean_stalls": 656.69,
+      "walk_frac": 0.9324,
+      "tp_frac": 0.0535,
+      "hold_frac": 0.0141
+    },
+    "train_stratified_first_four_each_zone": {
+      "per_scenario": {
+        "nav": {
+          "n_episodes": 12,
+          "reach_rate": 0.6667,
+          "bosses_killed": 0,
+          "loot_rate": 0.6667,
+          "tp_short_frac": 0.0,
+          "tp_mid_frac": 0.2616,
+          "tp_max_frac": 0.7384
+        },
+        "summit": {
+          "n_episodes": 4,
+          "reach_rate": 0.75,
+          "bosses_killed": 9,
+          "loot_rate": 1.0,
+          "tp_short_frac": 0.0,
+          "tp_mid_frac": 0.15,
+          "tp_max_frac": 0.85
+        },
+        "throne": {
+          "n_episodes": 4,
+          "reach_rate": 0.25,
+          "bosses_killed": 10,
+          "loot_rate": 0.9,
+          "tp_short_frac": 0.0,
+          "tp_mid_frac": 0.4286,
+          "tp_max_frac": 0.5714
+        },
+        "chamber": {
+          "n_episodes": 4,
+          "reach_rate": 1.0,
+          "bosses_killed": 4,
+          "loot_rate": 1.0,
+          "tp_short_frac": 0.0,
+          "tp_mid_frac": 0.3929,
+          "tp_max_frac": 0.6071
+        }
+      },
+      "n_episodes": 24,
+      "reached_count": 16,
+      "reach_rate": 0.6667,
+      "mean_time_s": 78.81,
+      "mean_time_reached_s": 28.21,
+      "efficiency_vs_oracle": 3.889,
+      "mean_tps": 10.62,
+      "mean_tp_fails": 36.25,
+      "mean_stalls": 649.38,
+      "walk_frac": 0.9555,
+      "tp_frac": 0.0397,
+      "hold_frac": 0.0048
+    }
+  },
+  "BCD": {
+    "holdout": {
+      "1": {
+        "B": {
+          "success": 22,
+          "eligible": 200,
+          "total": 200,
+          "mean_success_s": 43.130286363636365,
+          "success_route_len_over_oracle": 7.170073594899521,
+          "avg_t_s": 164.9443315,
+          "avg_length": 729.435714726448,
+          "avg_stalls": 1992.145,
+          "avg_contact_ticks": null,
+          "avg_tp_land": 18.44,
+          "avg_tp_fail": 119.285,
+          "avg_loop_revisits": 146.01,
+          "first_contact_counts": {},
+          "action_totals": {
+            "walk": 463206,
+            "tp": 27545,
+            "hold": 4082,
+            "exec_walk": 463206,
+            "exec_tp": 27545,
+            "exec_hold": 4082
+          }
+        },
+        "C": {
+          "success": 14,
+          "eligible": 200,
+          "total": 200,
+          "mean_success_s": 45.53809285714286,
+          "success_route_len_over_oracle": 7.366518304312631,
+          "avg_t_s": 170.5876665,
+          "avg_length": 527.2383958053589,
+          "avg_stalls": 2097.375,
+          "avg_contact_ticks": 2182.445,
+          "avg_tp_land": 11.14,
+          "avg_tp_fail": 133.025,
+          "avg_loop_revisits": 155.45,
+          "first_contact_counts": {
+            "1": 200
+          },
+          "action_totals": {
+            "walk": 479162,
+            "tp": 28833,
+            "hold": 3768,
+            "exec_walk": 479162,
+            "exec_tp": 28833,
+            "exec_hold": 3768
+          }
+        },
+        "D": {
+          "success": 14,
+          "eligible": 200,
+          "total": 200,
+          "mean_success_s": 45.53809285714286,
+          "success_route_len_over_oracle": 7.366518304312631,
+          "avg_t_s": 170.5876665,
+          "avg_length": 520.2019974136352,
+          "avg_stalls": 2101.2,
+          "avg_contact_ticks": 2185.145,
+          "avg_tp_land": 10.94,
+          "avg_tp_fail": 133.225,
+          "avg_loop_revisits": 155.66,
+          "first_contact_counts": {
+            "1": 200
+          },
+          "action_totals": {
+            "walk": 479162,
+            "tp": 28833,
+            "hold": 3768,
+            "exec_walk": 479162,
+            "exec_tp": 28833,
+            "exec_hold": 3768
+          }
+        }
+      },
+      "3": {
+        "B": {
+          "success": 45,
+          "eligible": 200,
+          "total": 200,
+          "mean_success_s": 39.497768888888885,
+          "success_route_len_over_oracle": 7.300370329527497,
+          "avg_t_s": 148.386998,
+          "avg_length": 882.8652474212646,
+          "avg_stalls": 1613.855,
+          "avg_contact_ticks": null,
+          "avg_tp_land": 22.935,
+          "avg_tp_fail": 93.52,
+          "avg_loop_revisits": 120.375,
+          "first_contact_counts": {},
+          "action_totals": {
+            "walk": 404107,
+            "tp": 23291,
+            "hold": 17763,
+            "exec_walk": 404107,
+            "exec_tp": 23291,
+            "exec_hold": 17763
+          }
+        },
+        "C": {
+          "success": 14,
+          "eligible": 200,
+          "total": 200,
+          "mean_success_s": 27.885714285714286,
+          "success_route_len_over_oracle": 6.146640004572227,
+          "avg_t_s": 169.352,
+          "avg_length": 552.4801971578598,
+          "avg_stalls": 2045.145,
+          "avg_contact_ticks": 2137.865,
+          "avg_tp_land": 10.745,
+          "avg_tp_fail": 128.22,
+          "avg_loop_revisits": 150.765,
+          "first_contact_counts": {
+            "1": 199,
+            "5": 1
+          },
+          "action_totals": {
+            "walk": 472501,
+            "tp": 27793,
+            "hold": 7762,
+            "exec_walk": 472501,
+            "exec_tp": 27793,
+            "exec_hold": 7762
+          }
+        },
+        "D": {
+          "success": 14,
+          "eligible": 200,
+          "total": 200,
+          "mean_success_s": 27.885714285714286,
+          "success_route_len_over_oracle": 6.146640004572227,
+          "avg_t_s": 169.352,
+          "avg_length": 622.3688886404037,
+          "avg_stalls": 1979.725,
+          "avg_contact_ticks": 2083.7,
+          "avg_tp_land": 11.99,
+          "avg_tp_fail": 126.52,
+          "avg_loop_revisits": 148.345,
+          "first_contact_counts": {
+            "1": 200
+          },
+          "action_totals": {
+            "walk": 467652,
+            "tp": 27702,
+            "hold": 12702,
+            "exec_walk": 467652,
+            "exec_tp": 27702,
+            "exec_hold": 12702
+          }
+        }
+      }
+    },
+    "historical": {
+      "1": {
+        "B": {
+          "success": 1,
+          "eligible": 13,
+          "total": 13,
+          "mean_success_s": 74.6,
+          "success_route_len_over_oracle": 11.75932731884438,
+          "avg_t_s": 171.8923076923077,
+          "avg_length": 682.7709068885216,
+          "avg_stalls": 2134.846153846154,
+          "avg_contact_ticks": null,
+          "avg_tp_land": 17.76923076923077,
+          "avg_tp_fail": 127.53846153846153,
+          "avg_loop_revisits": 149.23076923076923,
+          "first_contact_counts": {},
+          "action_totals": {
+            "walk": 31630,
+            "tp": 1889,
+            "hold": 0,
+            "exec_walk": 31630,
+            "exec_tp": 1889,
+            "exec_hold": 0
+          }
+        },
+        "C": {
+          "success": 0,
+          "eligible": 13,
+          "total": 13,
+          "mean_success_s": null,
+          "success_route_len_over_oracle": null,
+          "avg_t_s": 180.0,
+          "avg_length": 507.7464816753681,
+          "avg_stalls": 2237,
+          "avg_contact_ticks": 2374.6153846153848,
+          "avg_tp_land": 9.384615384615385,
+          "avg_tp_fail": 142.6153846153846,
+          "avg_loop_revisits": 162.15384615384616,
+          "first_contact_counts": {
+            "1": 13
+          },
+          "action_totals": {
+            "walk": 33124,
+            "tp": 1976,
+            "hold": 0,
+            "exec_walk": 33124,
+            "exec_tp": 1976,
+            "exec_hold": 0
+          }
+        },
+        "D": {
+          "success": 0,
+          "eligible": 13,
+          "total": 13,
+          "mean_success_s": null,
+          "success_route_len_over_oracle": null,
+          "avg_t_s": 180.0,
+          "avg_length": 507.7464816753681,
+          "avg_stalls": 2237,
+          "avg_contact_ticks": 2374.6153846153848,
+          "avg_tp_land": 9.384615384615385,
+          "avg_tp_fail": 142.6153846153846,
+          "avg_loop_revisits": 162.15384615384616,
+          "first_contact_counts": {
+            "1": 13
+          },
+          "action_totals": {
+            "walk": 33124,
+            "tp": 1976,
+            "hold": 0,
+            "exec_walk": 33124,
+            "exec_tp": 1976,
+            "exec_hold": 0
+          }
+        }
+      },
+      "3": {
+        "B": {
+          "success": 0,
+          "eligible": 1,
+          "total": 1,
+          "mean_success_s": null,
+          "success_route_len_over_oracle": null,
+          "avg_t_s": 180.0,
+          "avg_length": 880.5874633789062,
+          "avg_stalls": 2175,
+          "avg_contact_ticks": null,
+          "avg_tp_land": 28,
+          "avg_tp_fail": 117,
+          "avg_loop_revisits": 150,
+          "first_contact_counts": {},
+          "action_totals": {
+            "walk": 2555,
+            "tp": 145,
+            "hold": 0,
+            "exec_walk": 2555,
+            "exec_tp": 145,
+            "exec_hold": 0
+          }
+        },
+        "C": {
+          "success": 0,
+          "eligible": 1,
+          "total": 1,
+          "mean_success_s": null,
+          "success_route_len_over_oracle": null,
+          "avg_t_s": 180.0,
+          "avg_length": 933.2330322265625,
+          "avg_stalls": 2140,
+          "avg_contact_ticks": 2251,
+          "avg_tp_land": 21,
+          "avg_tp_fail": 14,
+          "avg_loop_revisits": 139,
+          "first_contact_counts": {
+            "1": 1
+          },
+          "action_totals": {
+            "walk": 2665,
+            "tp": 35,
+            "hold": 0,
+            "exec_walk": 2665,
+            "exec_tp": 35,
+            "exec_hold": 0
+          }
+        },
+        "D": {
+          "success": 0,
+          "eligible": 1,
+          "total": 1,
+          "mean_success_s": null,
+          "success_route_len_over_oracle": null,
+          "avg_t_s": 180.0,
+          "avg_length": 933.2330322265625,
+          "avg_stalls": 2140,
+          "avg_contact_ticks": 2251,
+          "avg_tp_land": 21,
+          "avg_tp_fail": 14,
+          "avg_loop_revisits": 139,
+          "first_contact_counts": {
+            "1": 1
+          },
+          "action_totals": {
+            "walk": 2665,
+            "tp": 35,
+            "hold": 0,
+            "exec_walk": 2665,
+            "exec_tp": 35,
+            "exec_hold": 0
+          }
+        }
+      }
+    }
+  },
+  "paired": {
+    "holdout": {
+      "1": {
+        "BC": {
+          "eligible": 200,
+          "loss": 13,
+          "gain": 5,
+          "both_pass": 9,
+          "both_fail": 173
+        },
+        "CD": {
+          "eligible": 200,
+          "loss": 0,
+          "gain": 0,
+          "both_pass": 14,
+          "both_fail": 186
+        },
+        "BD": {
+          "eligible": 200,
+          "loss": 13,
+          "gain": 5,
+          "both_pass": 9,
+          "both_fail": 173
+        }
+      },
+      "3": {
+        "BC": {
+          "eligible": 200,
+          "loss": 36,
+          "gain": 5,
+          "both_pass": 9,
+          "both_fail": 150
+        },
+        "CD": {
+          "eligible": 200,
+          "loss": 0,
+          "gain": 0,
+          "both_pass": 14,
+          "both_fail": 186
+        },
+        "BD": {
+          "eligible": 200,
+          "loss": 36,
+          "gain": 5,
+          "both_pass": 9,
+          "both_fail": 150
+        }
+      }
+    },
+    "historical": {
+      "1": {
+        "BC": {
+          "eligible": 13,
+          "loss": 1,
+          "gain": 0,
+          "both_pass": 0,
+          "both_fail": 12
+        },
+        "CD": {
+          "eligible": 13,
+          "loss": 0,
+          "gain": 0,
+          "both_pass": 0,
+          "both_fail": 13
+        },
+        "BD": {
+          "eligible": 13,
+          "loss": 1,
+          "gain": 0,
+          "both_pass": 0,
+          "both_fail": 12
+        }
+      },
+      "3": {
+        "BC": {
+          "eligible": 1,
+          "loss": 0,
+          "gain": 0,
+          "both_pass": 0,
+          "both_fail": 1
+        },
+        "CD": {
+          "eligible": 1,
+          "loss": 0,
+          "gain": 0,
+          "both_pass": 0,
+          "both_fail": 1
+        },
+        "BD": {
+          "eligible": 1,
+          "loss": 0,
+          "gain": 0,
+          "both_pass": 0,
+          "both_fail": 1
+        }
+      }
+    }
+  },
+  "throughput": {
+    "holdout": {
+      "B": {
+        "sps": 6486.837028922305,
+        "inference_ms_per_decision": 0.14532936783440392,
+        "map_setup_s": 2.826308502117172,
+        "decisions": 939994
+      },
+      "C": {
+        "sps": 6576.943943523335,
+        "inference_ms_per_decision": 0.14333351574719977,
+        "map_setup_s": 2.955618208972737,
+        "decisions": 1019819
+      },
+      "D": {
+        "sps": 6598.436310418092,
+        "inference_ms_per_decision": 0.1429059977022681,
+        "map_setup_s": 2.9886465810704976,
+        "decisions": 1019819
+      }
+    },
+    "frozen": {
+      "B": {
+        "sps": 5384.816320428011,
+        "inference_ms_per_decision": 0.17703286124734152,
+        "map_setup_s": 0.06403399980627,
+        "decisions": 36219
+      },
+      "C": {
+        "sps": 5439.247171705991,
+        "inference_ms_per_decision": 0.17466410148824768,
+        "map_setup_s": 0.06727812509052455,
+        "decisions": 37800
+      },
+      "D": {
+        "sps": 5434.781753633625,
+        "inference_ms_per_decision": 0.17508306700696863,
+        "map_setup_s": 0.06754845893010497,
+        "decisions": 37800
+      }
+    }
+  },
+  "reference_only": {
+    "1": {
+      "0": {
+        "fixed_route_done": 193,
+        "replanned_done": 193,
+        "tp_done": 192,
+        "exp014_controller_done": 193,
+        "exp014_tp_done": 192
+      },
+      "2": {
+        "fixed_route_done": 193,
+        "replanned_done": 193,
+        "tp_done": 192,
+        "exp014_controller_done": 193,
+        "exp014_tp_done": 192
+      }
+    },
+    "3": {
+      "0": {
+        "fixed_route_done": 191,
+        "replanned_done": 191,
+        "tp_done": 197,
+        "exp014_controller_done": 196,
+        "exp014_tp_done": 197
+      },
+      "2": {
+        "fixed_route_done": 195,
+        "replanned_done": 195,
+        "tp_done": 199,
+        "exp014_controller_done": 200,
+        "exp014_tp_done": 199
+      }
+    }
+  },
+  "historical_sampled_divergence": [
+    {
+      "floor": 1,
+      "seed": 14,
+      "version": 12,
+      "BC": {
+        "pose": 2,
+        "proposal": 2,
+        "observable_summary": 2
+      },
+      "CD": {
+        "pose": null,
+        "proposal": null,
+        "observable_summary": null
+      }
+    },
+    {
+      "floor": 1,
+      "seed": 16,
+      "version": 12,
+      "BC": {
+        "pose": 2,
+        "proposal": 2,
+        "observable_summary": 2
+      },
+      "CD": {
+        "pose": null,
+        "proposal": null,
+        "observable_summary": null
+      }
+    },
+    {
+      "floor": 1,
+      "seed": 1014,
+      "version": 12,
+      "BC": {
+        "pose": 2,
+        "proposal": 2,
+        "observable_summary": 2
+      },
+      "CD": {
+        "pose": null,
+        "proposal": null,
+        "observable_summary": null
+      }
+    },
+    {
+      "floor": 1,
+      "seed": 1015,
+      "version": 12,
+      "BC": {
+        "pose": 2,
+        "proposal": 2,
+        "observable_summary": 2
+      },
+      "CD": {
+        "pose": null,
+        "proposal": null,
+        "observable_summary": null
+      }
+    },
+    {
+      "floor": 1,
+      "seed": 2002,
+      "version": 13,
+      "BC": {
+        "pose": 2,
+        "proposal": 2,
+        "observable_summary": 2
+      },
+      "CD": {
+        "pose": null,
+        "proposal": null,
+        "observable_summary": null
+      }
+    },
+    {
+      "floor": 1,
+      "seed": 2004,
+      "version": 13,
+      "BC": {
+        "pose": 2,
+        "proposal": 3,
+        "observable_summary": 3
+      },
+      "CD": {
+        "pose": null,
+        "proposal": null,
+        "observable_summary": null
+      }
+    },
+    {
+      "floor": 1,
+      "seed": 2005,
+      "version": 13,
+      "BC": {
+        "pose": 2,
+        "proposal": 2,
+        "observable_summary": 2
+      },
+      "CD": {
+        "pose": null,
+        "proposal": null,
+        "observable_summary": null
+      }
+    },
+    {
+      "floor": 1,
+      "seed": 2021,
+      "version": 13,
+      "BC": {
+        "pose": 2,
+        "proposal": 2,
+        "observable_summary": 2
+      },
+      "CD": {
+        "pose": null,
+        "proposal": null,
+        "observable_summary": null
+      }
+    },
+    {
+      "floor": 1,
+      "seed": 2028,
+      "version": 13,
+      "BC": {
+        "pose": 2,
+        "proposal": 2,
+        "observable_summary": 2
+      },
+      "CD": {
+        "pose": null,
+        "proposal": null,
+        "observable_summary": null
+      }
+    },
+    {
+      "floor": 1,
+      "seed": 2061,
+      "version": 13,
+      "BC": {
+        "pose": 2,
+        "proposal": 2,
+        "observable_summary": 2
+      },
+      "CD": {
+        "pose": null,
+        "proposal": null,
+        "observable_summary": null
+      }
+    },
+    {
+      "floor": 1,
+      "seed": 2081,
+      "version": 13,
+      "BC": {
+        "pose": 2,
+        "proposal": 2,
+        "observable_summary": 2
+      },
+      "CD": {
+        "pose": null,
+        "proposal": null,
+        "observable_summary": null
+      }
+    },
+    {
+      "floor": 1,
+      "seed": 2090,
+      "version": 13,
+      "BC": {
+        "pose": 2,
+        "proposal": 3,
+        "observable_summary": 2
+      },
+      "CD": {
+        "pose": null,
+        "proposal": null,
+        "observable_summary": null
+      }
+    },
+    {
+      "floor": 1,
+      "seed": 2098,
+      "version": 13,
+      "BC": {
+        "pose": 2,
+        "proposal": 2,
+        "observable_summary": 2
+      },
+      "CD": {
+        "pose": null,
+        "proposal": null,
+        "observable_summary": null
+      }
+    },
+    {
+      "floor": 3,
+      "seed": 2082,
+      "version": 13,
+      "BC": {
+        "pose": 2,
+        "proposal": 3,
+        "observable_summary": 2
+      },
+      "CD": {
+        "pose": null,
+        "proposal": null,
+        "observable_summary": null
+      }
+    }
+  ]
+}

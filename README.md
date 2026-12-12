@@ -4,6 +4,8 @@ AI-assisted learning and experiments in neural agents.
 
 신경망과 자율 에이전트를 실제 프로젝트로 탐구하는 개인 학습 연구실이다. AI에게 구현과 실험을 적극적으로 위임하되, 인간이 어떤 문제에 부딪혔고 무엇을 발견했으며 왜 방향을 바꾸었는지를 기록한다.
 
+**[바알런 RTS-02 인수인계](01-diablo/experiments/rts-02-validation/START-HERE.md)** · 2026-12-12 연구 브랜치. 고정 구역 정합, 아리앗 이동 원인 분리, Carbon 자문을 포함한다.
+
 ## Projects
 
 | Project | Theme | Status |

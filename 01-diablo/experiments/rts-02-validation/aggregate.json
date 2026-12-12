@@ -1,0 +1,427 @@
+{
+  "fixed": {
+    "fixed_segments": 27,
+    "gap_px": 5.099,
+    "nearest_exit_px": 93.078,
+    "td_check": {
+      "bboxFootVsConditioned": 3.843,
+      "bboxFootVsRaw": 47.745,
+      "firstIconOrHUD": 8.316,
+      "firstScreen": 58.982,
+      "iconOrBossHUDFrames": 774,
+      "observedFarIcons": 90,
+      "pairedBoxAndIcon": 9,
+      "questFrames": 900
+    },
+    "terrain": {
+      "body": 24,
+      "point": 24,
+      "total": 25,
+      "walk": 24
+    },
+    "widening": [
+      [
+        20,
+        0,
+        2,
+        2,
+        9
+      ],
+      [
+        35,
+        0,
+        2,
+        2,
+        9
+      ],
+      [
+        38,
+        125,
+        2,
+        2,
+        9
+      ]
+    ],
+    "zones": {
+      "AS": {
+        "check_masks": 77,
+        "conditioned_dice": 0.8526,
+        "dice": 0.777,
+        "error_px": {
+          "altar": 18.51,
+          "gate": 17.17
+        },
+        "fit_masks": 629,
+        "shift24": 0.6124
+      },
+      "TD": {
+        "check_masks": 300,
+        "conditioned_dice": 0.9181,
+        "dice": 0.6717,
+        "error_px": {
+          "green": 38.63
+        },
+        "fit_masks": 2203,
+        "shift24": 0.5706
+      },
+      "WC": {
+        "check_masks": 87,
+        "conditioned_dice": 0.8811,
+        "dice": 0.8811,
+        "error_px": {},
+        "fit_masks": 659,
+        "shift24": 0.585
+      }
+    }
+  },
+  "motion": {
+    "batches": 21,
+    "comparisons": {
+      "B": {
+        "active": 40,
+        "clip_under_one": 0,
+        "conservative_over": 23,
+        "errors": {
+          "CGstamp": 3.480055,
+          "base": 3.479744,
+          "fixedBase": 3.479744,
+          "fixedEarlierSysID": 3.052515,
+          "fixedSpeed": 3.269746,
+          "matchedFit": 3.277977,
+          "matchedPrior": 2.375879,
+          "speedOnly": 3.269746
+        },
+        "over": 24,
+        "straight_clip": 0,
+        "straight_no_clip": 29
+      },
+      "C": {
+        "active": 37,
+        "clip_under_one": 10,
+        "conservative_over": 10,
+        "errors": {
+          "CGstamp": 3.229692,
+          "base": 3.229961,
+          "fixedBase": 2.350349,
+          "fixedEarlierSysID": 2.80511,
+          "fixedSpeed": 2.085517,
+          "matchedFit": 2.28905,
+          "matchedPrior": 2.139301,
+          "speedOnly": 3.238034
+        },
+        "over": 10,
+        "straight_clip": 15,
+        "straight_no_clip": 14
+      }
+    },
+    "fit_A": {
+      "lag": 0,
+      "n": 158,
+      "speed": 11.84191777
+    },
+    "intervals": {
+      "HUD": 49,
+      "TP": 217,
+      "active": 343,
+      "edge": 20,
+      "eligible": 586,
+      "missing": 4,
+      "ptsFrames": 5283,
+      "straight": 216,
+      "total": 872,
+      "usable": 582
+    },
+    "projections_per_pass": 9064,
+    "repeat_files": 101,
+    "single_hold_B": {
+      "base": 34.3734001,
+      "base_path_length": 34.9941978,
+      "fast_all": 28.04127041,
+      "fast_here": 51.40029613,
+      "fast_here_flat": 59.75720125,
+      "screen_proxy": 60.65124193,
+      "seconds": 3.2402035
+    },
+    "steps_per_pass": 1397376,
+    "world_position_verified": false
+  },
+  "native": {
+    "clean": {
+      "AS": [
+        0,
+        5
+      ],
+      "AW": [
+        2,
+        6
+      ],
+      "TD": [
+        0,
+        5
+      ],
+      "WC": [
+        5,
+        5
+      ],
+      "WK": [
+        2,
+        6
+      ],
+      "contact-AS": [
+        0,
+        3
+      ],
+      "contact-TD": [
+        1,
+        3
+      ],
+      "contact-WC": [
+        3,
+        3
+      ],
+      "fixed-chain": [
+        0,
+        3
+      ],
+      "micro": [
+        8,
+        10
+      ],
+      "route": [
+        0,
+        10
+      ]
+    },
+    "episodes": 74,
+    "fault": {
+      "AW/pillar": [
+        1,
+        1
+      ],
+      "WC/noAttack": [
+        0,
+        1
+      ],
+      "WK/closedDoor": [
+        0,
+        1
+      ],
+      "contact-AS/noAttack": [
+        0,
+        1
+      ],
+      "contact-TD/noAttack": [
+        0,
+        1
+      ],
+      "contact-TD/portalVeto": [
+        0,
+        1
+      ],
+      "micro/closedDoor": [
+        1,
+        1
+      ],
+      "micro/conservativeTP": [
+        1,
+        1
+      ],
+      "micro/dropFirstCommand": [
+        1,
+        1
+      ],
+      "micro/noAttack": [
+        0,
+        1
+      ],
+      "micro/ocrGap": [
+        1,
+        1
+      ],
+      "micro/pillar": [
+        0,
+        1
+      ],
+      "micro/portalVeto": [
+        0,
+        1
+      ],
+      "micro/staleComplete": [
+        1,
+        1
+      ],
+      "route/conservativeTP": [
+        0,
+        1
+      ]
+    },
+    "last_zone_in_route_clean": {
+      "ancientsWay": 6,
+      "arreatSummit": 4
+    },
+    "old_files": 280,
+    "registration": {
+      "ADE": null,
+      "FDE": null,
+      "n": 579,
+      "registeredWindows": 0
+    },
+    "repeated_artifacts": {
+      "canonical": 62,
+      "reproduction": 62
+    },
+    "rts01": 305,
+    "seconds": [
+      60.917,
+      59.725
+    ],
+    "testbed00": 148,
+    "ticks": 91679,
+    "ticks_per_second": [
+      1504.98,
+      1535.01
+    ],
+    "ui_cases": 5,
+    "ui_ticks": 6908,
+    "virtual_hz": 8
+  },
+  "real_success_rate": null,
+  "schema": "rts02.aggregate.v1",
+  "teleport": {
+    "both_sim_only_video_only_neither": {
+      "all": {
+        "delay4": [
+          37,
+          67,
+          16,
+          134
+        ],
+        "eventCursor": [
+          50,
+          140,
+          3,
+          61
+        ],
+        "history": [
+          49,
+          129,
+          4,
+          72
+        ],
+        "noSnap": [
+          49,
+          133,
+          4,
+          68
+        ],
+        "sameReady": [
+          41,
+          104,
+          12,
+          97
+        ],
+        "stitched": [
+          50,
+          139,
+          3,
+          62
+        ]
+      },
+      "holdout": {
+        "delay4": [
+          6,
+          2,
+          2,
+          11
+        ],
+        "eventCursor": [
+          6,
+          4,
+          2,
+          9
+        ],
+        "history": [
+          6,
+          4,
+          2,
+          9
+        ],
+        "noSnap": [
+          6,
+          4,
+          2,
+          9
+        ],
+        "sameReady": [
+          6,
+          3,
+          2,
+          10
+        ],
+        "stitched": [
+          6,
+          4,
+          2,
+          9
+        ]
+      },
+      "train": {
+        "delay4": [
+          31,
+          65,
+          14,
+          123
+        ],
+        "eventCursor": [
+          44,
+          136,
+          1,
+          52
+        ],
+        "history": [
+          43,
+          125,
+          2,
+          63
+        ],
+        "noSnap": [
+          43,
+          129,
+          2,
+          59
+        ],
+        "sameReady": [
+          35,
+          101,
+          10,
+          87
+        ],
+        "stitched": [
+          44,
+          135,
+          1,
+          53
+        ]
+      }
+    },
+    "lag_aligned": 75,
+    "lag_frames_median": 4.0,
+    "largest_session_sim_only": 134,
+    "paired_rows": 1016,
+    "projections": 3119,
+    "requests": 254,
+    "screen_aligned_usable_candidates": {
+      "FP": [
+        12,
+        45,
+        75
+      ],
+      "TP": [
+        7,
+        30,
+        40
+      ]
+    },
+    "windows": 579
+  }
+}

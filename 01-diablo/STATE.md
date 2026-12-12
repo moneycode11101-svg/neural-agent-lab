@@ -1,6 +1,16 @@
-# Current State — RTS-01 (2026-12-12 · 브랜치별 인수인계)
+# Current State — RTS-02 (2026-12-12 · 연구 브랜치)
 
-**현재 작업은 [바알런 5구역 헤드리스 회귀 시험](experiments/rts-01-headless/START-HERE.md)이다.** 이전 TESTBED-00 동결 148건 유지, 새 폐루프 305건에서 행동·상태 지문이 두 번 일치했다. 기존 녹화 9회에서 왕좌의 이른 F 제안은 시험용 후보에서 325프레임에서 0으로 줄었다. 전환 주변의 제안은 9/9회 남았지만 실제 개방과 진입 성공은 모른다. 앱은 바꾸지 않았다.
+**[여기서 시작](experiments/rts-02-validation/START-HERE.md)** · [실험 일지](experiments/rts-02-validation/LOG.md) · [아리앗 후속](experiments/rts-02-validation/ARREAT.md) · [Carbon 자문](experiments/rts-02-validation/CARBON.md)
+
+정책을 바꾸지 않고 74조건을 독립적으로 두 번 실행해 모두 재현했다. 웹과 명령행은 5조건의 6,908틱이 일치했다. 간이 코스는 8/10이지만 관측에 맞춘 경로는 0/10이다. 실제 게임 완주율과 독립 3D 정합 오차는 미측정이다.
+
+아리앗 한 구간은 보행 상한에 걸렸으나 다른 녹화에는 클릭 중 정지도 있었다. 일괄 증속을 적용하지 않았다. 다음 후보는 왕좌 표지를 가리고 주변 배경으로 맞춘 뒤 표지·화면 검출·구역 전환을 분리하는 것이다. 여기까지는 제안이다.
+
+---
+
+## 이전 상태 — RTS-01 (2026-12-12 · 브랜치별 인수인계)
+
+**당시 작업은 [바알런 5구역 헤드리스 회귀 시험](experiments/rts-01-headless/START-HERE.md)이다.** 이전 TESTBED-00 동결 148건 유지, 새 폐루프 305건에서 행동·상태 지문이 두 번 일치했다. 기존 녹화 9회에서 왕좌의 이른 F 제안은 시험용 후보에서 325프레임에서 0으로 줄었다. 전환 주변의 제안은 9/9회 남았지만 실제 개방과 진입 성공은 모른다. 앱은 바꾸지 않았다.
 
 독립 3D 정합은 여전히 0/579다. 먼저 고정 구역의 제단·전투·포털 기준점과 관측 누락을 분리한다. 이 브랜치의 실험 우선순위는 아래 과거 상태와 다르다. [연구일지](experiments/rts-01-headless/LOG.md) · [측정과 한계](experiments/rts-01-headless/README.md) · [집계](experiments/rts-01-headless/aggregate.json)
 

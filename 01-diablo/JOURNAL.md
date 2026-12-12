@@ -250,3 +250,9 @@ SSD의 앞선 단건 `git pull --ff-only` 결과는 이미 `e6638e9`여서 변�
 - [TESTBED-00](experiments/testbed-00-level-a/README.md) 148건의 동결 기준을 유지하고 5구역 사건 시험과 구역별 마스크 시험 305건을 두 번 실행했다. 기존 시험과 새 시험의 성공 조건을 합산하지 않았다.
 - 짧은 합성 코스의 문 앞 재시도 개선은 녹화에서 필요한 감지 신호 자체가 없어 채택하지 않았다. 왕좌는 별도 후보가 조기 제안을 줄였으나 입력을 바꾼 뒤의 현실 반응을 볼 수 없어 원래 앱에 반영하지 않았다.
 - [다음 작업 및 재현](experiments/rts-01-headless/START-HERE.md) · [실험 일지](experiments/rts-01-headless/LOG.md) · [근거 장부](experiments/rts-01-headless/EVIDENCE.md).
+
+## 2026-12-12 UTC — RTS-02: 같은 엔진의 반복 실행과 실제 행동 예측을 분리
+
+- [본편](experiments/rts-02-validation/README.md)에서 동결 148건과 305건을 보존했고 새 74조건과 브라우저 대조를 반복했다. TP 139건은 시뮬레이션 쪽에만 보인 점프이지 서버 거부 횟수가 아니다.
+- [아리앗 후속](experiments/rts-02-validation/ARREAT.md)은 화면 변환과 고정 시차를 대조하고, 속도를 바꾼 시점에 따라 누적 경로와 오차가 달라짐을 확인했다. 일괄 보정은 채택하지 않았다.
+- [실행 순서](experiments/rts-02-validation/LOG.md) · [자문과 미검증 제안](experiments/rts-02-validation/CARBON.md) · [인수인계](experiments/rts-02-validation/START-HERE.md).

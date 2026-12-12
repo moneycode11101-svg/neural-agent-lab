@@ -1,0 +1,434 @@
+{
+  "schema": 1,
+  "portal": "frozen",
+  "prefix": "provisional",
+  "reach": 2.4,
+  "worldTruth": null,
+  "serverAcceptance": null,
+  "policyWinRate": null,
+  "addedPrefixCompletions": 0,
+  "legend": {
+    "arrivals": "recorded, frozen, locked, eligibility only, repositioned last segment",
+    "actions": "left, interact, right after the reference intervention",
+    "scheduled": "planned, before blackout, with subsequent input",
+    "arms": "baseline, equal time no inputs, observed prefix; each [constrained ticks out of 32, engine jumps, net displacement proxy] 1 to 5 s",
+    "priorButtons": "left, right from loading HUD end to reference start",
+    "units": "minRange: engine world; short/proxyGap/arms: nominal map px; no server ground truth"
+  },
+  "runs": [
+    {
+      "run": "A1",
+      "arrivals": [
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "actions": [
+        1,
+        2,
+        0
+      ],
+      "minRange": 30.1058,
+      "short": 65.033,
+      "proxyGap": 74.867,
+      "scheduled": [
+        34,
+        20,
+        19
+      ],
+      "noReach": 19,
+      "priorMS": 202.65,
+      "priorButtons": [
+        1,
+        0
+      ],
+      "arms": [
+        [
+          0,
+          2,
+          58.819
+        ],
+        [
+          0,
+          2,
+          58.819
+        ],
+        [
+          0,
+          2,
+          58.819
+        ]
+      ]
+    },
+    {
+      "run": "A2",
+      "arrivals": [
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "actions": [
+        11,
+        19,
+        0
+      ],
+      "minRange": 78.0492,
+      "short": 151.205,
+      "proxyGap": 179.318,
+      "scheduled": [
+        34,
+        34,
+        34
+      ],
+      "noReach": 34,
+      "priorMS": 1354.521,
+      "priorButtons": [
+        6,
+        0
+      ],
+      "arms": [
+        [
+          28,
+          0,
+          1.562
+        ],
+        [
+          28,
+          0,
+          1.562
+        ],
+        [
+          0,
+          2,
+          76.673
+        ]
+      ]
+    },
+    {
+      "run": "A3",
+      "arrivals": [
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "actions": [
+        3,
+        5,
+        0
+      ],
+      "minRange": 77.6594,
+      "short": 177.983,
+      "proxyGap": 187.03,
+      "scheduled": [
+        34,
+        23,
+        23
+      ],
+      "noReach": 23,
+      "priorMS": 1416.245,
+      "priorButtons": [
+        5,
+        1
+      ],
+      "arms": [
+        [
+          30,
+          0,
+          3.519
+        ],
+        [
+          30,
+          0,
+          3.519
+        ],
+        [
+          32,
+          0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "run": "A4",
+      "arrivals": [
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "actions": [
+        1,
+        2,
+        0
+      ],
+      "minRange": 46.0756,
+      "short": 102.006,
+      "proxyGap": 110.126,
+      "scheduled": [
+        34,
+        21,
+        20
+      ],
+      "noReach": 20,
+      "priorMS": 1431.779,
+      "priorButtons": [
+        4,
+        0
+      ],
+      "arms": [
+        [
+          9,
+          1,
+          46.538
+        ],
+        [
+          9,
+          1,
+          46.538
+        ],
+        [
+          0,
+          2,
+          74.287
+        ]
+      ]
+    },
+    {
+      "run": "A5",
+      "arrivals": [
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": [
+        15,
+        24,
+        0
+      ],
+      "minRange": 77.8161,
+      "short": 141.089,
+      "proxyGap": 173.239,
+      "scheduled": [
+        34,
+        34,
+        34
+      ],
+      "noReach": 34,
+      "priorMS": 1364.4,
+      "priorButtons": [
+        6,
+        0
+      ],
+      "arms": [
+        [
+          23,
+          0,
+          1.067
+        ],
+        [
+          23,
+          0,
+          1.067
+        ],
+        [
+          0,
+          3,
+          88.032
+        ]
+      ]
+    },
+    {
+      "run": "A6",
+      "arrivals": [
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "actions": [
+        6,
+        10,
+        0
+      ],
+      "minRange": 72.5266,
+      "short": 160.537,
+      "proxyGap": 174.033,
+      "scheduled": [
+        34,
+        29,
+        29
+      ],
+      "noReach": 29,
+      "priorMS": 1209.448,
+      "priorButtons": [
+        1,
+        1
+      ],
+      "arms": [
+        [
+          23,
+          0,
+          4.067
+        ],
+        [
+          23,
+          0,
+          4.067
+        ],
+        [
+          1,
+          1,
+          52.003
+        ]
+      ]
+    },
+    {
+      "run": "A7",
+      "arrivals": [
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": [
+        1,
+        1,
+        0
+      ],
+      "minRange": 78.5387,
+      "short": 178.683,
+      "proxyGap": 182.223,
+      "scheduled": [
+        34,
+        19,
+        18
+      ],
+      "noReach": 18,
+      "priorMS": 1350.074,
+      "priorButtons": [
+        6,
+        0
+      ],
+      "arms": [
+        [
+          25,
+          0,
+          4.93
+        ],
+        [
+          25,
+          0,
+          4.93
+        ],
+        [
+          2,
+          2,
+          73.686
+        ]
+      ]
+    },
+    {
+      "run": "A8",
+      "arrivals": [
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "actions": [
+        5,
+        7,
+        0
+      ],
+      "minRange": 77.8161,
+      "short": 167.499,
+      "proxyGap": 187.182,
+      "scheduled": [
+        34,
+        27,
+        26
+      ],
+      "noReach": 26,
+      "priorMS": 1215.749,
+      "priorButtons": [
+        5,
+        0
+      ],
+      "arms": [
+        [
+          29,
+          0,
+          1.388
+        ],
+        [
+          29,
+          0,
+          1.388
+        ],
+        [
+          17,
+          1,
+          40.204
+        ]
+      ]
+    },
+    {
+      "run": "B0",
+      "arrivals": [
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": [
+        4,
+        6,
+        0
+      ],
+      "minRange": 74.2315,
+      "short": 169.572,
+      "proxyGap": 175.488,
+      "scheduled": [
+        34,
+        25,
+        24
+      ],
+      "noReach": 24,
+      "priorMS": 1357.169,
+      "priorButtons": [
+        6,
+        0
+      ],
+      "arms": [
+        [
+          28,
+          0,
+          7.881
+        ],
+        [
+          28,
+          0,
+          7.881
+        ],
+        [
+          0,
+          0,
+          41.513
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,397 @@
+{
+  "closed_loop": {
+    "chain_successes_of_two": {
+      "3-layer": 0,
+      "3-layer+prompt": 2,
+      "sensor-control": 2,
+      "v5": 2,
+      "v5+prompt": 2
+    },
+    "clean_pair_counts_3layer_then_v5": {
+      "00": 12,
+      "01": 22,
+      "10": 1,
+      "11": 2
+    },
+    "json_pairs": 280,
+    "mask": 222,
+    "micro": 83,
+    "policy_cells": {
+      "3-layer+prompt/clean": {
+        "ancientsWay": [
+          0,
+          11,
+          11
+        ],
+        "arreatSummit": [
+          0,
+          7,
+          7
+        ],
+        "throneOfDestruction": [
+          1,
+          3,
+          3
+        ],
+        "worldstoneChamber": [
+          0,
+          3,
+          3
+        ],
+        "worldstoneKeep": [
+          3,
+          13,
+          13
+        ]
+      },
+      "3-layer/clean": {
+        "ancientsWay": [
+          0,
+          11,
+          11
+        ],
+        "arreatSummit": [
+          0,
+          7,
+          7
+        ],
+        "throneOfDestruction": [
+          1,
+          3,
+          3
+        ],
+        "worldstoneChamber": [
+          0,
+          3,
+          3
+        ],
+        "worldstoneKeep": [
+          2,
+          13,
+          13
+        ]
+      },
+      "3-layer/conservativeTP": {
+        "ancientsWay": [
+          0,
+          11,
+          11
+        ],
+        "arreatSummit": [
+          0,
+          7,
+          7
+        ],
+        "throneOfDestruction": [
+          1,
+          3,
+          3
+        ],
+        "worldstoneChamber": [
+          0,
+          3,
+          3
+        ],
+        "worldstoneKeep": [
+          2,
+          13,
+          13
+        ]
+      },
+      "v5+prompt/clean": {
+        "ancientsWay": [
+          10,
+          11,
+          0
+        ],
+        "arreatSummit": [
+          4,
+          7,
+          0
+        ],
+        "throneOfDestruction": [
+          0,
+          3,
+          3
+        ],
+        "worldstoneChamber": [
+          0,
+          3,
+          3
+        ],
+        "worldstoneKeep": [
+          10,
+          13,
+          0
+        ]
+      },
+      "v5/clean": {
+        "ancientsWay": [
+          10,
+          11,
+          0
+        ],
+        "arreatSummit": [
+          4,
+          7,
+          0
+        ],
+        "throneOfDestruction": [
+          0,
+          3,
+          3
+        ],
+        "worldstoneChamber": [
+          0,
+          3,
+          3
+        ],
+        "worldstoneKeep": [
+          10,
+          13,
+          0
+        ]
+      },
+      "v5/conservativeTP": {
+        "ancientsWay": [
+          10,
+          11,
+          0
+        ],
+        "arreatSummit": [
+          4,
+          7,
+          0
+        ],
+        "throneOfDestruction": [
+          0,
+          3,
+          3
+        ],
+        "worldstoneChamber": [
+          0,
+          3,
+          3
+        ],
+        "worldstoneKeep": [
+          8,
+          13,
+          0
+        ]
+      }
+    },
+    "ticks": 267581,
+    "tp_outcome_changes": [
+      {
+        "clean": 1,
+        "conservative": 0,
+        "first_command_tick": 29,
+        "first_delta_tick": 28,
+        "landing_to_block": true,
+        "policy": "v5",
+        "same_except_receipt": true,
+        "zone": "worldstoneKeep"
+      },
+      {
+        "clean": 1,
+        "conservative": 0,
+        "first_command_tick": 71,
+        "first_delta_tick": 70,
+        "landing_to_block": true,
+        "policy": "v5",
+        "same_except_receipt": true,
+        "zone": "worldstoneKeep"
+      }
+    ]
+  },
+  "deployment": false,
+  "fixed_observation": {
+    "frames": 27867,
+    "near_eligible": 120,
+    "near_strong_cached": 0,
+    "near_strong_fresh": 0,
+    "ordinary_transitions": 27,
+    "portal": {
+      "guarded": {
+        "click_early": [
+          0,
+          0
+        ],
+        "click_near": [
+          21,
+          9
+        ],
+        "f_early": [
+          0,
+          0
+        ],
+        "f_near": [
+          24,
+          9
+        ],
+        "first_f_n": 9,
+        "median_first_f_s": -3.3076
+      },
+      "noBoxes": {
+        "click_early": [
+          266,
+          8
+        ],
+        "click_near": [
+          114,
+          9
+        ],
+        "f_early": [
+          325,
+          8
+        ],
+        "f_near": [
+          138,
+          9
+        ],
+        "first_f_n": 9,
+        "median_first_f_s": -30.984
+      },
+      "noGreen": {
+        "click_early": [
+          41,
+          2
+        ],
+        "click_near": [
+          116,
+          9
+        ],
+        "f_early": [
+          49,
+          2
+        ],
+        "f_near": [
+          143,
+          9
+        ],
+        "first_f_n": 9,
+        "median_first_f_s": -3.9181
+      },
+      "noLegacyRed": {
+        "click_early": [
+          3,
+          1
+        ],
+        "click_near": [
+          117,
+          9
+        ],
+        "f_early": [
+          1,
+          1
+        ],
+        "f_near": [
+          144,
+          9
+        ],
+        "first_f_n": 9,
+        "median_first_f_s": -3.7175
+      },
+      "noRed": {
+        "click_early": [
+          3,
+          1
+        ],
+        "click_near": [
+          45,
+          9
+        ],
+        "f_early": [
+          1,
+          1
+        ],
+        "f_near": [
+          19,
+          9
+        ],
+        "first_f_n": 9,
+        "median_first_f_s": -2.9107
+      },
+      "nominal": {
+        "click_early": [
+          266,
+          8
+        ],
+        "click_near": [
+          118,
+          9
+        ],
+        "f_early": [
+          325,
+          8
+        ],
+        "f_near": [
+          142,
+          9
+        ],
+        "first_f_n": 9,
+        "median_first_f_s": -30.984
+      },
+      "partial": {
+        "click_early": [
+          866,
+          9
+        ],
+        "click_near": [
+          58,
+          9
+        ],
+        "f_early": [
+          1,
+          1
+        ],
+        "f_near": [
+          18,
+          9
+        ],
+        "first_f_n": 9,
+        "median_first_f_s": -3.1778
+      }
+    },
+    "portal_frames": 8791,
+    "runs": 9
+  },
+  "motion": {
+    "all": {
+      "beats_static": 229,
+      "fde50_px": 11.9422,
+      "land_vs_jump": 76,
+      "n": 579,
+      "observed_jump_tp_fp_tn_fn": [
+        50,
+        139,
+        62,
+        3
+      ],
+      "static50_px": 12.3693,
+      "tp_requests": 254
+    },
+    "holdout": {
+      "beats_static": 64,
+      "fde50_px": 14.034,
+      "land_vs_jump": 7,
+      "n": 80,
+      "observed_jump_tp_fp_tn_fn": [
+        6,
+        4,
+        9,
+        2
+      ],
+      "static50_px": 23.5575,
+      "tp_requests": 21
+    },
+    "independent_3d": {
+      "ADE": null,
+      "FDE": null,
+      "n": 579,
+      "registeredWindows": 0
+    }
+  },
+  "real_success_rate": null,
+  "schema": "RTS-01/1"
+}

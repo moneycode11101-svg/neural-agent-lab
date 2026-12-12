@@ -244,3 +244,9 @@ SSD의 앞선 단건 `git pull --ff-only` 결과는 이미 `e6638e9`여서 변�
 
 - 원본 시작점에 연결된 보행 경계 기준으로 선정 순위를 먼저 고정했다. 선택 물체의 접촉 길이는 3.0 WU였다.
 - [EXP-011 §9](experiments/EXP-011-casc-world-reconstruction.md#9-n03-보행-경계에-접한-충돌체-재선정-v023): 지형 대조군은 물체 근처까지 갔지만 실제 충돌 효과는 미측정이다. 두 Scene 확대 없음.
+
+## 2026-12-12 UTC — RTS-01: 포털의 관측과 실제 전환을 분리
+
+- [TESTBED-00](experiments/testbed-00-level-a/README.md) 148건의 동결 기준을 유지하고 5구역 사건 시험과 구역별 마스크 시험 305건을 두 번 실행했다. 기존 시험과 새 시험의 성공 조건을 합산하지 않았다.
+- 짧은 합성 코스의 문 앞 재시도 개선은 녹화에서 필요한 감지 신호 자체가 없어 채택하지 않았다. 왕좌는 별도 후보가 조기 제안을 줄였으나 입력을 바꾼 뒤의 현실 반응을 볼 수 없어 원래 앱에 반영하지 않았다.
+- [다음 작업 및 재현](experiments/rts-01-headless/START-HERE.md) · [실험 일지](experiments/rts-01-headless/LOG.md) · [근거 장부](experiments/rts-01-headless/EVIDENCE.md).

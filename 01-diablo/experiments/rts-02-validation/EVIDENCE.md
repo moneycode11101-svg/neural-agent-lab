@@ -38,3 +38,10 @@
 - `teleport`: TP 요청이 있는 254개만 비교한다. 233개 보정·21개 평가. `stitched`는 기존 같은 검출기 기준, `delay4`는 재채점 시차이다. 표시되지 않았다고 실제 실패한 것은 아니다.
 - `motion`: 두 검증 녹화의 활성 구간별 평균 벡터 오차. `fixedBase`는 원래 지형, `fixedSpeed`는 새 보정 속도로 연속 진행, `matchedFit`은 매번 기존 상태에서 새 속도로 분기한다. `fixedEarlierSysID`와 `matchedPrior`는 기존 대조 속도를 쓴다. `base`는 무장애 비교이고 `fixedBase`와 다를 수 있다.
 - `null`은 실측된 0이 아니다. 원자료 없이 집계표만으로 장면을 재정합하거나 서버 결과를 다시 판정할 수 없다.
+
+## TD-PORTAL · 2026-12-12 09:21:32~10:25:58 UTC
+
+RTS-02의 로컬 동결 실험본에서 독립 검사했다. Mac arm64, Python 3.12.15, OpenCV 5.1.0. 공용 식별명은 TD-PORTAL이며 외부에 개인 세션·경로를 싣지 않는다. 이전 시뮬레이터는 수정하지 않았다. 본편의 74조건과 달리 이 비교는 녹화 관측과 화면 판정을 대조했다.
+
+- [검증 문서](THRONE.md) · [공개 수치](throne.json) · [공개 산출물 체크섬](SHA256SUMS).
+- [비공개 검산기 커밋 7f9675d035c161d69d43dbc4819e20261b31d819](https://github.com/moneycode11101-svg/d4ml/commit/7f9675d035c161d69d43dbc4819e20261b31d819). tools/rts02에서 ./run.sh throne은 공개 영상의 문자 비트 9,083개를 독립 재생한다. ./run.sh throne-local은 승인된 원본이 있을 때만 267개 봉인 파일과 집계를 대조한다. 이 도구로 게임을 실행하거나 실제 조작 수락을 판정할 수 없다.

@@ -1,0 +1,240 @@
+{
+  "version": "TD-PORTAL-1.0.0",
+  "reference": "two existing sessions; development 8 and cross-session 1. No observed server receipts.",
+  "local": {
+    "confirmedCommands": null,
+    "replayedFrames": 8791,
+    "runs": 9,
+    "staleQuestRuns": 7,
+    "untunedRuns": 1
+  },
+  "cameraTest": {
+    "fresh": 353,
+    "registered": 13,
+    "red60": 9,
+    "paired": 4,
+    "pairedBefore": 44.7677,
+    "pairedAfter": 1.516,
+    "unregisteredRed60": 5,
+    "overlapFrames": 0
+  },
+  "units": "pairedBefore/After are map-scale equivalents of screen-to-box residuals, not world distances.",
+  "proposalDefinitions": [
+    "more than 6s before source objective ends",
+    "more than 6s before first dark frame",
+    "3s before first dark frame, ending strictly before onset"
+  ],
+  "comparison": [
+    {
+      "phase": "A",
+      "condition": "guarded",
+      "runs": 8,
+      "proposalTicksEarly": 0,
+      "proposalTicksEarlyDark": 0,
+      "proposalTicksLastThree": 29,
+      "retainedLastThree": 8
+    },
+    {
+      "phase": "A",
+      "condition": "guarded+both",
+      "runs": 8,
+      "proposalTicksEarly": 0,
+      "proposalTicksEarlyDark": 0,
+      "proposalTicksLastThree": 22,
+      "retainedLastThree": 8
+    },
+    {
+      "phase": "A",
+      "condition": "guarded+structure",
+      "runs": 8,
+      "proposalTicksEarly": 0,
+      "proposalTicksEarlyDark": 0,
+      "proposalTicksLastThree": 22,
+      "retainedLastThree": 8
+    },
+    {
+      "phase": "A",
+      "condition": "nominal",
+      "runs": 8,
+      "proposalTicksEarly": 273,
+      "proposalTicksEarlyDark": 259,
+      "proposalTicksLastThree": 40,
+      "retainedLastThree": 8
+    },
+    {
+      "phase": "A",
+      "condition": "nominal+both",
+      "runs": 8,
+      "proposalTicksEarly": 0,
+      "proposalTicksEarlyDark": 0,
+      "proposalTicksLastThree": 20,
+      "retainedLastThree": 8
+    },
+    {
+      "phase": "A",
+      "condition": "nominal+icon",
+      "runs": 8,
+      "proposalTicksEarly": 272,
+      "proposalTicksEarlyDark": 258,
+      "proposalTicksLastThree": 37,
+      "retainedLastThree": 8
+    },
+    {
+      "phase": "A",
+      "condition": "nominal+screen",
+      "runs": 8,
+      "proposalTicksEarly": 0,
+      "proposalTicksEarlyDark": 0,
+      "proposalTicksLastThree": 27,
+      "retainedLastThree": 8
+    },
+    {
+      "phase": "A",
+      "condition": "nominal+structure",
+      "runs": 8,
+      "proposalTicksEarly": 1,
+      "proposalTicksEarlyDark": 1,
+      "proposalTicksLastThree": 22,
+      "retainedLastThree": 8
+    },
+    {
+      "phase": "A",
+      "condition": "reject_all",
+      "runs": 8,
+      "proposalTicksEarly": 0,
+      "proposalTicksEarlyDark": 0,
+      "proposalTicksLastThree": 0,
+      "retainedLastThree": 0
+    },
+    {
+      "phase": "B",
+      "condition": "guarded",
+      "runs": 1,
+      "proposalTicksEarly": 0,
+      "proposalTicksEarlyDark": 0,
+      "proposalTicksLastThree": 3,
+      "retainedLastThree": 1
+    },
+    {
+      "phase": "B",
+      "condition": "guarded+both",
+      "runs": 1,
+      "proposalTicksEarly": 0,
+      "proposalTicksEarlyDark": 0,
+      "proposalTicksLastThree": 1,
+      "retainedLastThree": 1
+    },
+    {
+      "phase": "B",
+      "condition": "guarded+structure",
+      "runs": 1,
+      "proposalTicksEarly": 0,
+      "proposalTicksEarlyDark": 0,
+      "proposalTicksLastThree": 1,
+      "retainedLastThree": 1
+    },
+    {
+      "phase": "B",
+      "condition": "nominal",
+      "runs": 1,
+      "proposalTicksEarly": 52,
+      "proposalTicksEarlyDark": 49,
+      "proposalTicksLastThree": 5,
+      "retainedLastThree": 1
+    },
+    {
+      "phase": "B",
+      "condition": "nominal+both",
+      "runs": 1,
+      "proposalTicksEarly": 0,
+      "proposalTicksEarlyDark": 0,
+      "proposalTicksLastThree": 1,
+      "retainedLastThree": 1
+    },
+    {
+      "phase": "B",
+      "condition": "nominal+icon",
+      "runs": 1,
+      "proposalTicksEarly": 52,
+      "proposalTicksEarlyDark": 49,
+      "proposalTicksLastThree": 5,
+      "retainedLastThree": 1
+    },
+    {
+      "phase": "B",
+      "condition": "nominal+screen",
+      "runs": 1,
+      "proposalTicksEarly": 0,
+      "proposalTicksEarlyDark": 0,
+      "proposalTicksLastThree": 3,
+      "retainedLastThree": 1
+    },
+    {
+      "phase": "B",
+      "condition": "nominal+structure",
+      "runs": 1,
+      "proposalTicksEarly": 2,
+      "proposalTicksEarlyDark": 2,
+      "proposalTicksLastThree": 1,
+      "retainedLastThree": 1
+    },
+    {
+      "phase": "B",
+      "condition": "reject_all",
+      "runs": 1,
+      "proposalTicksEarly": 0,
+      "proposalTicksEarlyDark": 0,
+      "proposalTicksLastThree": 0,
+      "retainedLastThree": 0
+    }
+  ],
+  "roomAppearanceCounts": {
+    "local-TD": [
+      0,
+      36
+    ],
+    "local-WC": [
+      24,
+      54
+    ],
+    "public-AS": [
+      0,
+      12
+    ],
+    "public-TD": [
+      0,
+      20
+    ],
+    "public-WC": [
+      8,
+      30
+    ]
+  },
+  "filmDevelopment": {
+    "samples": 4760,
+    "visualWindows": 6,
+    "baseline": 2,
+    "candidate": 6
+  },
+  "filmOtherCreator": {
+    "fps": 30.0,
+    "decoded": 25936,
+    "samples": 4323,
+    "baseline": 0,
+    "candidate": 1,
+    "firstSec": 88.6
+  },
+  "summitSeparateFramesScreenErrors": [
+    [
+      135.031,
+      9.099
+    ],
+    [
+      106.825,
+      14.447
+    ]
+  ],
+  "serverAcceptance": null,
+  "portalOpeningSec": null,
+  "realSuccess": null
+}

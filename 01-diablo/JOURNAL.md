@@ -256,3 +256,7 @@ SSD의 앞선 단건 `git pull --ff-only` 결과는 이미 `e6638e9`여서 변�
 - [본편](experiments/rts-02-validation/README.md)에서 동결 148건과 305건을 보존했고 새 74조건과 브라우저 대조를 반복했다. TP 139건은 시뮬레이션 쪽에만 보인 점프이지 서버 거부 횟수가 아니다.
 - [아리앗 후속](experiments/rts-02-validation/ARREAT.md)은 화면 변환과 고정 시차를 대조하고, 속도를 바꾼 시점에 따라 누적 경로와 오차가 달라짐을 확인했다. 일괄 보정은 채택하지 않았다.
 - [실행 순서](experiments/rts-02-validation/LOG.md) · [자문과 미검증 제안](experiments/rts-02-validation/CARBON.md) · [인수인계](experiments/rts-02-validation/START-HERE.md).
+
+## 2026-12-12 UTC · TD-PORTAL: 왕좌에서 위치와 도착 분리
+
+[왕좌 검증](experiments/rts-02-validation/THRONE.md)에서 녹화 9회와 외부 영상의 화면을 대조했다. 보스 이름과 상호작용 문구가 동시에 보이는 장면, 새 구역 이름이 두 곳에서 서로 어긋난 장면을 검사에 남겼다. 초기 바닥 검사는 자기 자신도 못 맞춰 폐기하고 특징 추출 순서를 바로잡았다. 기존 정책·속도·물리 및 맵은 유지했다.

@@ -26,3 +26,11 @@
 - [Kadian 등, Sim2Real Predictivity](https://arxiv.org/abs/1912.06321). 시뮬레이터에서의 성공과 실제 결과 예측력을 분리했다. 대응되는 실제 정책 실험이 없어 두 환경의 순위 상관은 보고하지 않는다.
 - [Quantifying the Reality Gap in Robotic Manipulation Tasks](https://arxiv.org/abs/1811.01484). 사건·궤적·종점·음성 대조군을 나눴다. 로봇 도메인의 수치나 합격선을 가져오지 않았다.
 - [OpenCV 영상 정합 예제](https://docs.opencv.org/4.5.2/dd/d93/samples_2cpp_2image_alignment_8cpp-example.html), [OpenCV 영상 추적](https://docs.opencv.org/4.1.2/javadoc/org/opencv/video/Video.html). 서로 다른 관측부를 분리했다. 위상 상관·피라미드 광류와 상호 특징 대응을 직접 비교했다. 동일 녹화에서 나온 관측끼리이므로 독립 실세계 정답은 아니다.
+
+## TD-PORTAL · 실제 프레임 및 공개 데이터 활용
+
+- [Andivare](https://www.youtube.com/watch?v=UaWj9LPT8sI&t=224s) 및 [Helio A](https://www.youtube.com/watch?v=hhMHHFEvrng&t=217s): 왕좌 계단·보스/입구 표시·전환과 보관실 바닥, 아리앗 세 번째 받침 위치 대조. 첫 2편 42,985프레임에서 10Hz 문구 표본 7,165개.
+- [중국어 S16](https://www.youtube.com/watch?v=XnB2B142GLA&t=570s): 성채와 보관실 구분, 보스 표시 중 지형 정합 검산. [추가 영문](https://www.youtube.com/watch?v=T5B9KCfVQfI&t=137s)·[번체](https://www.youtube.com/watch?v=vc41FpnYzig&t=79s): 목적지 문구와 도착 지명 표시 시각 분리.
+- [OmniCross](https://www.youtube.com/watch?v=oan2YJx9SRM&t=86s): 2026-09-27 공개. 구역명 판독기 고정 뒤 확인한 추가 제작자. [판정표](THRONE.md). 영상 편집·배속이 있어 서버 시각은 알 수 없다.
+- Bilibili [첫 자료](https://www.bilibili.com/video/BV1qoCKz6EtE/), [두 번째](https://www.bilibili.com/video/BV1yqCPz1EhV/), [편집 사례](https://www.bilibili.com/video/BV1sKhD6FETz/): 72개 미리보기 프레임으로 눈밭 제단·왕좌·붉은 접근부 순서 가설만 확인. 세 번째의 역순 편집 때문에 초 단위 행동 정답에서 제외했다.
+- [게임 데이터 버전](https://github.com/DiabloTools/d4data/tree/8c3caffd62b1b789c91ee6f13048d412c6a7e24a)의 석상·왕좌 웨이브·보관실 마커와 일반·Capstone 퀘스트를 대조했다. [변환 코드](https://github.com/Dakota628/d4parse/blob/cf7aefbc0198f9e98358be66f9bc725de454fca9/pkg/d4/mrk/transform.go#L146-L166)를 확인해 부모 배치가 다른 좌표는 합치지 않았다. 3.3.0.74415 데이터와 모든 영상의 실제 클라이언트 빌드가 동일하다는 가정은 하지 않았다.

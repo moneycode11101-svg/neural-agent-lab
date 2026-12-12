@@ -1,0 +1,136 @@
+{
+  "protocol": "TESTBED-00 Level A fixed-work visible-only Tab",
+  "cells": [
+    {
+      "policy": "3-Layer",
+      "condition": "clean",
+      "maps": 37,
+      "arrivals": 2,
+      "seconds": [
+        14.012,
+        13.587
+      ],
+      "matched_actions": 37
+    },
+    {
+      "policy": "3-Layer",
+      "condition": "conservative",
+      "maps": 37,
+      "arrivals": 2,
+      "seconds": [
+        12.583,
+        13.378
+      ],
+      "matched_actions": 37
+    },
+    {
+      "policy": "v5 strict wrapper adapter",
+      "condition": "clean",
+      "maps": 37,
+      "arrivals": 22,
+      "seconds": [
+        2.477,
+        2.483
+      ],
+      "matched_actions": 37
+    },
+    {
+      "policy": "v5 strict wrapper adapter",
+      "condition": "conservative",
+      "maps": 37,
+      "arrivals": 23,
+      "seconds": [
+        2.349,
+        2.423
+      ],
+      "matched_actions": 37
+    }
+  ],
+  "frozen_matches": 148,
+  "build_seconds": 105.02,
+  "synthetic_portal": [
+    {
+      "condition": "positive",
+      "classification": "ACTIVATED_SYNTHETIC_EXIT",
+      "outcome": "SOLVED",
+      "evidence": {
+        "activated": 1,
+        "choiceTicks": 1,
+        "commands": 2,
+        "detectorFrames": 9,
+        "explicitVetoes": 0,
+        "firstCommandTick": 11,
+        "observedFrames": 9,
+        "sent": 1,
+        "sentAndMovedTicks": 0
+      }
+    },
+    {
+      "condition": "hidden",
+      "classification": "PORTAL_NOT_IN_POLICY_OBSERVATION",
+      "outcome": "TIMEOUT",
+      "evidence": {
+        "activated": 0,
+        "choiceTicks": 0,
+        "commands": 0,
+        "detectorFrames": 40,
+        "explicitVetoes": 0,
+        "observedFrames": 0,
+        "sent": 0,
+        "sentAndMovedTicks": 0
+      }
+    },
+    {
+      "condition": "oneFrame",
+      "classification": "NO_MATCHING_PORTAL_CHOICE",
+      "outcome": "TIMEOUT",
+      "evidence": {
+        "activated": 0,
+        "choiceTicks": 0,
+        "commands": 0,
+        "detectorFrames": 40,
+        "explicitVetoes": 0,
+        "observedFrames": 1,
+        "sent": 0,
+        "sentAndMovedTicks": 0
+      }
+    },
+    {
+      "condition": "wrapperVeto",
+      "classification": "WRAPPER_VETO",
+      "outcome": "TIMEOUT",
+      "evidence": {
+        "activated": 0,
+        "choiceTicks": 32,
+        "commands": 13,
+        "detectorFrames": 40,
+        "explicitVetoes": 13,
+        "firstCommandTick": 11,
+        "observedFrames": 40,
+        "sent": 0,
+        "sentAndMovedTicks": 0
+      }
+    },
+    {
+      "condition": "absentAtDispatch",
+      "classification": "SENT_NO_ACTIVATION",
+      "outcome": "TIMEOUT",
+      "evidence": {
+        "activated": 0,
+        "choiceTicks": 32,
+        "commands": 13,
+        "detectorFrames": 40,
+        "explicitVetoes": 0,
+        "firstCommandTick": 11,
+        "observedFrames": 40,
+        "sent": 13,
+        "sentAndMovedTicks": 5
+      }
+    }
+  ],
+  "limits": {
+    "real_game_validated": false,
+    "full_v5_historical_wrapper_equivalent": false,
+    "independent_real_game_world_anchors": false
+  }
+}

@@ -244,3 +244,14 @@ SSD의 앞선 단건 `git pull --ff-only` 결과는 이미 `e6638e9`여서 변�
 
 - 원본 시작점에 연결된 보행 경계 기준으로 선정 순위를 먼저 고정했다. 선택 물체의 접촉 길이는 3.0 WU였다.
 - [EXP-011 §9](experiments/EXP-011-casc-world-reconstruction.md#9-n03-보행-경계에-접한-충돌체-재선정-v023): 지형 대조군은 물체 근처까지 갔지만 실제 충돌 효과는 미측정이다. 두 Scene 확대 없음.
+
+## 2026-12-12 · 이전 실험 연결
+
+[동결 정책의 2D·3D 비교](https://github.com/moneycode11101-svg/neural-agent-lab/blob/40f9febed3ce5e9ae5151d5c6566c998f3ebe1eb/01-diablo/experiments/EXP-016-frozen-v7-transfer.md)와 [RTS-02의 시작 입력 검증](https://github.com/moneycode11101-svg/neural-agent-lab/blob/ac4ac29d0c9b07b4a56ee352956857994e14f558/01-diablo/experiments/rts-02-validation/START-HERE.md)은 별도 연구 브랜치에서 기록했다. 버전이 달라지지 않도록 당시 문서를 연결했다.
+
+## 2026-12-13 KST · 학습과 평가 방법을 분리
+
+1. v7에 524만여 스텝을 더 학습했지만 같은 400장의 고정 행동 3D 점수가 28→21로 내려갔다.
+2. 같은 80장에서 고정 행동과 확률 행동에 따라 모델 순위도 바뀌었다. 이후 확률 행동은 같은 난수끼리 비교했다. [회차별 기록](experiments/2026-12-13-baal-transfer/POLICY.md)에서 기존 400장과 별도 160장을 구분했다.
+3. 1층과 3층이 실제 플레이를 얼마나 반영하는지 확인하기 위해 R13은 갱신 전에 멈췄다. [지도 대조](experiments/2026-12-13-baal-transfer/MAPS.md)에서 시험용 도형, 기존 지형 조각으로 만든 사례, 실제 영상 관측을 따로 남겼다.
+4. [관측 기억 하네스](experiments/2026-12-13-baal-transfer/README.md)는 3D 대조 설계만 정리했다. 새 학습이나 검증 결과로 세지 않았다.

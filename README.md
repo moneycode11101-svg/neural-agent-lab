@@ -4,6 +4,8 @@ AI-assisted learning and experiments in neural agents.
 
 신경망과 자율 에이전트를 실제 프로젝트로 탐구하는 개인 학습 연구실이다. AI에게 구현과 실험을 적극적으로 위임하되, 인간이 어떤 문제에 부딪혔고 무엇을 발견했으며 왜 방향을 바꾸었는지를 기록한다.
 
+**[2026-12-13 바알런 연구 일지](01-diablo/experiments/2026-12-13-baal-transfer/README.md)** · [2D 학습과 3D 평가](01-diablo/experiments/2026-12-13-baal-transfer/POLICY.md) · [가변 지도 검증](01-diablo/experiments/2026-12-13-baal-transfer/MAPS.md)
+
 ## Projects
 
 | Project | Theme | Status |

@@ -1,4 +1,16 @@
-# Current State — v0.10.3 (N03 보행 경계 충돌체 비교)
+# Current State · 2026-12-13 · 가변 지도 검증 우선
+
+**[이번 연구 일지](experiments/2026-12-13-baal-transfer/README.md)** · [평가 방법과 회차별 기록](experiments/2026-12-13-baal-transfer/POLICY.md) · [영상과 지도 대조](experiments/2026-12-13-baal-transfer/MAPS.md)
+
+- 2D 학습 후 기존 3D 400장의 확률 행동 평가에서는 R11이 앞섰다. 별도 160장에서는 R03과 R05만 v7과 비교했다. R11의 신규 240장 평가는 하지 않았다.
+- 1층은 넓은 동굴 본체와 좁은 끝 통로를, 3층은 화면 표시와 통행 여부를 분리해서 검증한다. 각 층의 생성 사례 한 개에서 진단용 보행과 출구 동작을 확인했다. 실제 한 판의 지형 정합과 실게임 성공률은 미확인이다.
+- R12 결과를 보존했다. R13은 갱신 전 중단했다. 관측을 기억하는 하네스는 설계 단계이며 운영 정책은 그대로다.
+
+직전 고정 구역 기록은 [RTS-02](https://github.com/moneycode11101-svg/neural-agent-lab/blob/ac4ac29d0c9b07b4a56ee352956857994e14f558/01-diablo/experiments/rts-02-validation/START-HERE.md), 기존 가변 지도 비교 기준은 [EXP-016](https://github.com/moneycode11101-svg/neural-agent-lab/blob/40f9febed3ce5e9ae5151d5c6566c998f3ebe1eb/01-diablo/experiments/EXP-016-frozen-v7-transfer.md)이다. 아래는 기본 브랜치에 남아 있던 당시 상태다.
+
+---
+
+## 이전 상태 · v0.10.3 (N03 보행 경계 충돌체 비교)
 
 현재: [EXP-011 §9](experiments/EXP-011-casc-world-reconstruction.md#9-n03-보행-경계에-접한-충돌체-재선정-v023)에서 원본 시작점과 이어진 보행 경계에 닿는 충돌체를 선정했다. 엔진 지형에서 경계 가까이까지 이동했지만 기울어진 충돌체를 그대로 싣지 못했고 원작 플레이어·지면 정답도 없어 물리 효과는 미측정이다. 왕좌 두 Scene 확대와 World 원샷 전환은 보류다. 실게임·엔진의 기존 기준선은 그대로다.
 

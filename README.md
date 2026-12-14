@@ -8,7 +8,7 @@ AI-assisted learning and experiments in neural agents.
 
 | Project | Theme | Status |
 | --- | --- | --- |
-| [01-diablo](01-diablo/README.md) | From imitation learning to simulation | 진행 중 · 에이전트 비종속 고속 3D 시뮬레이터(`d4_sim3d`) 구축·캘리브레이션·3대 검증 완료 (`v0.4.0`) |
+| [01-diablo](01-diablo/README.md) | From imitation learning to simulation | 진행 중 · [기술 포트폴리오](01-diablo/TECH-SPEC-PORTFOLIO.md) · [최신 연구 상태](01-diablo/STATE.md) |
 | [02-racing](02-racing/README.md) | Vision-based racing agents | 예정 |
 | [03-world-model](03-world-model/README.md) | Learned world models | 예정 |
 

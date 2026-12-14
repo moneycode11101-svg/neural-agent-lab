@@ -1,84 +1,48 @@
-# Current State — v0.10.3 (N03 보행 경계 충돌체 비교)
+# Current State | 시뮬레이션에서 찾은 길을 실제 화면에서도 따라갈 수 있는가?
 
-현재: [EXP-011 §9](experiments/EXP-011-casc-world-reconstruction.md#9-n03-보행-경계에-접한-충돌체-재선정-v023)에서 원본 시작점과 이어진 보행 경계에 닿는 충돌체를 선정했다. 엔진 지형에서 경계 가까이까지 이동했지만 기울어진 충돌체를 그대로 싣지 못했고 원작 플레이어·지면 정답도 없어 물리 효과는 미측정이다. 왕좌 두 Scene 확대와 World 원샷 전환은 보류다. 실게임·엔진의 기존 기준선은 그대로다.
+2026-12-14 · **왕좌 두 장면의 위치와 카메라를 맞췄다. 같은 입력으로 벽 앞에서 멈추는 동작은 아직 재현하지 못했다.** 강화학습과 보조 규칙의 개선은 3D 시뮬레이션에서 측정했다. 실제 게임의 연속 완주율은 미측정이다.
 
-이전 상태: **EXP-009은 2D 579창을 재현했지만 3D와 짝지을 수 있는 창은 0/579.** d4ml/main은 `e6638e9f020c799f51746d85f245c7b9e2347531` 그대로다. ROOT·A·X 전체 게이트가 통과하지 않아 어느 후보도 병합하지 않았다. 3D 충실도와 신경망 필요성은 미판정인 채 연구를 정지한다. **다음 목표는 실게임 완주. EXP-010은 v5·v6 실게임 재계측 예정이며 신규 측정은 아직 0회다.**
+| 연구 단계 | 현재 확인한 것 | 아직 확인하지 못한 것 |
+|---|---|---|
+| 1. 실제 장면과 3D 디지털 트윈 대조 | [EXP-017](experiments/EXP-017-throne-live-single-tile-reg.md) · 본당 N03과 입구 N02 식별, 별도 표식에서 영상 추적 오차 21.63 / 30.34 px | [EXP-018](experiments/EXP-018-official-speed-formula-replay.md) · 180% 배율 적용 후에도 접촉 위치·슬라이딩·정지 불일치 |
+| 2. 단일 타일에서 층 전체로 | 정적 지형과 한 장면의 이동을 별도로 검사할 수 있는 기준 마련 | 1·3층의 무작위 타일 연결, 경계 높이와 출구 전환을 실제 경로에 맞춰 검증 |
+| 3. 정책 학습과 제어 | [EXP-015](experiments/EXP-015-r11-m4v2-and-4way-ablation.md) · 보조 규칙과 학습 방식 대조, Swift↔Python 오프라인 브리지 점검 | 화면 획득부터 행동까지의 지연, 전투·회복·구역 전환을 포함한 완주 |
 
-- **EXP-009 기록 갱신**: 2026-12-10 UTC / Dot, 커밋과 산출 JSON 대조. 아래 EXP-008 수치는 원 실험 당시 기록.
-- **EXP-008 기록일 / 작성자**: 2026-12-10 19:02 KST / Antigravity (실게임 캘리브레이션 · Step A CASC 189타일 3D 높이장 · Step B Swift↔C++ 동치성 · Step C `libd4sim3d` + Colab Linux x86_64 크로스 검증 실측 근거 기반)
-- **현재 조사 / 사용자 결정**: 원본에서 읽을 수 있는 정적 세계를 먼저 분류·검증한다([EXP-011](experiments/EXP-011-casc-world-reconstruction.md)). 실게임 완주 과제 EXP-010은 준비 상태로 별도 보존(신규 실게임 0). EXP-009 재생, 결정론 플래너, 픽셀/Swift 미니맵은 재개하지 않는다.
-- **보존된 EXP-008/009의 당시 목표**:
-  - **당시 단계 목표 (에이전트 비종속 3D 시뮬레이터)**: PPO·결정론 등 특정 에이전트를 전제하지 않고, 실제 게임 데이터·실측에 기반한 고충실도·고속 3D 시뮬레이터(`d4_sim3d`) 자체의 **정확도 · 처리량 · 재현성**을 먼저 검증하는 것.
-  - **후속 연구 목표**: 검증된 3D 시뮬레이터 위에서 **어떤 하위 문제를 고전 알고리즘으로 풀 수 있고 어떤 문제에 신경망이 필요한지** 정량 분리·판단한 뒤 에이전트 연구로 진입.
-- **소스/보관**:
-  - `moneycode11101-svg/d4ml`: 현재 main `e6638e9`(EXP-008 당시는 `87ab397`); A 평가기 `e53cc94`·`4d1d903`, X `d84c257`·`cbc33d3`, ROOT `8dae972`는 별도 브랜치에 보존, main 미병합. 실게임 자료·상세 행·CASC 타일은 lab 밖에 보관한다.
-  - macOS 실행 앱 (`D4KeyHelperMac`): `wip/baal-tp-cooldown-loot-dwell` @ **`e0d6ddf`** (**동결·보존**, 수정 없음).
+## 1단계 | 같은 화면과 같은 움직임을 구분한다
 
----
+사람이 직접 플레이한 영상과 수동 입력 기록을 정적인 3D 자산에 맞췄다. 기준 프레임의 표식 오차는 A 8.23 px, B 9.34 px였다. 카메라의 위치·방향을 맞출 때 쓰지 않은 표식에서는 오차가 더 컸다. 두 장면의 0° 해는 **비교한 회전 후보 중** 오차가 가장 작았다는 뜻이다.
 
-## 1. 구축 완료된 에이전트 비종속 3D 시뮬레이터 아키텍처 (`EXP-008`)
+**물리 일치 가설은 두 실험 모두 기각했다.** WU는 시뮬레이터의 거리 단위이고, ADE는 같은 시각의 발 위치 간 거리를 평균한 값이다.
 
-| 계층 / 모듈 | 위치 | 검증 상태 (2026-12-10 19:02) |
-| --- | --- | --- |
-| **실게임 3D 캘리브레이션** | `$D4ML_ROOT/scripts/calibrate_camera_3d.py` + `d4_sim3d_staging/src/d4ml/sim3d/calibration.py` | 원근 비대칭 `1.3072` (`p=0.0002`), `vertical + tb27` 최적(`HO_med 0.37–0.43px`), **경로 A(`2.388`) vs 경로 B CASC(`2.40`) `0.48%` 일치** (기존 `3.0` 가정 반박; 단거리 TP `2.24px` 실측) |
-| **Step A: CASC 189타일 3D 높이장** | `$D4ML_ROOT/src/d4ml/world_sim/casc_heightfield.py` + `blizzard_heightfields_v1.npz` | **`17 passed`**, `+2.0u` 오프셋 보정 후 `AICellData` **251/251 100%**, `(Game)` 마커 194개 **MAE `0.205u`** (`med 0.000u`), walkable bit-exact **189/189**, 진성 오버행 **`0.816%`**, 3대 존 seam med **`0.000u`** |
-| **Step B: C++17 3D 기하 코어** | `d4_sim3d_staging/native/d4_sim3d/d4_geom3d.hpp` | **`14 passed`**, Binary64 + `-ffp-contract=off`, Swift `-O` 대비 12,500+ 케이스 **`max_err ≤ 2.22e-16`**, `floorMask(84×84)` **7,056,000비트 100% Bit-Exact**, `operator new = 0`, 8T **635K–12.2M SPS** |
-| **Step C: 독립 3D 시뮬레이터 + C ABI + Python** | `d4_sim3d_staging/native/d4_sim3d/{d4_sim3d.h,d4_sim3d.cpp,libd4sim3d.dylib}` + `src/d4ml/sim3d/*.py` | **`11 passed` (합계 `25 passed`)**, PPO/RL 종속 0줄, Zero Observer-Effect `0비트`, Snapshot Replay `0바이트`, 1T/4T/8T `0비트`, 37실맵 역방향 피킹 `0건`·출구 `.activated 111/111`, 8T Cold-Working-Set **295K–1.47M SPS** (무부하) / **141K–1.07M SPS** (부하중) |
-| **Linux x86_64 크로스 검증** | Google Colab CPU (`g++ 13.3.0`) → `d4_sim3d_linux_x86_check.json` | GCC `s = State{};` 버그 적발·수정, 경고 0 빌드, **`9/9 passed`**, Linux 1T/4T/8T **64/64 (100%) Bit-Exact**, ARM64↔x86_64 `observer_effect 3/3`·`replay 1/1`·64-env×500틱 `43/64 (67.2%)` |
+| 동일 입력을 넣은 조건 | 본당 A · ADE | 입구 B · ADE | 판정 |
+|---|---:|---:|---|
+| 기본 속도 3.50 WU/s | 8.699 WU | 5.297 WU | 장애물에 닿기 전부터 뒤처짐 |
+| 기존 속도 × 1.80 = 6.30 WU/s | 3.317 WU | 0.907 WU | B의 접촉 시각은 0.039초 빨랐고, 위치는 1.491 WU 벗어남 |
+| 원소술사 Run 가설 8.10 WU/s | 0.821 WU | 1.554 WU | A는 개선되나 B는 6.30보다 오차가 커짐 |
 
----
+직진 구간의 영상 추정 중앙속도는 A 8.03, B 8.10 WU/s였다. 이 값이 Run 가설과 가깝다고 해서 일반 좌클릭의 100% 기준이 확정되는 것은 아니다. Walk와 Run의 적용 분기와 단위를 독립적으로 확인하지 못해 **공식 조건 C2는 N/A**다.
 
-## 2. 검증된 결과 요약 (실측 근거)
+## 3단계 | 정책, 보조 규칙, 제어 경로를 따로 비교한다
 
-| 실험 ID | 대상 / 스텝 | 핵심 실측 지표 | 비고 / 근거 |
-| --- | --- | --- | --- |
-| [EXP-001](experiments/EXP-001-bc-v3c-e2e.md) | `CursorE2ENet v3c` 라이브 E2E 2회차 | 고대인의 길 221.3초 주행 후 시간 상한 종료 (사망 0, 출구 미확정) | 모방학습+하네스 한계 확인 |
-| [EXP-002](experiments/EXP-002-minisim-sysid-v3.md) | D4-MiniSim SysID v3 (579 윈도우, 16 holdout clean) | `ADE 1s med` 8.33→**5.13 px**, `FDE 2s med` 18.24→**10.78 px**, `heading_cos` 0.891→**0.962**, `tp_agree` 0.368→**0.562** | 2D SysID 기준선 |
-| [EXP-003](experiments/EXP-003-minisim-v4-v5-blizzard.md) | `v5_best_overall` (96.67M) + 2D Swift E2E (`5968a0d`) | 357-ep DR `COMP` **0.8892**; 2D E2E CASC Clean **22/24 (91.7%)**, Noise **21/24 (87.5%)** | 2D RL 기준선 (아카이브) |
-| [EXP-004](experiments/EXP-004-minisim-v6-casc-200m.md) | `v6_casc_200m` (200M, 4-시나리오) | `train_reach` **97.1%**, `best_score` **0.7957** (`unseen throne 0%`) | 2D 4-시나리오 RL (실전 미계측) |
-| [EXP-005](experiments/EXP-005-minisim-v7-v71-vision-gru.md) | `v7_100m` & `v71_100m` (Vision-GRU, 100M) | v7 `0.6236`(엔트로피 붕괴) → v7.1 `0.6039` (일반화 갭, 테스트 1건 실패) | 2D Vision-GRU 한계 확인 |
-| [EXP-006](experiments/EXP-006-3layer-clean-stack.md) | 3-Layer Clean Stack (RL 0%) + 3D 기하 E2ESim | Core/Cam **72/72**, Pro #3 **9/12**, 3D E2E **0/37 TIMEOUT** (`walkClk=0`) | **결정론 기준선 동결 (`e0d6ddf`)** |
-| [EXP-007](experiments/EXP-007-3d-sim-audit-feasibility.md) | 3D 시뮬레이터 코드 감사 · CASC 3D 복셀 · SPS 실측 | Swift `-O` 3D 물리+탐지 **120K SPS** (`floorMask` 79.5% 병목); CASC **189/189타일** 3D 복셀 확인 | 독립 3D 시뮬레이터 전환 근거 |
-| [EXP-008](experiments/EXP-008-agent-agnostic-sim3d-build-verify.md) | **에이전트 비종속 3D 시뮬레이터 (`d4_sim3d`) 구축·검증** | `vertical+tb27` & `mapScale 2.388/2.40` (0.48% 일치); CASC 189타일 MAE `0.205u`; Swift↔C++ `≤ 2.22e-16`; `libd4sim3d` **`25 passed`**, 8T **295K–1.47M SPS**, Zero-Alloc·Zero Observer-Effect·Linux 크로스 검증 통과 | 엔진 기준선. CASC 185타일 직접 로딩과 캘리브레이션 후속 보완은 EXP-008 §6 참조 |
-| [EXP-009](experiments/EXP-009-replay-paired-registration.md) | 같은 실게임 2초 창에서 2D·3D 대조 시도 | 독립 재계산 579창. 2D ADE 10.66965 px, FDE 14.19122 px; TP 요청창 76/254. 공통 0/579, 짝지은 양쪽 지표 `null` | 전체 401/579는 이 자료에서만 재현. 함수가 무요청을 강제 일치 처리함. 3D는 미측정 |
+S1과 S2의 합계는 **31,520회 평가**다. 아래의 Real은 현실 조건을 모사한 시뮬레이션이며, 같은 지도를 여러 조건과 난수로 반복했다. 두 실험의 최고 성적을 합산하거나 실제 완주율로 바꾸지 않는다.
 
----
+| 비교 | 결과 | 연구 판단 |
+|---|---|---|
+| T1 · 정책 단독 | R11 별도 160장 92·90, 신규 240장 133·133 성공 | 행동 난수 두 개를 나눠 보고했다. 플랫폼 간 보행 마스크 차이는 남았다. |
+| S1 · 보조 규칙 | R11 단독 51.53% → M4 v2 61.81%, 장기 정체 17→6건 | 성공한 판의 개입률 20.37%는 목표 미달. 보수형은 성공률 57.08%, 개입률 12.92%다. |
+| S2 · PPO 학습 | D_split 56.94%, 학습 전보다 +24.65%p | 행동과 가치 쪽 기울기 제한을 분리했다. 세 상태로 재매핑한 A_obs3는 기각했다. |
+| F3 · 제어 브리지 | Swift↔Python 왕복 p50 0.370ms, p99 0.745ms | 합성 리플레이다. 화면 획득·정책 추론·실제 입력 전송은 포함하지 않는다. |
 
-## 3. 미해결 / 이월 문제 (검증된 팩트 기준)
+## 다음 실험의 순서
 
-1. **[실게임 정합 자료 부족]**: 독립 지점으로 정합 오차를 잰 창 0; 카메라 관측자도 전부 미기록. 기존 WIP가 같은 좌표를 다른 ID로 중복 인정하고 직전 TP를 놓친 문제에 대해 Mac WIP가 중복 좌표·미해결 직전 TP·불명 초기 상태를 배제한다. 배제는 3D 재생 성공이 아니며 새 공통 지표는 여전히 없다.
-2. **[크로스 플랫폼 `libm` 1-ULP 드리프트]**: 동일 플랫폼(macOS ARM64 내부 및 Linux x86_64 내부) 1T/4T/8T는 **100% Bit-Exact**이나, macOS ARM64 ↔ Linux x86_64 64-env×500틱은 `43/64` 일치(21/64는 `libm` 초월함수 차이로 분기).
-3. **[`PoseConvention` 미세 미분리]**: `eyeOffsetFromLookAt` (`2.357`, `HO_med 0.37px`) vs `eyeOffsetFromPlayer` (`2.388`, `HO_med 0.43px`) 차이는 1.3% 수준으로 설정 가능하게 유지.
-4. **[전투·몹·루팅 및 실게임 완주율 미구현/미측정]**: 현재 `d4_sim3d`는 지형·카메라·충돌·문/출구/제단 상호작용·시간 FSM 코어까지 완성되었으며, 전투·실게임 연속 완주율은 아직 미측정(`unknown`).
+1. **짧은 클릭과 카메라 추종부터 분리한다.** 속도를 바꾸면 직진은 맞아도 시작 시점이 어긋난다. 같은 시각의 정적 바닥 표식과 이동 시작점을 나눠 대조한다. 이미 본 두 장면에서 보정값을 고른 뒤 독립 검증이라고 부르지 않는다.
+2. **바닥 높이와 타일 이음새를 검증한다.** 발 중심이 비보행 셀에 들어간 A 5장·B 35장을 먼저 분해한다. 기존 보행 비트를 바꾸지 않고, 이후 1·3층의 연결과 경계 통과를 따로 측정한다.
+3. **낮은 개입률이 실제로 필요한지 검증한다.** 같은 정책의 단독·보수형을 동일 조건에서 대조한다. 성공률뿐 아니라 장기 정체와 개입률도 공개하고, 15 Hz 전체 제어 경로의 지연을 측정한 뒤 실게임 비교 여부를 판단한다.
 
----
+## 이전 기준선과 연결
 
-## 4. 검증된 사실 vs 현재 가설
-
-- **[검증된 사실 · 실측]**
-  - 디아블로 4 실게임 카메라 투영은 2D 선형이 아닌 **3D 원근 투영(`FOVConvention = .vertical`, `titleBar = 27px @ 1280×754`, `mapScale ≈ 2.36–2.40 px/world`)**이다.
-  - CASC 189타일 3D 복셀은 `+2.0u` 오프셋 보정 시 지면 마커와 `MAE 0.205u`로 일치하며, 진성 복층 오버행은 `0.816%`뿐이다.
-  - Binary64 `double` + `-ffp-contract=off` + zero-allocation C++17 `d4_sim3d`는 Swift 골든 오라클과 `≤ 2.22e-16` 동치를 유지하면서도 Cold-Working-Set 8T에서 **수십만~147만 SPS**를 달성한다.
-- **[3D 연구의 미답 질문 — 동결, 다음 실행 아님]**
-  - 579 실게임 리플레이 윈도우에서 `d4_sim3d`의 3D 캘리브레이션 충실도가 2D `d4_minisim` 대비 얼마나 향상되는가?
-  - 검증된 `d4_sim3d` 위에서 어떤 하위 문제(길찾기·3D 투영·문/출구 클릭·상태머신 가드)는 **고전 알고리즘**으로 충분하고, 어떤 하위 문제(부분관측 탐색·센서 노이즈 강인성·전투/복구 판단)에 **신경망**이 실질적 이득을 주는가?
-
----
-
-## 5. 보존된 EXP-010 (오프라인 준비, 실게임 미실행)
-
-EXP-010을 준비했을 때의 사용자 결정은 **실게임 완주**다. 기존 v5와 v6의 실게임 결과를 재계측한다. 신규 실게임은 v5·v6 각각 0판으로, 완주율·실패 지점·우열 미측정. [오프라인 준비 기록](experiments/EXP-010-v5-v6-live-baseline.md): v5 31/31과 무게임 브리지 확인, v6는 번들 모델 구동 확인/원본 보스 HP 회귀 1건으로 진단용. 먼저 같은 조건으로 v5 3판(각 5분 상한), v6 진단은 별도 표. EXP-003/004의 시뮬레이터 수치를 새 실게임 결과로 옮기지 않는다.
-
-3D 재생·EXP-009와 결정론 플래너(`e0d6ddf`)는 중단·동결 상태로 보존한다. EXP-011은 별도의 원본 조사다. 독립 랜드마크·카메라·창 직전 입력/초기 쿨다운 확보는 이전 연구의 미해결 조건이지 지금 진행할 작업이 아니다.
-
-## 도구 검수 (EXP-009 수치와 별개)
-
-[Studio v0.2](tools/d4-sim-studio/README.md): `d4-sim-studio-v0.2.0-integration` @ `4266c3b`, lab `f2aa7ea`에 통합. 왕좌 지형의 HTTP/엔진 상태 해시와 스냅샷 재생을 검증했다. 화면이 열린다는 사실은 실게임 궤적 오차 검증이 아니다. 최신 Mac Chrome에서 걷기·텔레포트 클릭을 확인했다. [별도 Studio 기록(실행 SHA·해시·캡처)](results/2026-12-10-studio-v02.md).
-
-## 클라우드 VM 재현 상태
-
-[사양·마지막 출력·플랫폼 비교표](results/2026-12-10-vm-baseline.md): 두 비공개 저장소 clone이 인증 오류(exit 128)로 끝나 VM 빌드·테스트·벤치마크는 미실행. 기존 Mac/Colab 수치는 EXP-008의 과거 결과다.
-
-## Mac 내장 재현 (2026-12-10 UTC)
-
-VM의 후속 SSH 시도도 DNS에서 중단되어 실행 장소를 Mac으로 바꿨다. 코어 11개 통과, 전체 테스트는 수집 오류로 중단. Torch 설치 후 외장 경로 하드코딩 모듈 하나를 제외한 실행도 실패했다. 기준선과 xfail 수리 브랜치(별도 세 모듈 48개 통과)를 합산하지 않는다. 후속 main 게이트에서도 ROOT는 421개 실행 후 실패, A·X는 각각 독립 트리에서 전체 수집이 막혔다. ROOT를 임시 결합해 끝까지 실행한 진단도 통과하지 않았다. [처리량·검사별 분모·원본 로그 해시](results/2026-12-10-mac-resume.md)와 [A 판정](experiments/EXP-009-replay-paired-registration.md).
+- [EXP-001](experiments/EXP-001-bc-v3c-e2e.md)에서 모방학습의 출구 탐색 한계를 확인하고 [EXP-002](experiments/EXP-002-minisim-sysid-v3.md)에서 2D 이동을 보정했다. 2D의 픽셀/틱은 3D의 WU/s가 아니다.
+- [EXP-003](experiments/EXP-003-minisim-v4-v5-blizzard.md) · [EXP-004](experiments/EXP-004-minisim-v6-casc-200m.md) · [EXP-005](experiments/EXP-005-minisim-v7-v71-vision-gru.md)는 학습 정책과 일반화의 이전 기준선이다. [EXP-006](experiments/EXP-006-3layer-clean-stack.md)의 결정론적 제어와 분리해 유지한다.
+- [EXP-007](experiments/EXP-007-3d-sim-audit-feasibility.md) · [EXP-008](experiments/EXP-008-agent-agnostic-sim3d-build-verify.md)에서는 189개 타일의 높이장과 에이전트 비종속 C++17 엔진을 검증했다. 당시 동일 플랫폼 재현과 플랫폼 간 비트 단위 일치는 다른 실험이었다.
+- [EXP-009](experiments/EXP-009-replay-paired-registration.md)의 과거 579개 구간에는 2D와 3D를 짝지어 평가할 표본이 없었다. 이번 두 장면으로 그 결측을 소급해 채우지 않는다.
+- [EXP-010](experiments/EXP-010-v5-v6-live-baseline.md)은 실게임 비교의 준비 기록이다. [EXP-011](experiments/EXP-011-casc-world-reconstruction.md)의 정적 자산 조사는 EXP-017의 단일 타일 정합으로 이어졌다. [시뮬레이터 검수 기록](results/2026-12-10-studio-v02.md)과 [기존 재현 검사](results/2026-12-10-mac-resume.md)는 별도로 보존한다.

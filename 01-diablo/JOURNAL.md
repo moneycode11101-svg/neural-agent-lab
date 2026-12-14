@@ -1,16 +1,16 @@
 # Journal
 
-시행착오 및 접근 방식의 변화. 로컬 저장소(`d4ml`, `D4KeyHelperMac`)의 타임스탬프, 커밋, 실험 리포트 및 메트릭 JSON에 근거해 시간순으로 기록한다.
+시행착오 및 접근 방식의 변화. 로컬 저장소(`d4ml`, `Swift 호스트`)의 타임스탬프, 커밋, 실험 리포트 및 메트릭 JSON에 근거해 시간순으로 기록한다.
 
 ---
 
 ## 2026-12-03 — 파이프라인 기동 및 초기 녹화 시작
 - **문제**: 디아블로 4 바알런 자율주행 AI를 만들기 위한 녹화·학습·추론 기초 파이프라인이 없는 상태.
-- **시도**: 외장 SSD(`$D4ML_ROOT`)에 Python ML 작업공간을 구성하고 첫 녹화(`d4_20261203_150812`)와 `smoke_test`를 수행.
+- **시도**: 외장 SSD(`$D4ML_ROOT`)에 Python ML 작업공간을 구성하고 첫 녹화(`초기 녹화 A`)와 `smoke_test`를 수행.
 - **관찰 / 실패**: 초기 캡처·데이터 파이프라인이 동작함을 확인했으나, 실제 주행 모델 학습에는 녹화 데이터가 절대적으로 부족.
 - **배운 점**: 실시간 게임 제어를 위해서는 15fps 화면·입력 동기화 녹화기와 로컬 추론 배포 경로가 먼저 안정화되어야 함.
 - **방향 전환 및 이유**: 본격적인 바알런 플레이 녹화 수집과 비전+모방학습 모델 구축으로 이동.
-- **관련 커밋 / 실험**: 로컬 아티팩트 `runs.noindex/smoke_test`, `recordings.noindex/d4_20261203_150812`.
+- **관련 커밋 / 실험**: 기동 점검 결과 및 초기 녹화 A.
 
 ---
 
@@ -28,19 +28,19 @@
   - 오프라인 손실 감소와 실제 온라인(closed-loop) 게임 주행 성공은 전혀 다른 문제(공변량 이동·누적 오차).
   - LLM 에이전트용 하네스 방법론은 초당 15틱 실시간 공간 탐색·제어 문제에 직접 해답이 되지 못함.
 - **방향 전환 및 이유**: `CursorE2ENet v3c`를 실전 E2E 녹화로 최종 검증해 모방학습 노선의 한계를 계측하기로 함.
-- **관련 커밋 / 실험**: 로컬 아티팩트 `models/baal_v4_5cls`, `models/cursor_v2`, `models/cursor_v3`, `models/cursor_v3c`, `analysis/worldstone_keep_junctions.md`.
+- **관련 커밋 / 실험**: 바알 v4 검출기와 커서 모델 v2·v3·v3c, 성채 분기점 분석 기록.
 
 ---
 
 ## 2026-12-08 (오후) — `CursorE2ENet v3c` 실전 E2E 2회차 실패 및 RL/시뮬레이터 전환
 - **문제**: 최신 모방학습 모델(`cursor_e2e.mlpackage` v3c, ANE 91 / CPU 9 / GPU 0)과 `baal_v4_5cls` + 하네스가 실제 바알런을 완주할 수 있는지 검증.
-- **시도**: 2026-12-08 14:27–14:30 KST 실전 E2E 시운전 2회차 수행 및 15fps 디버그 HUD 전 구간 녹화(`test_drive_20261208_run2_v3c.mp4`, 4,960 프레임).
+- **시도**: 2026-12-08 14:27–14:30 KST 실전 E2E 시운전 2회차 수행 및 15fps 디버그 HUD 전 구간 녹화(v3c 주행 영상, 4,960 프레임).
 - **관찰 / 실패**:
   - 221.3초(약 3분 41초) 동안 사망 0회로 전투·구간 이동은 지속했으나, **고대인의 길에서 아리앗 정상 출구 목표를 한 번도 확정하지 못한 채 시간 상한 종료**.
   - 탐색과 끼임 회복(`끼임 복구`)을 반복했고 종료 시점에도 초반과 동일한 퀘스트 단계에 머무름. `v2.unc` 평균 0.2857(p90 0.38), 커서 중심 붕괴 3.9%(23/589).
 - **배운 점**: 소수 인간 녹화에 의존한 모방학습(BC)은 복구·탐색·장거리 텔레포트 전략을 스스로 터득하기 어렵고, 실전 1회 검증 비용이 너무 커서 학습-검증 루프가 막힘.
 - **방향 전환 및 이유**: **초고속 시뮬레이터 + PPO 강화학습(Real-to-Sim-to-Real)**으로 전면 전환. 인간 행동을 모방하는 대신, 시뮬레이터에서 수천만~수억 스텝의 시행착오로 탐색·텔레포트 정책을 최적화하기로 결정.
-- **관련 커밋 / 실험**: [EXP-001](experiments/EXP-001-bc-v3c-e2e.md), 로컬 리포트 `analysis/e2e_run2_v3c_report.md`.
+- **관련 커밋 / 실험**: [EXP-001](experiments/EXP-001-bc-v3c-e2e.md), v3c 제어 재생 보고서.
 
 ---
 
@@ -56,7 +56,7 @@
   - `v3_100m`은 `best_score 0.8772`(`best_clean 0.9231`, `best_dr 0.9075`) 달성. 다만 실측 `tp_fizzle_rate=69.0%`와 holdout `F8_rate=0.375` 등 시뮬-현실 간극은 여전히 잔존.
 - **배운 점**: 시뮬레이터를 고속화(3,000×+ 실시간)하니 30분 만에 1억 스텝 실험이 가능해져 학습 반복 속도가 차원이 다르게 빨라짐. 동시에 시뮬레이터 파라미터 캘리브레이션이 전이 품질의 핵심임을 수치로 확인.
 - **방향 전환 및 이유**: `8× rot90` 회전 증강이 던전의 고유 방향성(북쪽/대각 구조)을 망가뜨리고, 입구-출구 오인 및 안개 너머 몹 정보 부재가 병목으로 드러나 `v4`(160D 방향보존)로 개선.
-- **관련 커밋 / 실험**: [EXP-002](experiments/EXP-002-minisim-sysid-v3.md), 로컬 아티팩트 `runs.noindex/d4_minisim_v3_100m`, `analysis/d4_minisim_fidelity_v3.json`.
+- **관련 커밋 / 실험**: [EXP-002](experiments/EXP-002-minisim-sysid-v3.md), v3 학습 결과와 같은 버전의 충실도 측정표.
 
 ---
 
@@ -65,7 +65,7 @@
 - **시도**:
   - **v4 (`160D`)**: `rot90` 제거(좌우 반전으로 방향 보존), 16섹터 안개 투과 몹 레이더 + 입구 나침반 + 존 원-핫 추가 (`d4_minisim_v4_100m`, `COMP 0.8704`).
   - **v5 (`v5-blizzard-baseline`)**: 로컬 클라이언트를 **오프라인 읽기 전용(`CascLib`, `O_RDONLY`, 라이브 메모리 접근 0)**으로 정적 파싱해 실제 블리자드 `96×96` Scene NavMesh 타일 189개 추출 → `train_v5_blizzard_p160.npz`(254맵, 평가셋 누수 0건) 구성 후 fine-tune (`d4_minisim_v5_blizzard`, 96.67M).
-  - **Swift 실전 래퍼 전면 정비 (`D4KeyHelperMac`)**:
+  - **Swift 실전 래퍼 전면 정비 (`Swift 호스트`)**:
     - Opus 읽기 전용 크로스검수로 치명 버그 4건 사전 수정(`stepc_opus_audit_report.md`).
     - `4abdc91`: 10초마다 발생하던 Tab SLAM 기억상실 루프 제거.
     - `fb373c2`: 라이브 TP 과억제(160틱 가짜벽 등) 해제 및 벽넘기 착지 밴드 완화.
@@ -77,7 +77,7 @@
   - 그러나 실제 게임 풀 완주까지는 아직 보스전·웨이브·루팅·가변 거리 텔레포트가 시뮬레이터에 통합되지 않은 한계가 남음.
 - **배운 점**: 정책 모델 개선만큼이나 **오프라인 실제 NavMesh 확보(Real-to-Sim)**, **래퍼 버그를 잡아내는 E2E 시뮬레이션**, 그리고 **핫리로드/원격제어 기반 실험 반복 속도 개선**이 결정적임.
 - **방향 전환 및 이유**: 이동 전용(`nav`) 시뮬레이터에서 벗어나 보스전·루팅·가변 거리 텔레포트까지 포함한 **v6(4-시나리오 + CASC 게임데이터)** 및 수작업 벡터 한계를 넘기 위한 **v7/v7.1(Vision-GRU)**로 확장.
-- **관련 커밋 / 실험**: [EXP-003](experiments/EXP-003-minisim-v4-v5-blizzard.md), `d4ml` `fba82f8`, `D4KeyHelperMac` `f787a51` / `4abdc91` / `fb373c2` / `5968a0d` / `4ba5a84`.
+- **관련 커밋 / 실험**: [EXP-003](experiments/EXP-003-minisim-v4-v5-blizzard.md), `d4ml` `fba82f8`, `Swift 호스트` `f787a51` / `4abdc91` / `fb373c2` / `5968a0d` / `4ba5a84`.
 
 ---
 
@@ -102,26 +102,26 @@
 - **문제**: 2D 미니맵 PPO RL(`d4_minisim_rl`)과 2D 노이즈 튜닝 노선에서 Sim-to-Real 간극·일반화 한계·래퍼 충돌(Tab 리셋, 가짜벽, 오도메트리 무효 적분, 2D 12px 자동승 우회)이 반복됨.
 - **시도**:
   - **2D PPO RL 전면 폐기 및 3-Layer Clean Stack 확정**: Layer 1(Commit Fence + TabMapLease + 입구 역주행 차단 + 무리셋 Tab), Layer 2(결정론 `[보행+텔포]` Pareto 그래프 탐색 + 실행 영수증 Closed-Loop 오도메트리 + 비대칭 Log-Odds SLAM + CASC 3D 원근 3×3 호모그래피), Layer 3(근접/막힘 시 3D YOLO `baal_v4_5cls` + 렌더링 없는 기하학적 3D E2ESim).
-  - GPT-6 Pro 수학/코드 산출물 4종(Pro #1~#4)을 확보하고, `D4KeyHelperMac`(`4ba5a84` 베이스, 어중간한 v6 WIP 백업·정리)에 코어 12개 파일 + `D4Navigation3LayerCoordinator` + `BaalRunAutopilot`/`MacroEngine` 배관 교체(레거시 2D RL 조향 제거)를 이식.
+  - GPT-6 Pro 수학/코드 산출물 4종(Pro #1~#4)을 확보하고, `Swift 호스트`(`4ba5a84` 베이스, 어중간한 v6 WIP 백업·정리)에 코어 12개 파일 + `D4Navigation3LayerCoordinator` + `BaalRunAutopilot`/`MacroEngine` 배관 교체(레거시 2D RL 조향 제거)를 이식.
   - CLT 전용 환경(`import XCTest` 불가)에 맞춰 `D4CameraHomographyTests`를 `import Testing`으로 변환하고, Pro #3 단위 스위트(`D4SensorGeometryTests`)와 3D 기하 검증 심(`BaalLiveWrapperE2ESimTests`)을 구축·실측.
 - **관찰 / 실패 (중간 체크포인트 16:15 KST)**:
-  - `D4KeyHelperApp` 빌드 PASS, `NavigationCore`+`FastHybridPlanner` **53/53 PASS**(초기 `clippedCursorStillMatchesForwardModel` 1건 수정), `D4CameraHomographyTests` **19/19 PASS**.
+  - `Swift 호스트` 빌드 PASS, `NavigationCore`+`FastHybridPlanner` **53/53 PASS**(초기 `clippedCursorStillMatchesForwardModel` 1건 수정), `D4CameraHomographyTests` **19/19 PASS**.
   - `D4SensorGeometryTests`는 초기 `marginCells` SIGTRAP 및 중앙 마스크 겹침에 의한 flat patch 가짜 곡률(`minEig=12.3`) 버그를 잡은 뒤 **9/12 PASS**(잔여 3건: 1D 복도 `minEig=0.0081`, 서브픽셀 오차 `0.218~0.336 px`, `textured→flat` 분산 미검사).
   - 3D 기하 E2ESim(`BaalLiveWrapperE2ESimTests`)은 1차 0/0/0 정지(`gridSize=768` 16,384타일을 틱당 8타일씩 수리) → 2차 TP 2회(`maximumTotalLabels=120,000` 163~340틱 지연) → 3차 TP 8회 100% 착지·출구 감지(`baal_run_00` 142→96px)까지 진전했으나, 여전히 `walkClk = 0`, TP 간 80~110틱 `경로 대기`, `closedDoor` walk-only `doorsOpened = 0`으로 TIMEOUT.
 - **배운 점**:
   - 2D 단위 테스트·2D E2E에서 가려졌던 실제 통합 버그(빈 그래프 수리 캡, 프론티어 스캔·라벨 틱 예산, 안개 속 출구 폴백 누락, 마스크 경계 오도메트리 바이어스)가 3D 기하 E2ESim을 붙이자마자 정량 트레이스로 즉시 드러남.
   - AI Studio 장문 동일 세션 누적 시 응답 지연·품질 저하가 관찰되어 Phase별 클린 `new_chat` 새 세션 운용으로 전환.
-- **방향 전환 및 이유**: 16:33 KST 기준 Phase 3B 외부 AIS Carbon 세션이 33분간 `stillGenerating` 정체되어 중단(`kill`)하고, `closedDoor` walk-only 단일 맵 트레이스(650틱 전 구간 `plan=goal`/`경로 대기`, `2.930s`)를 실측한 뒤 현 상태를 `D4KeyHelperMac` 로컬 WIP 커밋(`e0d6ddf`)으로 보존함. 이어서 사용자·ChatGPT 검토를 통해 *"3D 시뮬레이터 업그레이드"*와 *"PPO 폐기"*를 분리 판단하고, 결정론 3-Layer는 최종 정답이 아니라 **비교 기준선(Baseline)**으로 위치시키기로 방향을 재정렬함.
-- **관련 커밋 / 실험**: [EXP-006](experiments/EXP-006-3layer-clean-stack.md), `D4KeyHelperMac` `wip/baal-tp-cooldown-loot-dwell` (`e0d6ddf`).
+- **방향 전환 및 이유**: 16:33 KST 기준 Phase 3B 외부 AIS Carbon 세션이 33분간 `stillGenerating` 정체되어 중단(`kill`)하고, `closedDoor` walk-only 단일 맵 트레이스(650틱 전 구간 `plan=goal`/`경로 대기`, `2.930s`)를 실측한 뒤 현 상태를 `Swift 호스트` 로컬 WIP 커밋(`e0d6ddf`)으로 보존함. 이어서 사용자·ChatGPT 검토를 통해 *"3D 시뮬레이터 업그레이드"*와 *"PPO 폐기"*를 분리 판단하고, 결정론 3-Layer는 최종 정답이 아니라 **비교 기준선(Baseline)**으로 위치시키기로 방향을 재정렬함.
+- **관련 커밋 / 실험**: [EXP-006](experiments/EXP-006-3layer-clean-stack.md), `Swift 호스트` `wip/baal-tp-cooldown-loot-dwell` (`e0d6ddf`).
 
 ---
 
 ## 2026-12-10 (16:40–16:50 KST) — ChatGPT(6 Pro) 리뷰 반영 및 3D 시뮬레이터 독립·RL 전환 타당성 원본 코드 감사 (`EXP-007`)
-- **문제**: ChatGPT(6 Pro) 리뷰(`https://chatgpt.com/s/t_6b1a57a8df908191a9319ca144eb1826`)는 결정론 플래너 디버깅을 동결·보존하고, `e0d6ddf`(+14,654줄) 중 3D 시뮬레이터·물리·기하 코드의 재활용 가능 범위와 독립 고속 3D RL 학습 환경 전환 가능성을 원본 코드에서 직접 조사할 것을 권고함.
+- **문제**: ChatGPT(6 Pro) 리뷰(설계 검토 대화)는 결정론 플래너 디버깅을 동결·보존하고, `e0d6ddf`(+14,654줄) 중 3D 시뮬레이터·물리·기하 코드의 재활용 가능 범위와 독립 고속 3D RL 학습 환경 전환 가능성을 원본 코드에서 직접 조사할 것을 권고함.
 - **시도**:
-  - `D4KeyHelperMac`(`e0d6ddf`) `Navigation3Layer/` 12개 파일의 정적 의존성 전수 분석.
+  - `Swift 호스트`(`e0d6ddf`) `Navigation3Layer/` 12개 파일의 정적 의존성 전수 분석.
   - Apple M1 Pro 동일 머신에서 Swift `-O` 독립 컴파일 `D4GeometrySim` 마이크로·8스레드 벤치마크와 C++17 `D4-MiniSim`(`d4_minisim.cpp`, `train_v5_blizzard_p160.npz` 254맵) SPS 벤치마크를 직접 실측 비교.
-  - `d4ml/cache.noindex/d4_minisim/blizzard_navmesh_tiles/raw/` 189개 CASC 타일의 3D 복셀(`64³`) 높이와 `blizzard_game_data_v1.json`의 3D 마커·Observer·캘리브레이션 상태를 전수 검사.
+  - CASC 타일 189개의 3D 복셀(`64³`) 높이와 `blizzard_game_data_v1.json`의 3D 마커·Observer·캘리브레이션 상태를 전수 검사.
 - **관찰 / 발견**:
   - **분리 가능성**: `D4CameraHomography.swift`(950줄)는 외부·내부 의존성 0, `D4GeometrySim.swift`(1,909줄)의 L1–1679(1,679줄)는 3줄(`NavVector`·`floorMaskSide`)만 떼면 순수 3D 기하 물리 코어로 즉시 분리 가능.
   - **속도 실측**: Swift `-O` `D4GeometrySim`은 8스레드 Physics+3D Detection **119,948 SPS**, Full Step(`floorMask` 포함) **56,830 SPS**(`renderRawFloorMask(84×84)`가 49.05 µs로 79.5% 차지). 동일 머신 C++17 `D4-MiniSim`은 v6 `212D` **152,512 SPS**, v7 `10×48×48` **85,396 SPS**(`num_envs=64`). 즉 3D 기하 연산 자체는 병목이 아니었으며 `EXP-006`의 222 SPS 정체는 Debug 빌드+결정론 플래너 오버헤드였음.
@@ -130,7 +130,7 @@
 - **배운 점**:
   - Swift `D4GeometrySim` 위에 Python RL을 억지로 붙이는 것보다, `D4CameraHomography`+`D4GeometrySim`의 3D 기하를 스택 전용 C++17(`d4_geom3d.hpp`)로 이식해 `d4_minisim.cpp`와 결합하고 Swift 원본을 수치 동치성(Dual-Parity) 골든 오라클 및 macOS 검증기로 재활용하는 편이 Colab GPU 학습·기존 게임 루프 재활용·공정 비교 모두에서 압도적으로 유리함.
 - **방향 전환 및 이유**: 결정론 플래너 추가 디버깅은 동결 유지하고, CASC 실제 3D 높이장 추출 → C++17 3D 기하 이식 및 Swift 동치 검증 → 독립 고속 3D RL/비교 환경 구축(+ 실게임 `mapScale`/카메라 컨벤션 1회 캘리브레이션) 로드맵을 제안·기록함.
-- **관련 커밋 / 실험**: [EXP-007](experiments/EXP-007-3d-sim-audit-feasibility.md), `D4KeyHelperMac` `e0d6ddf` (읽기 전용 감사), `d4ml` `643dfbc` (읽기 전용 감사).
+- **관련 커밋 / 실험**: [EXP-007](experiments/EXP-007-3d-sim-audit-feasibility.md), `Swift 호스트` `e0d6ddf` (읽기 전용 감사), `d4ml` `643dfbc` (읽기 전용 감사).
 
 ---
 
@@ -151,14 +151,14 @@
   - 실측 캘리브레이션(`tb27`, `mapScale ≈ 2.39`)과 크로스 컴파일러 검증(Clang vs GCC)을 초기부터 병행하니 25% 스케일 오차와 플랫폼 컴파일 버그를 즉시 잡을 수 있었음.
   - 외장 SSD `$ARCHIVE_ROOT`에 다중 병렬 I/O를 넣으면 macOS 언마운트가 발생하므로 대량 컴파일/임시 산출물은 내장 디스크 처리 후 순차·단건 반영이 필수임(전역 지침 반영 완료).
 - **방향 전환 및 이유**: 에이전트 비종속 3D 시뮬레이터 코어 3대 검증이 완료되었으므로, `$ARCHIVE_ROOT` 재연결 시 189타일 실제 높이장·579 리플레이 3D 충실도 연동 후 고전 알고리즘 vs 신경망 역할 분담을 정량 판단할 단계로 진입.
-- **관련 커밋 / 실험**: [EXP-008](experiments/EXP-008-agent-agnostic-sim3d-build-verify.md), 내장 스테이징 `d4_sim3d_staging` (`25 passed`), `D4KeyHelperMac` `e0d6ddf` (동결).
+- **관련 커밋 / 실험**: [EXP-008](experiments/EXP-008-agent-agnostic-sim3d-build-verify.md), 내장 스테이징 `d4_sim3d_staging` (`25 passed`), `Swift 호스트` `e0d6ddf` (동결).
 
 ---
 
 ## 2026-12-10 (21:40–22:30 KST) — EXP-008 이월 처리 (`d4ml` 반영 · CASC 직접 로딩 · 캘리브레이션 보완)
 - **문제**: 19:02 "완료" 보고 뒤에도 엔진은 내장 스테이징에만 있었고 `d4ml`에는 검증 전 초안 헤더만 있었다. 외장 SSD가 다시 분리되면서 코드가 SSD 한 곳에만 있는 위험이 드러났다.
 - **시도**: `d4ml`을 2티어 비공개 GitHub 저장소로 승격·푸시, 스테이징 검증본 반영, CASC 185타일 로더, 캘리브레이션 보완 3건과 재실행.
-- **관찰 / 실패**: 이전 캘리브레이션의 권장 mapScale(`2.252`)이 자기 불확실성 범위 밖에 있었고, verdict의 run_08 수치(`2.50`)는 코드 산출값이 아니었다. 보완 후 권장 `2.407`, run_08 B1은 `4.1`로 미해결.
+- **관찰 / 실패**: 이전 캘리브레이션의 권장 mapScale(`2.252`)이 자기 불확실성 범위 밖에 있었고, verdict의 여덟 번째 재생 수치(`2.50`)는 코드 산출값이 아니었다. 보완 후 권장 `2.407`, 여덟 번째 재생 B1은 `4.1`로 미해결.
 - **배운 점**: "완료" 보고는 저장소 반영 여부와 산출 JSON을 대조해야 한다. 판정 문장은 계산값에서 만들어야 한다.
 - **관련 커밋 / 실험**: `d4ml` `39f11c7`, `d7e6606`, `87ab397`; [EXP-008 §6](experiments/EXP-008-agent-agnostic-sim3d-build-verify.md).
 
@@ -170,18 +170,18 @@
 | --- | --- | --- | --- |
 | 13:12:45 | A · EXP-009 | Mac 내장 clone에서 실게임 2초 창 평가 시작 | [실험 기록](experiments/EXP-009-replay-paired-registration.md) |
 | 13:12:59 | B · Studio | Mac에서 Studio 검수 병행 시작 | 아래 별도 항목 |
-| 13:20:50 / 13:20:54 | A · EXP-009 | WIP 커밋 / 실행 종료. 2D 579창, paired 0. 원자료·상세 행 미업로드 | [`d4ml e53cc94`](https://github.com/moneycode11101-svg/d4ml/commit/e53cc942af94369e3b926c18701a052b387cdcec) |
-| 13:21:08 / 13:21:16 | B · Studio | Studio 커밋 / 실행 종료 | [`4266c3b`](https://github.com/moneycode11101-svg/neural-agent-lab/commit/4266c3bce1bcf9d63f54c1e1f983e8aefd760390) |
+| 13:20:50 / 13:20:54 | A · EXP-009 | WIP 커밋 / 실행 종료. 2D 579창, paired 0. 원자료·상세 행 미업로드 | `d4ml e53cc94` |
+| 13:21:08 / 13:21:16 | B · Studio | Studio 커밋 / 실행 종료 | `4266c3b` |
 | 13:21:25 / 13:22:02–13:25:25 | C · 독립 검수 | 요청 / 검수. 동일 행 해시 재현. 중복 좌표와 창 직전 입력 누락을 확인. 별도 Studio 검수 결과는 아래 참조 | [공통 비교 보류 근거](experiments/EXP-009-replay-paired-registration.md) |
-| 13:27:31 | lab 통합 | Studio와 EXP-009 기록 통합. 평가기는 d4ml/main에 미병합 | [`f2aa7ea`](https://github.com/moneycode11101-svg/neural-agent-lab/commit/f2aa7ea109c280439198b01e28c2d703aed7efad) |
-| 13:31:09 | lab 운영 기록 | 모델·실행 증거 기록 지침 갱신 | [`a7447c9`](https://github.com/moneycode11101-svg/neural-agent-lab/commit/a7447c997a3bd032151d2ae961226df9a9e93983) |
+| 13:27:31 | lab 통합 | Studio와 EXP-009 기록 통합. 평가기는 d4ml/main에 미병합 | `f2aa7ea` |
+| 13:31:09 | lab 운영 기록 | 모델·실행 증거 기록 지침 갱신 | `a7447c9` |
 | 약 13:32:48 / 13:33:24–13:34:09 | 클라우드 VM | 스폰 / 사양 확인 및 비공개 저장소 clone 시도. 두 건 모두 종료 코드 128. 공식 빌드·pytest·벤치 미실행 | [별도 실행 기록](results/2026-12-10-vm-baseline.md) |
 
 SSD의 앞선 단건 `git pull --ff-only` 결과는 이미 `e6638e9`여서 변경 없음(정확한 실행 시각 미기록). 새 VM 실행에서 SSD를 사용하지 않았다.
 
 ### Studio v0.2 독립 증거 (EXP-009 지표 아님)
 
-- 검수 브랜치 [`d4-sim-studio-v0.2.0-integration`](https://github.com/moneycode11101-svg/neural-agent-lab/tree/d4-sim-studio-v0.2.0-integration) @ `4266c3b`; 기본 씬은 왕좌 지형이다.
+- 검수 브랜치 `d4-sim-studio-v0.2.0-integration` @ `4266c3b`; 기본 씬은 왕좌 지형이다.
 - 구현 쪽(B)은 Chromium 실클릭 → 엔진 Action 연결을 확인했다. 독립 검수(C)에서는 HTTP 경유와 직접 엔진의 상태 해시, 스냅샷 복원 뒤 재생 결과를 대조했다. C의 별도 Chrome은 로컬 접근 403으로 클릭까지 검증하지 못했다.
 - 사용자 Library 증거: 스크린샷 `[private artifact ID omitted]`, self-test 전문 `[private artifact ID omitted]`. 원본은 Git에 복제하지 않았다. 화면과 해시 일치는 실게임 3D 오차의 측정값이 아니다.
 
@@ -244,3 +244,10 @@ SSD의 앞선 단건 `git pull --ff-only` 결과는 이미 `e6638e9`여서 변�
 
 - 원본 시작점에 연결된 보행 경계 기준으로 선정 순위를 먼저 고정했다. 선택 물체의 접촉 길이는 3.0 WU였다.
 - [EXP-011 §9](experiments/EXP-011-casc-world-reconstruction.md#9-n03-보행-경계에-접한-충돌체-재선정-v023): 지형 대조군은 물체 근처까지 갔지만 실제 충돌 효과는 미측정이다. 두 Scene 확대 없음.
+
+## 2026-12-14 KST | 같은 지도에서도 실행 가능한 행동은 달랐다
+
+- **오후 · 재생 조건 대조.** [두 장면의 위치](experiments/EXP-017-throne-live-single-tile-reg.md)와 [벽 앞 정지](experiments/EXP-018-official-speed-formula-replay.md)를 분리한 데 이어, 이전 성공 경로의 시각을 다시 계산했다. [EXP-019](experiments/EXP-019-sim-gap-audit.md)에서 순간이동 간격 3.5초를 적용하면 성공 1,726건 중 1,717건이 원래 시간에 같은 착지 수를 낼 수 없었다.
+- **밤 · 제약을 넣고 재계획.** [EXP-020](experiments/EXP-020-modular-sim-v2.md)에서 캐릭터와 호스트 조건을 고정했다. 이전 오류를 재현한 A는 45.14%, 호스트를 수정한 B는 51.53%, 플래너까지 바꾼 C0는 57.50%였다.
+- **같은 지도에서의 짝비교.** [EXP-022](experiments/EXP-022-teacher-v3.md)에서 v3 교사가 572/720판을 성공했다. 전보다 186판을 더 풀고 28판을 놓쳤다. [EXP-021](experiments/EXP-021-swift-sitl.md)의 컴파일된 호스트와의 별도 통신 시험에서는 네 판 중 한 판이 문 앞에서 시간 초과로 끝났다.
+- **교사 행동을 학습한 뒤.** [EXP-023](experiments/EXP-023-imitation.md)에서 개발 지도 120판의 보호 필터 적용 성공 수는 행동 복제 4건, 보정 1차 10건, 2차 4건이었다. 2차가 더 좋지 않아 사전 규칙대로 1차를 선택했다. 이후 모델과 정규화 값을 고정한 봉인 평가 결과는 다음과 같다. 신경망 제안 91/720, 보호 필터 적용 76/720. 실제 게임 전이는 검증하지 않았다.

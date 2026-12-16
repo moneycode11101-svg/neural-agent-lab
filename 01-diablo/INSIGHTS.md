@@ -218,6 +218,7 @@
 - **근거 / 실험 링크**:
   - **직렬 복제 병목**: [EXP-006](experiments/EXP-006-3layer-clean-stack.md)~[EXP-033](experiments/EXP-033-walk-cursor-corner-replay.md) (28개 오프라인 실험, 실게임 0판).
   - **부분 병목 반영 반등**: [EXP-034](experiments/EXP-034-ppo-revival-baseline.md)에서 3D 물리 정합을 동결하고 실녹화·보상 병목 3종(미니맵 중앙 가림·공개 기억 BFS 탐색·중복 방문 보상)만 떼어낸 뒤, [EXP-035](experiments/EXP-035-ppo-live-scale-50m.md)에서 이를 반영해 Colab 5,003만 틱(1.19 CU) 학습하자 동일 3D Hard DR 성공률이 **15.07% → 77.50%**(최초 별도 120지형 **69.17%**)로 올랐다.
+  - **참고 자료**: [REFERENCES.md](REFERENCES.md#방향-전환--sim-to-real-참고-논문-및-사례-exp-034035) (`Rethinking Sim2Real`, `Sim2Real Predictivity`, `PoliFormer`, `Continuous Dyna Loop` — 외부 참고 근거이며 실측 검증을 대체하지 않음).
 - **한계**: 시뮬레이터 내 15%→77.5% 반등과 C++↔Swift 인코더 0오차 정합까지만 검증되었으며, 실제 게임 3회 주행과 실전 실패 로그의 1차 역반영 효과는 아직 미측정이다.
 
 ---

@@ -13,6 +13,12 @@
 | **Ultralytics YOLO11** | https://github.com/ultralytics/ultralytics | 초기 비전 인식(`baal_mvp_v1/v2` YOLO11n/11s, `baal_v3/v4_5cls`) 및 CoreML 변환 | 적용됨 (Phase 1 비전 파이프라인, `baal_v4_5cls.mlpackage` 배포) |
 | **Apple CoreML / coremltools** | https://github.com/apple/coremltools | PyTorch 정책 및 YOLO 모델을 `.mlpackage` FP16으로 변환해 M1 Pro ANE/CPU에서 `<0.1ms` 로컬 추론 | 적용됨 (`cursor_e2e`, `baal_v4_5cls`, `d4_minisim_rl` v3~v6) |
 
+## EXP-036
+
+- [Aiding Program Comprehension by Static and Dynamic Feature Analysis](https://www.cs.kent.edu/~jmaletic/Prog-Comp/Papers/Elsenbath01.pdf) · Eisenbarth, Koschke, Simon. 동작 조건별로 실행 흔적을 비교하는 설계에 참고했다. 이 연구의 함수 식별 결과를 디아블로에 적용하지 않았다.
+- [macOS sample 매뉴얼](https://leancrew.com/all-this/man/man1/sample.html) · 여러 시점의 스택이 한 트리로 집계되므로 입력과 개별 호출의 선후를 단정하지 않았다.
+- [KartSim 차량 물리 검증 기록](https://github.com/kbl13350/KartSim/blob/main/client/src/physics/README.md#L182-L254) · 같은 입력에 대한 함수 출력을 비교하는 검증 기준을 참고했다. [EXP-036](experiments/EXP-036-movement-input-contrast.md)에서 확보한 것은 동작 구간별 스택 표본까지다.
+
 ## 핵심 알고리즘 / 방법론 (구현된 기법 기준)
 
 | 기법 | 프로젝트 내 적용 내용 | 적용 버전 / 상태 |

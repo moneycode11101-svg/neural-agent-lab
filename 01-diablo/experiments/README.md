@@ -16,18 +16,35 @@
 | [EXP-008](EXP-008-agent-agnostic-sim3d-build-verify.md) | 2026-12-10 | **에이전트 비종속 3D 시뮬레이터(`d4_sim3d`) 구축 · 캘리브레이션 · 3대 검증** | 핵심 완료 (후속 연동은 §6) | `vertical+tb27`·`mapScale 2.388/2.40`(0.48% 일치, `p=0.0002`); CASC 189타일 3D 높이장(`17 passed`, 마커 MAE `0.205u`); Swift↔C++ 12,500+ 케이스 `max_err ≤ 2.22e-16`; `libd4sim3d` `25 passed`, Zero-Alloc, 8T **295K–1.47M SPS**, Linux x86_64 크로스 검증 완료 |
 | [EXP-009](EXP-009-replay-paired-registration.md) | 2026-12-10 | 실게임 리플레이의 2D 기준선 및 3D 공통 정합 | 비교 보류 | 독립 재현 2D 579창 ADE/FDE 10.66965/14.19122 px, TP 요청창 76/254. 공통 0/579, 양쪽 짝지은 지표 `null`. 전체 401/579를 일반적 TP 검출 정확도로 쓰지 않는다. |
 | [EXP-011](EXP-011-casc-world-reconstruction.md) | 2026-12-10 | CASC 원본 목록과 정적 3D 복원 경계 | 오프라인 조사 완료, 복원 미실행 | 182슬롯 중 133그룹, 이름 레코드 886,443. 왕좌 타일·기둥 외형 참조 확인. 메시·월드 배치 미복원. |
+| [EXP-012](EXP-012-tile-assembly.md) | 2026-12-11 | 타일 연결과 실제 모의 보행 | 지형별 검증 | 별도 지도 보행 1층 18/20, 3층 20/20 |
+| [EXP-013](https://github.com/moneycode11101-svg/neural-agent-lab/blob/40f9febed3ce5e9ae5151d5c6566c998f3ebe1eb/01-diablo/experiments/EXP-013-baal-multisize-studio.md) | 2026-12-11~12 | 가변 크기 타일 | 별도 브랜치 | 새 지도 보행 1층 91/100, 3층 99/100 |
+| [EXP-014](https://github.com/moneycode11101-svg/neural-agent-lab/blob/40f9febed3ce5e9ae5151d5c6566c998f3ebe1eb/01-diablo/experiments/EXP-014-native-walk-diagnostics.md) | 2026-12-12 | 같은 맵 보행 진단 | 목표 미달 | 1층 186/200, 3층 193/200 |
+| [EXP-015 지형](https://github.com/moneycode11101-svg/neural-agent-lab/blob/40f9febed3ce5e9ae5151d5c6566c998f3ebe1eb/01-diablo/experiments/EXP-015-heightfield-surfaces.md) | 2026-12-12 | 높이장·다층 지지면 | 별도 브랜치 | 일부 조건 개선, 기본 지형 교체 보류 |
+| [EXP-015 정책](EXP-015-r11-m4v2-and-4way-ablation.md) | 2026-12-13~14 | 정책·보조 규칙 비교 | 모의 주행 | R11 448/800회, 지도 400장에 두 난수 적용 |
+| [EXP-016](https://github.com/moneycode11101-svg/neural-agent-lab/blob/40f9febed3ce5e9ae5151d5c6566c998f3ebe1eb/01-diablo/experiments/EXP-016-frozen-v7-transfer.md) | 2026-12-12 | 동결 v7의 2D→3D 전이 | 제한적 | 같은 지형의 3D에서 두 층 각각 14/200 |
+| [EXP-017](EXP-017-throne-live-single-tile-reg.md) | 2026-12-14 | 왕좌 단일 타일 카메라 | 정합 오차 잔존 | 별도 표식 추적 오차 21.63 / 30.34 px |
+| [EXP-018](EXP-018-official-speed-formula-replay.md) | 2026-12-14 | 180% 이동속도 재생 | 속도만으로 설명 불가 | 접촉·정지·미끄러짐 오차 잔존 |
+| [EXP-019](EXP-019-sim-gap-audit.md) | 2026-12-14 | 과거 성공의 시간 제약 | 재생 한계 | 1,717/1,726건이 같은 시간 안에 같은 횟수의 순간이동 불가 |
+| [EXP-020](EXP-020-modular-sim-v2.md) | 2026-12-14 | 단층 제어 기준선 | 기존 지도 | C0 414/720 |
+| [EXP-021](EXP-021-swift-sitl.md) | 2026-12-14 | Swift 제어와 모의 출구 | 호스트 연동 | 정상 종료 4/4, 출구 활성화 3/4 |
+| [EXP-022](EXP-022-teacher-v3.md) | 2026-12-14 | 교사 v3 | 단층 평가 | 같은 조건에서 414→572/720 |
+| [EXP-023](EXP-023-imitation.md) | 2026-12-14 | 학생 모방학습 | 교사와 격차 | 보호 필터 적용 후 봉인 76/720 |
 | [EXP-024](EXP-024-il-v2-atlas-diagnostics-swift.md) | 2026-12-15 | 학생 v2 결정 구조와 Swift 대조 | 진단 완료 | 공개 관측 1,536틱에서 세 지도 차이 0, 1층 521601 우회 후에도 시간 초과 |
 | [EXP-025](EXP-025-il-v2-training-sealed-sitl.md) | 2026-12-15 | 학생 v2 학습·봉인·Swift 센서 폐루프 | 목표 미달 | 단층 봉인 467/720(64.86%), 별도 센서 시험 포털 13/20, 교사 교체 보류 |
 | [EXP-026](EXP-026-bev-perception-track-a-minimap-slam.md) | 2026-12-15 | 미니맵 위치 추적과 귀환 오차 | 실전 보류 | 귀환 오차 3px 이내 7/17→16/17, 홀드아웃 1/2로 1차 기준 미달 |
 | [EXP-027](EXP-027-bev-perception-track-b-v1-v2-v21.md) | 2026-12-15 | 보행 영역 추정 v1·v2·v2.1 | 실전 보류 | v2.1 녹화 이동점 포함 91.33%, 외곽 차단 63.68%, 정체 차단 0/78 |
 | [EXP-028](EXP-028-il-v3-prior-hint-delay-stress.md) | 2026-12-15 | 학생 v3 경로 힌트와 입력 지연 | 목표 미달 | 봉인 494/720, 신규 489/720, 지연·누락 128/240, 신규에서 교사만 성공한 137판 중 출구 미발견 134판 |
 | [EXP-029](EXP-029-il-v31-prior-gate-warmstart-a100.md) | 2026-12-15 | 학생 v3.1 분기점 가중과 미세조정 | 교사 교체 보류 | 개발 힌트 유무 차이 +12승, 봉인 507/720, 신규 515/720, 지연·누락 131/240 |
-
 | [EXP-030](EXP-030-rgb-twin-shadow-boundary.md) | 2026-12-15 | 합성 RGB 폐루프와 실제 화면 관측 | 실게임 주행 보류 | 합성 교사 20/20·학생 9/20, 별도 실제 화면 317프레임에서 지연 p95 142.35ms·실제 입력 0 |
 | [EXP-031](EXP-031-observed-floor-map-scale.md) | 2026-12-15~16 | 같은 판의 정본 지도와 절대 축척 | 평면 등록, 물리 척도 미확인 | 관측 1종·합성 10종 분리, 미관측·보완 구분 |
 | [EXP-032](EXP-032-twin-skill-command-vs-landing.md) | 2026-12-15~16 | 픽셀 제어와 모의 기술 착지 | 오프라인 시험, 실게임 미확인 | 격리 전류 모사 ON/OFF 17/17·3/17, 추가 요청 없는 누름 유지 1회 |
 | [EXP-033](EXP-033-walk-cursor-corner-replay.md) | 2026-12-16 | 같은 클릭의 보행 시간·거리·코너 | 입력 계약 채택, 물리 후보 기각 | 재투영 RMSE 57.88→18.00 지도 px, 거리 −18.37%, 평면 가속 후반 접촉 14→192틱; 우회 후속 미실행 |
+| [EXP-034](EXP-034-ppo-revival-baseline.md) | 2026-12-16 | PPO Revival · 무렌더 3D 기준선·착취·실녹화 감사 | 시뮬 기준선 완료, 실전 보류 | 무렌더 3D 6,867 vs Mini 6,982 결정/s; 단기 6.5만 결정 15.07%, 실패 98.7% 출구 미발견, 실녹화 452틱 중앙 가림 32광선 전부 0 포착 |
+| [EXP-035](EXP-035-ppo-live-scale-50m.md) | 2026-12-16 | 병목 3종 반영 · Colab 5,003만 틱 PPO + Swift 앱 정합 | 당시 격리 앱 장착, 이후 EXP-037 | 3D Hard DR CoreML 선정 93/120(77.50%)·별도 83/120(69.17%), 1.19 CU; Swift↔C++ 516틱 오차 0, 실녹화 광선 소실 0, 앱 장착·서명·스모크 PASS |
 | [EXP-036](EXP-036-movement-input-contrast.md) | 2026-12-16~17 | 클릭·방향키 이동과 성채 초기화 | 중간 결과 · 4/6조건 관측 | 직선 클릭에서 후보 쌍 1회. 코너 클릭·벽 접촉 미측정 |
+| [EXP-037](EXP-037-ppo-live-baseline.md) | 2026-12-16~19 | PPO 실전 시범 주행과 패치 | 패치 전 1회, 이후 세 판 대기 | 161.067초, 조향 128틱, 첫 출구 미기록. 수정본은 기동 확인 |
+
+[연구 기록 대조표](../results/2026-12-19-recovery.md)에서 별도 브랜치의 지형 연구와 실제 층 전환, 포털 재생을 함께 볼 수 있다. 기존에 같은 번호로 기록된 EXP-015 두 건은 연구 주제로 구별한다.
 
 ## 예정 (실측 목록과 별개)
 

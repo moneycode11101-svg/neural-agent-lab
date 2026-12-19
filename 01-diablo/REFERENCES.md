@@ -29,4 +29,14 @@
 | **Domain Randomization (Real Noise Bank)** | 실측 미니맵 노이즈(`floor_iou`, `false_wall`, `dropout`)를 샘플링해 평가/학습 DR에 주입 | v3~v7.1 적용 중 |
 | **Real-to-Sim-to-Real & Hybrid A\* / RL Wrapper** | 오프라인 실제 NavMesh + C++17 고속 시뮬레이터 + Swift 37-map E2E 검증 + A\*·Tab SLAM·RL 결합 | v5~v6 적용 중 ([EXP-003](experiments/EXP-003-minisim-v4-v5-blizzard.md)) |
 
-> 참고: 사용자가 강화학습 전환 계기로 언급한 "레이싱 게임 강화학습 사례"의 정확한 특정 논문/영상 링크는 로컬 기록에 명시되어 있지 않아 **미기록(unknown)**으로 둔다. 추후 사용자가 확인하면 추가한다.
+## EXP-034 및 EXP-035 참고 자료
+
+> 외부 논문과 사례는 실험 설계·방향 전환의 참고 근거이며, 본 프로젝트의 실측 검증을 대체하지 않는다.
+
+| 논문 / 사례 | 출처 (URL) | 핵심 요지 | 프로젝트 적용 범위 |
+| --- | --- | --- | --- |
+| **Rethinking Sim2Real: Lower Fidelity Simulation Leads to Higher Sim2Real Transfer in Navigation** (Truong et al., CoRL 2022) | https://arxiv.org/abs/2207.10821 | 고정밀·저속 물리 시뮬레이션보다 저정밀·고속 시뮬레이션 + 대규모 학습이 실제 전이 성능을 높일 수 있음 | 무렌더 `d4_sim3d` 고속 PPO 훈련장 전환 ([EXP-034](experiments/EXP-034-ppo-revival-baseline.md), [EXP-035](experiments/EXP-035-ppo-live-scale-50m.md), [INS-028](INSIGHTS.md#ins-028--완벽한-리얼월드-복제품-대신-현실에서-안-되는-병목만-떼어와-부분-적용한다)) |
+| **Sim2Real Predictivity: Does Evaluation in Simulation Predict Real-World Performance?** (Kadian et al., 2019) | https://arxiv.org/abs/1912.06321 | 시뮬레이터 설정을 조정해 모의 평가와 실제 로봇의 성공률 간 순위 상관을 0.18에서 0.844로 높인 사례 | 벽 너머 도달 판정·전역 거리 왕복·중복 방문 꼼수·중앙 가림 감사 ([EXP-034](experiments/EXP-034-ppo-revival-baseline.md), [EXP-035](experiments/EXP-035-ppo-live-scale-50m.md)) |
+| **PoliFormer: Scaling On-Policy RL with Transformers Results in Masterful Navigators** (Zeng et al., CoRL 2024) | https://arxiv.org/abs/2406.20083 | 대규모 병렬 강화학습과 트랜스포머 기반 기억을 이용한 탐색 실험 | 단기 6.5만 결정에서 Colab 5,003만 물리틱으로 스케일업 및 메모리/탐색 특징 검토 ([EXP-035](experiments/EXP-035-ppo-live-scale-50m.md)) |
+| **Learning in Dreams, Winning in Reality: A Continuous Dyna Loop for a Ten-Hero MOBA** (Kieto, 2026) | https://arxiv.org/abs/2610.08033 | 해당 MOBA에서 학습한 세계 모델과 원래 환경의 성적이 달랐다. 정책이 실제로 경험한 판을 세계 모델 갱신에 사용했다 | `학습 → 실전 → 안 되는 병목만 떼어와 부분 반영` 순환 구조 채택 ([INS-028](INSIGHTS.md#ins-028--완벽한-리얼월드-복제품-대신-현실에서-안-되는-병목만-떼어와-부분-적용한다)) |
+| **카트라이더(레이싱 게임) PPO 강화학습 사례** | `unknown` (정확한 원문 링크 미확인, 확인 시 등록) | 모방학습의 한계를 넘어 고속 시뮬레이션 + PPO 강화학습(독립 actor/critic 구조)으로 전환한 초기 계기 | 초기 PPO 파이프라인 도입 ([EXP-002](experiments/EXP-002-minisim-sysid-v3.md), [EXP-003](experiments/EXP-003-minisim-v4-v5-blizzard.md), [EXP-034](experiments/EXP-034-ppo-revival-baseline.md)) |

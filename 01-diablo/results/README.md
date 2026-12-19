@@ -1,5 +1,7 @@
 # Results
 
+[거리 광선과 G4 예비 학습 대조표](ppo-pilot-v1.md) · [동결 제어기 1,296건](../experiments/EXP-060-distance-rays.md) · [G4에서 비교한 20조건](../experiments/EXP-061-g4-pilot.md)
+
 [통제 우클릭과 실게임 R2 대조표](observed-r2-v1.md) · [우클릭 9회와 슬롯 회복](../experiments/EXP-058-right-click-calibration.md) · [입구 왕복 12회와 정책 조향](../experiments/EXP-059-r2-zone-steering.md)
 
 [PPO 사전 검산표](ppo-atlas-v1.md) · [시야·조향·발행 시계](../experiments/EXP-056-visibility-transfer.md) · [보상 반례와 재개](../experiments/EXP-057-reward-audit.md)

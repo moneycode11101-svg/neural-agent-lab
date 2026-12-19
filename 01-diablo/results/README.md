@@ -1,5 +1,7 @@
 # Results
 
+[PPO 사전 검산표](ppo-atlas-v1.md) · [시야·조향·발행 시계](../experiments/EXP-056-visibility-transfer.md) · [보상 반례와 재개](../experiments/EXP-057-reward-audit.md)
+
 [실녹화 8편의 지도 16장](recorded-atlas-v1.md) · [기준 장면과 두 문 정합](../experiments/EXP-055-recorded-atlas.md)
 
 [1판 조향과 실패 유형별 훈련](2026-12-19-steering.md) · [모의 입구 이탈](../experiments/EXP-054-door-escape.md) · [기록기 변경](../experiments/EXP-046-recorder-v3.md)

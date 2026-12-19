@@ -32,6 +32,8 @@ LLM 에이전트 개발 경험을 바탕으로 장기기억, 캐시, 지침 주�
 
 ### 현재 상태
 
+[실측 시야와 PPO 검산표](results/ppo-atlas-v1.md)에서 실제로 본 범위를 정책 입력과 탐색 보상에 함께 적용했다. [제어기 모사](experiments/EXP-056-visibility-transfer.md)에서 새로 발행한 이동 중 정책이 고른 비율은 125ms에서 56.13%, 142ms에서 58.35%였다. [기존 행동 4,200회 재채점](experiments/EXP-057-reward-audit.md)에서 성공보다 실패가 높은 할인 순위 역전은 154→0건이었다. 새 모델의 학습 성적은 별도 검증 대상이다.
+
 [실녹화 8편에서 복원한 지도 16장](results/recorded-atlas-v1.md)을 구역과 방문별로 분리했다. [EXP-055](experiments/EXP-055-recorded-atlas.md)에서 K1의 두 문을 기존 트윈 장면에 맞췄을 때, 관측한 성채 바닥색의 23.09%만 장면의 지정 영역에 들어갔다. 이 장면을 K1의 정답 지도로 쓰기 어렵다. 충돌과 실제 이동은 별도 검증이 필요하다.
 
 **[수정본 실게임 첫 판](experiments/EXP-041-r1-control.md)은 622초 동안 성채를 거쳐 다시 고대인의 길로 돌아왔다.** 신경망이 조향한 기록은 598/4,369틱이었다. [앞선 161초 시범](experiments/EXP-037-ppo-live-baseline.md)과 구분했다.

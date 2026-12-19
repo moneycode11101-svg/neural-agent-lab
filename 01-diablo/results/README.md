@@ -1,5 +1,7 @@
 # Results
 
+[입구 표식과 구역 제목의 판간 대조표](title-transfer-v1.md) · [45° 경고의 반례와 구역 복귀 지연](../experiments/EXP-059B-title-transfer.md)
+
 [거리 광선과 G4 예비 학습 대조표](ppo-pilot-v1.md) · [동결 제어기 1,296건](../experiments/EXP-060-distance-rays.md) · [G4에서 비교한 20조건](../experiments/EXP-061-g4-pilot.md)
 
 [통제 우클릭과 실게임 R2 대조표](observed-r2-v1.md) · [우클릭 9회와 슬롯 회복](../experiments/EXP-058-right-click-calibration.md) · [입구 왕복 12회와 정책 조향](../experiments/EXP-059-r2-zone-steering.md)

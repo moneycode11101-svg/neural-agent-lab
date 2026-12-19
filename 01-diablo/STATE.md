@@ -1,6 +1,15 @@
-# 현재 상태 | 거리 광선 해석과 G4 예비 학습 20조건
+# 현재 상태 | 구역 제목 교차 검산과 G4 일반 학습 완료
 
-2026-12-20 KST · [G4 예비 결과와 동결 대조](results/ppo-pilot-v1.md) · [R2 수치표](results/observed-r2-v1.md) · [PPO 사전 검산표](results/ppo-atlas-v1.md) · [지도 16장 대조표](results/recorded-atlas-v1.md) · [장면 동일성 검산](experiments/EXP-055-recorded-atlas.md) · [조향과 재훈련](results/2026-12-19-steering.md) · [1판 전수 분석](experiments/EXP-041-r1-control.md) · [게임 PPO 소스](results/2026-12-19-game-ppo.md) · [12월 12~17일 자료](results/2026-12-19-recovery.md) · [실험 목록](experiments/README.md) · [일지](JOURNAL.md)
+2026-12-20 KST · [입구 방향과 구역 제목 대조](results/title-transfer-v1.md) · [G4 예비 결과와 동결 대조](results/ppo-pilot-v1.md) · [R2 수치표](results/observed-r2-v1.md) · [PPO 사전 검산표](results/ppo-atlas-v1.md) · [지도 16장 대조표](results/recorded-atlas-v1.md) · [장면 동일성 검산](experiments/EXP-055-recorded-atlas.md) · [조향과 재훈련](results/2026-12-19-steering.md) · [1판 전수 분석](experiments/EXP-041-r1-control.md) · [게임 PPO 소스](results/2026-12-19-game-ppo.md) · [12월 12~17일 자료](results/2026-12-19-recovery.md) · [실험 목록](experiments/README.md) · [일지](JOURNAL.md)
+
+**G4 일반 학습은 세 난수에서 총 300,058,606물리틱을 완료했다.** 2026-12-20 04시 17분 KST 기준, 개발용 모의 지형 120개에서 동결본의 구역 진입은 70건, 세 난수의 마지막 평가는 80·82·82건이었다. 같은 예산으로 실패 유형별 재시도를 비교하는 B 조건은 진행 중이다. 실게임 완주는 별도로 확인해야 한다.
+
+## R1과 R2에서 입구 표식과 제목을 다시 확인했다
+
+- [EXP-059B](experiments/EXP-059B-title-transfer.md)에서 45° 경고가 R1의 외부 이탈 전 마지막 보행 2건 중 1건에 나타났다. 정상으로 전진한 두 방문은 모두 보행 13번이었고 두 번 다 경고가 났다. 각도나 특정 방향만으로 조향을 차단할 근거가 부족하다.
+- [구역 제목 대조](results/title-transfer-v1.md)에서 R2의 구역 오류 26건과 영상 신호가 모두 충돌했다. 반대로 R2 제목으로 R1을 읽으면 마지막 복귀 319프레임 모두 미확정이었다. 좌우 1px까지 비교한 사후 검사에서는 316개가 확인됐지만, 기준 제목을 바꾼 조합 중 일부는 성채를 길로 오인했다.
+
+## 거리 광선과 G4 예비 학습
 
 **[G4 예비 학습](experiments/EXP-061-g4-pilot.md)은 조건당 500만 새 물리틱을 배정해 18개를 완료하고 2개를 중단했다.** 20조건 합계 96,882,302틱이다. 32안 carry를 선택해 03시 48분 17초 KST에 G4 본훈련을 새로 시작했다. 예비 학습량은 본훈련과 별도로 보존한다.
 
@@ -11,7 +20,7 @@
 |[완료 정책 18개](results/ppo-pilot-v1.md)|32안 carry가 공통 명시 성공 174/216건, 공통 도달 180/216건이었다. 성채 10번 기본 시작점도 두 주기 모두 성공했다|같은 32안 동결본보다 명시 성공 1건 증가, 도달 수 동일. 개발 자료와 난수 하나에서 고른 조건이다|
 |후기 가치 오차|완료 18개 모두 시간 초과 TD 비가 9.04~21.56배였다. 28안 carry·A1은 중단했고 A0는 완료 시점에 경보가 떴다|28안의 동결 기준은 G4 84건과 CPU 83건으로 경보 경계가 달랐다|
 
-본훈련은 세 난수에 각각 1억 새 물리틱을 배정한 계획이다. 훈련 시작, 모의 구역 진입, 실게임 완주는 따로 기록한다.
+일반 본훈련은 세 난수에 각각 1억 새 물리틱을 배정했다. 예비 훈련량은 위의 일반 학습 합계에 넣지 않았다.
 
 ## 실게임 R2에서 확인한 입구 왕복
 

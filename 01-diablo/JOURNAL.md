@@ -314,3 +314,9 @@ SSD의 앞선 단건 `git pull --ff-only` 결과는 이미 `e6638e9`여서 변�
 - [EXP-043](experiments/EXP-043-navigation-features.md)에서 탐색 방향 신호를 제거하거나 돌려 보고, 벽 너머 문을 봤을 때 누가 조향했는지 다시 셌다.
 - [게임 PPO 구현](results/2026-12-19-game-ppo.md)을 대조했다. [EXP-044](experiments/EXP-044-restart.md) 여섯 모델의 추가 훈련은 동결 가중치를 대체할 근거가 부족했다.
 - [EXP-045](experiments/EXP-045-sampling.md)에서 기존 정책의 표집과 최대확률 선택을 새 1,200개 지형에 대조했다. 순수 모의 정책의 완주율은 60.75→64.36%로 늘었다. 안전 후보와 회복을 포함하는 Swift 시험에서 평시 표집의 도달 수는 기존 181건보다 적었다. 평가 결과와 채택 결정을 나눴다.
+
+## 2026-12-19 22시 55분 KST | 1판 판독과 단기 PPO 대조 마감
+
+- [EXP-046](experiments/EXP-046-recorder-v3.md)에서 추론·클릭·큐 접수와 문 처리의 근거를 기록하게 했다. 보조 앱은 두 차례 재시작했고 게임은 실행하지 않았다. [EXP-047](experiments/EXP-047-steering-denominators.md)의 지난 1판에서 어두움·모달과 문 거절 관련 처리가 번갈아 21.886초 동안 이어졌다.
+- [EXP-048](experiments/EXP-048-failure-replay.md)과 [EXP-049](experiments/EXP-049-slope-retries.md)의 실패 유형별 재배정, [EXP-050](experiments/EXP-050-sensor-transfer.md)에서 확인한 관측 차이를 반영한 [EXP-051](experiments/EXP-051-motion-ray-training.md)과 [EXP-052](experiments/EXP-052-grid-before-memory.md)를 합쳐 18개 모델을 훈련했다. 학습량은 총 37,729,710물리틱이다.
+- [EXP-053](experiments/EXP-053-keep-failure-modes.md)과 [EXP-054](experiments/EXP-054-door-escape.md)에서 조향 재개와 출구 발견을 따로 확인했다. 특정 지형에서 이후 신경망 조향이 0→1,607틱으로 바뀌었지만 실제 모의 도달은 0/18로 같았다. [종합 결과](results/2026-12-19-steering.md)에 판정을 모았다.

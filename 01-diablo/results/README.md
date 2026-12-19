@@ -1,5 +1,7 @@
 # Results
 
+[1판 조향과 실패 유형별 훈련](2026-12-19-steering.md) · [모의 입구 이탈](../experiments/EXP-054-door-escape.md) · [기록기 변경](../experiments/EXP-046-recorder-v3.md)
+
 [게임 PPO에서 가져온 다섯 가지](2026-12-19-game-ppo.md) · [1판 조향](../experiments/EXP-041-r1-control.md) · [복원 관측](../experiments/EXP-042-r1-observation.md) · [탐색 입력](../experiments/EXP-043-navigation-features.md) · [재시작](../experiments/EXP-044-restart.md) · [행동 선택](../experiments/EXP-045-sampling.md)
 
 [12월 19일 자료 대조표](2026-12-19-recovery.md) · [PPO 시범 주행](../experiments/EXP-037-ppo-live-baseline.md) · [현재 상태](../STATE.md)

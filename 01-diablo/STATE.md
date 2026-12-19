@@ -1,8 +1,18 @@
-# 현재 상태 | 구역 제목 교차 검산과 G4 일반 학습 완료
+# 현재 상태 | 일반 학습의 정식 모의 진입률 +9.625%p
 
-2026-12-20 KST · [입구 방향과 구역 제목 대조](results/title-transfer-v1.md) · [G4 예비 결과와 동결 대조](results/ppo-pilot-v1.md) · [R2 수치표](results/observed-r2-v1.md) · [PPO 사전 검산표](results/ppo-atlas-v1.md) · [지도 16장 대조표](results/recorded-atlas-v1.md) · [장면 동일성 검산](experiments/EXP-055-recorded-atlas.md) · [조향과 재훈련](results/2026-12-19-steering.md) · [1판 전수 분석](experiments/EXP-041-r1-control.md) · [게임 PPO 소스](results/2026-12-19-game-ppo.md) · [12월 12~17일 자료](results/2026-12-19-recovery.md) · [실험 목록](experiments/README.md) · [일지](JOURNAL.md)
+2026-12-20 KST · [정식 평가·훈련·모사 대조표](results/ppo-matched-v1.md) · [입구 방향과 구역 제목 대조](results/title-transfer-v1.md) · [G4 예비 결과와 동결 대조](results/ppo-pilot-v1.md) · [R2 수치표](results/observed-r2-v1.md) · [PPO 사전 검산표](results/ppo-atlas-v1.md) · [지도 16장 대조표](results/recorded-atlas-v1.md) · [장면 동일성 검산](experiments/EXP-055-recorded-atlas.md) · [조향과 재훈련](results/2026-12-19-steering.md) · [1판 전수 분석](experiments/EXP-041-r1-control.md) · [게임 PPO 소스](results/2026-12-19-game-ppo.md) · [12월 12~17일 자료](results/2026-12-19-recovery.md) · [실험 목록](experiments/README.md) · [일지](JOURNAL.md)
 
-**G4 일반 학습은 세 난수에서 총 300,058,606물리틱을 완료했다.** 2026-12-20 04시 17분 KST 기준, 개발용 모의 지형 120개에서 동결본의 구역 진입은 70건, 세 난수의 마지막 평가는 80·82·82건이었다. 같은 예산으로 실패 유형별 재시도를 비교하는 B 조건은 진행 중이다. 실게임 완주는 별도로 확인해야 한다.
+**[정식 FP32 평가](results/ppo-matched-v1.md)에서 일반 A의 구역 진입률은 동결본보다 9.625%p 높았다.** 두 주 비교 중 [실패 재시도 B](experiments/EXP-062-matched-training.md)는 A보다 +0.264%p, 탐색 비교인 [폭 512의 C](experiments/EXP-063-width-quantization.md)는 A보다 +0.597%p였다. B와 C의 구간은 모두 0을 포함했다.
+
+|확인한 항목|동결|일반 A|재시도 B|폭 512 C|
+|---|---:|---:|---:|---:|
+|정식 모의 진입률|56.625%|66.250%|66.514%|66.847%|
+|Swift 두 주기 공통 명시 성공 / 216|173|179 · 170 · 161|162 · 171 · 164|175 · 165 · 168|
+|R2 재질의 규칙 적용 뒤 보행 13번 1순위 / 12|10|10 · 10 · 9|9 · 9 · 10|9 · 9 · 10|
+
+아홉 건의 본훈련은 총 900,205,415물리틱으로 끝났고 G4를 반납했다. 정식 지형 2,400개에서 확인한 개선이 [Swift 모사와 초기 입력 대조](experiments/EXP-064-initial-transfer.md)에서는 일관되게 나타나지 않았다. 실제 정책은 교체하지 않았다. R2 수치는 한 판의 같은 12장면을 재생한 결과다.
+
+**다음에 검증할 항목은 순간이동 시계와 실측 입력이다.** [간격 설정 시험](experiments/EXP-064-initial-transfer.md)에서 5.6초로 늘렸을 때 일반 학습과 동결본의 공통 명시 진입률 차이는 −7.10%p였다. 실제 재시전 가능 시점은 미확인이다. [압축 재측정](experiments/EXP-063-width-quantization.md)에서는 폭 512를 INT8×3으로 저장해도 단건 추론이 빨라지지 않았다.
 
 ## R1과 R2에서 입구 표식과 제목을 다시 확인했다
 

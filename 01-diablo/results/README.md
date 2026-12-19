@@ -1,5 +1,7 @@
 # Results
 
+[정식 FP32 지형 2,400개와 G4 본훈련·제어기 대조표](ppo-matched-v1.md) · [일반 학습과 실패 재시도](../experiments/EXP-062-matched-training.md) · [폭 확장과 양자화](../experiments/EXP-063-width-quantization.md) · [초기 방향 편향과 진입](../experiments/EXP-064-initial-transfer.md)
+
 [입구 표식과 구역 제목의 판간 대조표](title-transfer-v1.md) · [45° 경고의 반례와 구역 복귀 지연](../experiments/EXP-059B-title-transfer.md)
 
 [거리 광선과 G4 예비 학습 대조표](ppo-pilot-v1.md) · [동결 제어기 1,296건](../experiments/EXP-060-distance-rays.md) · [G4에서 비교한 20조건](../experiments/EXP-061-g4-pilot.md)

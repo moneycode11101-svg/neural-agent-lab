@@ -1,5 +1,7 @@
 # Results
 
+[통제 우클릭과 실게임 R2 대조표](observed-r2-v1.md) · [우클릭 9회와 슬롯 회복](../experiments/EXP-058-right-click-calibration.md) · [입구 왕복 12회와 정책 조향](../experiments/EXP-059-r2-zone-steering.md)
+
 [PPO 사전 검산표](ppo-atlas-v1.md) · [시야·조향·발행 시계](../experiments/EXP-056-visibility-transfer.md) · [보상 반례와 재개](../experiments/EXP-057-reward-audit.md)
 
 [실녹화 8편의 지도 16장](recorded-atlas-v1.md) · [기준 장면과 두 문 정합](../experiments/EXP-055-recorded-atlas.md)

@@ -32,6 +32,8 @@ LLM 에이전트 개발 경험을 바탕으로 장기기억, 캐시, 지침 주�
 
 ### 현재 상태
 
+[실녹화 8편에서 복원한 지도 16장](results/recorded-atlas-v1.md)을 구역과 방문별로 분리했다. [EXP-055](experiments/EXP-055-recorded-atlas.md)에서 K1의 두 문을 기존 트윈 장면에 맞췄을 때, 관측한 성채 바닥색의 23.09%만 장면의 지정 영역에 들어갔다. 이 장면을 K1의 정답 지도로 쓰기 어렵다. 충돌과 실제 이동은 별도 검증이 필요하다.
+
 **[수정본 실게임 첫 판](experiments/EXP-041-r1-control.md)은 622초 동안 성채를 거쳐 다시 고대인의 길로 돌아왔다.** 신경망이 조향한 기록은 598/4,369틱이었다. [앞선 161초 시범](experiments/EXP-037-ppo-live-baseline.md)과 구분했다.
 
 [게임 PPO 소스 대조](results/2026-12-19-game-ppo.md)에서 취약 구간 연습과 실행 가능한 행동의 표집 방식을 살펴봤다. [추가 훈련](experiments/EXP-044-restart.md)은 동결 모델을 대체하지 못했다. [확률 표집](experiments/EXP-045-sampling.md)은 모의 단층 완주에 도움이 됐고, 앱을 모사한 안전 후보 비교에서는 이득을 확인하지 못했다.

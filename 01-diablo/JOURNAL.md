@@ -320,3 +320,11 @@ SSD의 앞선 단건 `git pull --ff-only` 결과는 이미 `e6638e9`여서 변�
 - [EXP-046](experiments/EXP-046-recorder-v3.md)에서 추론·클릭·큐 접수와 문 처리의 근거를 기록하게 했다. 보조 앱은 두 차례 재시작했고 게임은 실행하지 않았다. [EXP-047](experiments/EXP-047-steering-denominators.md)의 지난 1판에서 어두움·모달과 문 거절 관련 처리가 번갈아 21.886초 동안 이어졌다.
 - [EXP-048](experiments/EXP-048-failure-replay.md)과 [EXP-049](experiments/EXP-049-slope-retries.md)의 실패 유형별 재배정, [EXP-050](experiments/EXP-050-sensor-transfer.md)에서 확인한 관측 차이를 반영한 [EXP-051](experiments/EXP-051-motion-ray-training.md)과 [EXP-052](experiments/EXP-052-grid-before-memory.md)를 합쳐 18개 모델을 훈련했다. 학습량은 총 37,729,710물리틱이다.
 - [EXP-053](experiments/EXP-053-keep-failure-modes.md)과 [EXP-054](experiments/EXP-054-door-escape.md)에서 조향 재개와 출구 발견을 따로 확인했다. 특정 지형에서 이후 신경망 조향이 0→1,607틱으로 바뀌었지만 실제 모의 도달은 0/18로 같았다. [종합 결과](results/2026-12-19-steering.md)에 판정을 모았다.
+
+## 2026-12-20 KST | 같은 번호의 장면을 같은 지도로 볼 수 있을까
+
+[EXP-055](experiments/EXP-055-recorded-atlas.md)에서 기존 실녹화 8편을 다시 읽어 [구역별 지도 16장](results/recorded-atlas-v1.md)을 구분했다. R1은 앞서 기록한 첫 판이다. K1·K2의 왕좌 장면은 새 실게임 횟수에 더하지 않았다.
+
+- K1의 두 문을 맞춘 기준 장면은 관측 바닥색의 23.09%를 포함했다. 문을 무시하고 회전과 축척을 더 넓게 대조하면 최고 54.09%였지만 두 문 위치는 각각 약 193px와 632px 벗어났다.
+- K2 왕좌에서 인접 화면 이동을 차례로 더할 때 위치 오차가 누적됐다. 여러 쌍을 함께 맞춰 다시 읽은 뒤 별도 화면에서도 지지된 11,682셀 안에 입구 안쪽부터 본당까지 여섯 점이 이어졌다. K1 왕좌에서는 기준을 높이면 연결이 끊겼다.
+- [첫 판](experiments/EXP-041-r1-control.md)의 성채에서 보지 못한 방과 출구는 비워 뒀다. 이 기록에서 새로 검산한 것은 지도의 관측 범위다. 기존 장기 PPO의 25,020,459물리틱 보존 지점과 후속 훈련 결과는 구분한다.

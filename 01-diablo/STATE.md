@@ -1,6 +1,18 @@
-# 현재 상태 | 일반 학습의 정식 모의 진입률 +9.625%p
+# 현재 상태 | 방향 조향 실게임 R3 감사 및 3계층 자율 항법 분리 설계
 
-2026-12-20 KST · [정식 평가·훈련·모사 대조표](results/ppo-matched-v1.md) · [입구 방향과 구역 제목 대조](results/title-transfer-v1.md) · [G4 예비 결과와 동결 대조](results/ppo-pilot-v1.md) · [R2 수치표](results/observed-r2-v1.md) · [PPO 사전 검산표](results/ppo-atlas-v1.md) · [지도 16장 대조표](results/recorded-atlas-v1.md) · [장면 동일성 검산](experiments/EXP-055-recorded-atlas.md) · [조향과 재훈련](results/2026-12-19-steering.md) · [1판 전수 분석](experiments/EXP-041-r1-control.md) · [게임 PPO 소스](results/2026-12-19-game-ppo.md) · [12월 12~17일 자료](results/2026-12-19-recovery.md) · [실험 목록](experiments/README.md) · [일지](JOURNAL.md)
+2026-12-21 KST · [기술 포트폴리오](TECH-SPEC-PORTFOLIO.md) · [방향 조향과 제어권 분리 감사](experiments/EXP-065-directional-steering-control-decoupling.md) · [정식 평가·훈련·모사 대조표](results/ppo-matched-v1.md) · [입구 방향과 구역 제목 대조](results/title-transfer-v1.md) · [G4 예비 결과와 동결 대조](results/ppo-pilot-v1.md) · [R2 수치표](results/observed-r2-v1.md) · [PPO 사전 검산표](results/ppo-atlas-v1.md) · [지도 16장 대조표](results/recorded-atlas-v1.md) · [장면 동일성 검산](experiments/EXP-055-recorded-atlas.md) · [조향과 재훈련](results/2026-12-19-steering.md) · [1판 전수 분석](experiments/EXP-041-r1-control.md) · [실험 목록](experiments/README.md) · [일지](JOURNAL.md)
+
+**[결정론 방향 조향 대조](experiments/EXP-065-directional-steering-control-decoupling.md)에서 1층 국소 시험 600/600 무충돌 통과 및 4편 녹화 재생 구역 충돌 0건을 확인했으나, 실게임 `R3`(180초)에서는 아리앗 정상에 진입하지 못했다.** 화면 수신부터 커서 전송까지 p95는 26.1ms, 사망과 프레임 누락은 각 0건이었지만 250ms 이내 135° 이상 급반전이 46회 발생했고 1층 판단 3,821건 중 미탐색 경계 탐색 모드는 2건만 호출됐다.
+
+| 구분 | 확인한 결과 | 판정과 다음 조치 |
+|---|---|---|
+| 오프라인 국소·재생 검증 | 1층 세 지형 기본 300·변형 300회 모두 무충돌 통과; `R1`·`R2`·`K1`·`K2` 재생 `vision+plan` p95 3.70~5.54ms, `R2` 구역 오류 26건 전부 해소 | 제목 펜스와 국소 장애물 통과는 확인; 4초 단일 창 시험은 순환 루프 미검출 |
+| 실게임 `R3` (커밋 `6d9d8c6`) | 180.0초 생존, 9,476프레임(52.77 FPS), 판단 4,846건, 입력 전송 p95 26.1ms, 250ms 내 135°+ 급반전 46회 | 27.3~28.1초 구간 급반전 및 입구 인근 유사 지형 반복 방문 확인 |
+| 소스 제어권 감사 | ① `safeBearing`(±110°) → `lastBearing` → `continuation` → `cave.follow` 상위 코스 오염, ② `turn > 28°` 시 22칸 직진 투사, ③ 1층 평시 `512×512` `OccupancyGridPlanner` 미호출 및 `0.75`칸 정체 초기화 | 추가 PPO 학습보다 **지도·진전 감시(1계층) / 전략 목적지 독점(2계층) / 무상태 국소 조작(3계층)** 분리를 우선 구현 |
+
+이번 단계에서는 아키텍처 감사와 설계만 확정했고 앱 소스는 변경하지 않았다. 다음 검증은 3계층 분리 적용 후 `R3` 급반전 구간 오프라인 재생, 다중 코너 중규모 루프 시험(300틱+), 실게임 1층 진입 대조 순으로 진행한다.
+
+## 9억 물리틱 정식 FP32 평가와 Swift 제어기 대조
 
 **[정식 FP32 평가](results/ppo-matched-v1.md)에서 일반 A의 구역 진입률은 동결본보다 9.625%p 높았다.** 두 주 비교 중 [실패 재시도 B](experiments/EXP-062-matched-training.md)는 A보다 +0.264%p, 탐색 비교인 [폭 512의 C](experiments/EXP-063-width-quantization.md)는 A보다 +0.597%p였다. B와 C의 구간은 모두 0을 포함했다.
 

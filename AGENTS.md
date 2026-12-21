@@ -1,5 +1,13 @@
 # Collaboration rules v0.1.0
 
+## 연구일지 작성 요청을 받았을 때
+
+- 모든 모델은 [공통 양식](README.md#연구일지-작성법)을 따른다. Use the five Korean headings in order for every new project journal entry. **가설 → 설계 → 실험 → 결과 → 인사이트**.
+- 해당 프로젝트의 `JOURNAL.md`에서 `<!-- journal:v1 -->` 아래에 이번 실험만 추가하거나 갱신한다. 설계에 선택한 구조와 이유를 적고, 계획과 실측을 구분한다. 과거 기록은 일괄 변환하지 않는다.
+- 저장소 루트에서 `python3 tools/check_journal.py`를 실행한다. 누락된 정보는 미실시·미측정·판단 보류로 명시한다. 검증되지 않은 결과나 과거의 동기를 만들어 넣지 않는다.
+
+## Collaboration
+
 - GitHub is the shared record for ChatGPT and Antigravity. At the start of a task, read the latest project STATE.md and relevant records. Check the current branch/head before editing.
 - Antigravity owns implementation, runs, and evidence. ChatGPT assists with review, tutoring and editing the narrative. The human owns personal observations and decisions.
 - After a meaningful experiment or architecture change, update STATE.md and the associated experiment record; commit and push. Record source repository, commit, public run alias, timestamps and artifact hashes. Keep exact internal run/session IDs and private artifact locations in a private evidence ledger. Do not force-push or overwrite concurrent changes.

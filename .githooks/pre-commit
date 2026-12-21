@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+if ! git diff --cached --quiet -- ':(glob)*/JOURNAL.md' README.md tools/check_journal.py; then
+    python3 tools/check_journal.py --staged
+fi

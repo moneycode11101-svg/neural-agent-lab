@@ -1,5 +1,7 @@
 # Diablo AI — From Imitation Learning to Hierarchical Autonomous Navigation
 
+[연구일지](JOURNAL.md) 작성 시 **가설 → 설계 → 실험 → 결과 → 인사이트** 순서로 [공통 양식](../README.md#연구일지-작성법)을 사용한다.
+
 AI를 활용한 부분 관측 환경의 비전 기반 자율 탐사·항법 에이전트 개발 및 학습 프로젝트.
 
 ### 01. 모방학습에서 시작

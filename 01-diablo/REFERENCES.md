@@ -55,3 +55,15 @@
 | JaxUED | [지도 점수](https://github.com/DramaCow/jaxued/blob/0f8f1284677375b889e4f13a32c9617cd009f8c4/examples/maze_plr.py#L389-L395) · [같은 지도에서 새 경로 수집](https://github.com/DramaCow/jaxued/blob/0f8f1284677375b889e4f13a32c9617cd009f8c4/examples/maze_plr.py#L579-L605) · [Craftax 예시](https://dramacow.github.io/jaxued/craftax/) | 지형을 재사용하는 대안. 이번 실험에서는 적용하지 않았다 |
 | Anchor-and-Harvest Curriculum for Craftax | [2026년 초록](https://arxiv.org/abs/2610.15328) | 진행 중 수집한 상태와 원래 과제를 병행하는 설계 검토. 초록 범위, 재현하지 않았다 |
 | T²-Nav | [2026년 논문](https://arxiv.org/abs/2603.06918) · [순환 검사 호출](https://github.com/cogniboticslab/t2nav/blob/dd5268fc2508a5e0501cf31856f3fe62dc59c0f3/agent.py#L46-L72) | 로봇 탐색에서 과거 시점과 대조하는 원리. 게임 정책 학습과 분리했다 |
+
+## EXP-066-067
+
+- [주병현, Talos Engine·Rattle, 왜 AI에 맞춰 엔진과 언어를 만들까?](https://develog.develrocket.com/@wnqudgus1234/talos-engine-rattle-ai-games) — 같은 조건에서 막아야 할 곳과 열려야 할 곳을 함께 보자는 착안과 병렬 실험 논의의 출발점이다.
+- [Talos, Choosing an engine for AI-driven game development](https://talosengine.ai/guides/choosing-an-ai-game-engine/) — 수정 전후에 같은 상황을 반복하고 변경을 해제해 원래 현상이 돌아오는지 확인하는 방식을 [시야 비교](experiments/EXP-066-way-surface.md)에 사용했다.
+- [Talos, Why Talos Engine](https://talosengine.ai/why/) · [Determinism](https://talosengine.ai/determinism/) — 여러 환경에서 같은 시작 조건을 재사용하는 실험 설계를 검토했다. 엔진을 설치하거나 이 게임의 세계를 재현한 것은 아니다.
+- [Anthropic, Rattle](https://github.com/anthropics/rattle) — 입력과 출력이 지켜야 할 조건을 구체화하는 관점을 참고했다. 이번 검증은 Swift 검사와 녹화 대조이며 형식 증명은 수행하지 않았다.
+
+## EXP-082 · 좁은 통로의 연결성과 방문 기록
+
+- [GVD-TG · Topological Graph based on Fast Hierarchical GVD Sampling for Robot Exploration](https://arxiv.org/abs/2511.18708)에서 장애물 사이의 중심선을 이용해 길의 연결 관계를 드러내는 방식을 참고했다. 이 실험은 지역 미니맵의 바닥에서 가까운 양쪽 경계를 찾아 통로 끝점을 고른다. 논문의 계층형 위상 그래프와 전역 탐색기는 구현하지 않았다.
+- [FUEL · frontier_finder.cpp의 countVisibleCells](https://github.com/HKUST-Aerial-Robotics/FUEL/blob/main/fuel_planner/active_perception/src/frontier_finder.cpp#L676-L699)에서 시야를 가리는 셀을 확인하며 관측 가능성을 판정하는 부분을 대조했다. 게임에서는 2차원 바닥에 한정해 방문 범위를 기록했다. 프런티어 군집의 전역 순서 최적화는 사용하지 않았다.

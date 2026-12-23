@@ -1,4 +1,12 @@
-# 현재 상태 | 바알 재도전 3판
+# 현재 상태 | 전리품 누락과 제단 인식 개선
+
+2026-12-23 KST · [실험 계획](JOURNAL.md#2026-12-23--전리품과-제단-탐지-계획)
+
+**우선 과제는 전리품을 남기고 떠나는 문제다.** [아리앗 정상 5판](experiments/EXP-088-summit.md) 중 4판에서 줍기가 끝난 뒤에도 아이템이 남았다. 제단은 첫 시도에 3판만 작동했고, [이후 실전 첫 판](experiments/EXP-091-clean-run.md)에서도 제단 앞에서 멈췄다.
+
+기존 녹화로 화면 전체에서 아이템 이름표와 제단을 찾는 모델을 Colab GPU에서 학습할 준비를 하고 있다. 검증용 판을 따로 떼어 기존 방식과 비교하고, 대상을 찾고도 클릭을 보류한 경우는 별도로 센다.
+
+## 이전 단계 | 바알 재도전 3판
 
 2026-12-23 KST · [연구일지](JOURNAL.md) · [실험 목록](experiments/README.md) · [연속 실전](experiments/EXP-091-clean-run.md) · [왕좌](experiments/EXP-089-throne-waves.md) · [보관실](experiments/EXP-090-chamber-loot.md)
 
